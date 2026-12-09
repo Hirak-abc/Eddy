@@ -37,8 +37,8 @@ const GalleryImage = ({ src, alt, className }: { src: string; alt: string; class
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <div className={cn('flex items-center justify-center bg-gradient-to-br from-amber-100 to-slate-100', className)}>
-        <Store size={32} className="text-amber-300" />
+      <div className={cn('flex items-center justify-center bg-gradient-to-br from-brand-100 to-slate-100', className)}>
+        <Store size={32} className="text-brand-300" />
       </div>
     );
   }
@@ -59,7 +59,7 @@ const renderStars = (rating: number, size = 15) => (
       <Star
         key={star}
         size={size}
-        className={star <= Math.round(rating) ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}
+        className={star <= Math.round(rating) ? 'fill-brand-400 text-brand-400' : 'text-slate-300'}
       />
     ))}
   </span>
@@ -104,10 +104,10 @@ export const ShopEnvironmentPage = () => {
 
   const freeItem = FREE_ITEM_BY_SHOP[shop.id] ?? 'Surprise gift';
   const rewards = [
-    { icon: Trophy, label: '10 Eddy Coins', detail: 'On every valid QR scan', color: 'bg-amber-100 text-amber-600' },
+    { icon: Trophy, label: '10 Eddy Coins', detail: 'On every valid QR scan', color: 'bg-brand-100 text-brand-600' },
     { icon: Percent, label: shop.offer, detail: `Use code ${shop.couponCode}`, color: 'bg-rose-100 text-rose-600' },
     { icon: Gift, label: freeItem, detail: 'Lucky spin prize', color: 'bg-emerald-100 text-emerald-600' },
-    { icon: Coins, label: 'Up to 50 Coins', detail: 'Mega-win slab', color: 'bg-violet-100 text-violet-600' },
+    { icon: Coins, label: 'Up to 50 Coins', detail: 'Mega-win slab', color: 'bg-brand-100 text-brand-600' },
   ];
 
   const handleCopy = async () => {
@@ -132,7 +132,7 @@ export const ShopEnvironmentPage = () => {
 
       {/* ── Shop header ───────────────────────────────────────── */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-        <div className="relative h-60 bg-gradient-to-r from-emerald-800 via-emerald-700 to-amber-600 sm:h-80">
+        <div className="relative h-60 bg-gradient-to-r from-emerald-800 via-emerald-700 to-brand-600 sm:h-80">
           <GalleryImage src={shop.gallery[0]} alt={shop.name} className="h-full w-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
           <div className="absolute bottom-3 left-5 right-5 flex flex-wrap items-center gap-2">
@@ -154,11 +154,11 @@ export const ShopEnvironmentPage = () => {
 
         <div className="px-5 pb-5 sm:px-6">
           <div className="mb-4 mt-[-2.5rem] flex items-end gap-4">
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-amber-50 shadow-md">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-brand-50 shadow-md">
               <GalleryImage src={shop.image} alt={shop.name} className="h-full w-full" />
             </div>
             <div className="min-w-0 flex-1 pb-0.5">
-              <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-slate-900">
+              <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold text-slate-900">
                 {shop.name}
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
                   <BadgeCheck size={13} />
@@ -189,7 +189,7 @@ export const ShopEnvironmentPage = () => {
                 Scan QR
               </Link>
             </Button>
-            <Button asChild className="bg-amber-500 font-semibold text-white hover:bg-amber-600">
+            <Button asChild className="bg-brand-500 font-semibold text-white hover:bg-brand-600">
               <Link to="/customer/spin-wheel">
                 <Sparkles size={16} className="mr-1.5" />
                 Spin & Win
@@ -221,7 +221,7 @@ export const ShopEnvironmentPage = () => {
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-amber-600">{rewards.length}</div>
+            <div className="text-2xl font-bold text-brand-600">{rewards.length}</div>
             <div className="mt-1 text-xs text-slate-500">Spin Rewards</div>
           </CardContent>
         </Card>
@@ -237,7 +237,7 @@ export const ShopEnvironmentPage = () => {
       <Card className="overflow-hidden">
         <CardContent className="space-y-3 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-slate-900">Photos</h2>
+            <h2 className="text-base font-bold text-slate-900">Photos</h2>
             <span className="text-xs font-semibold text-slate-400">{shop.gallery.length} photos</span>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -262,13 +262,13 @@ export const ShopEnvironmentPage = () => {
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Card className="overflow-hidden">
-            <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-4 text-white">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Flyer coupon</p>
-              <h3 className="mt-1 font-extrabold">{shop.offer}</h3>
+            <div className="bg-gradient-to-r from-brand-600 to-brand-600 px-5 py-4 text-white">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-brand-200">Flyer coupon</p>
+              <h3 className="mt-1 font-bold">{shop.offer}</h3>
             </div>
             <CardContent className="space-y-3 p-5">
               <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-3">
-                <span className="text-lg font-black tracking-widest text-slate-900">{shop.couponCode}</span>
+                <span className="text-lg font-bold tracking-widest text-slate-900">{shop.couponCode}</span>
                 <button
                   onClick={handleCopy}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-700"
@@ -277,7 +277,7 @@ export const ShopEnvironmentPage = () => {
                   {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-600">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-600">
                 <Clock size={14} />
                 One-time use · valid for the next {shop.couponExpiryHours}h
               </p>
@@ -285,15 +285,15 @@ export const ShopEnvironmentPage = () => {
           </Card>
 
           <Card className="overflow-hidden">
-            <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-4 text-white">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-100">Spin bonus</p>
-              <h3 className="mt-1 font-extrabold">Spin & win at {shop.name}</h3>
+            <div className="bg-gradient-to-r from-brand-500 to-brand-500 px-5 py-4 text-white">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-brand-100">Spin bonus</p>
+              <h3 className="mt-1 font-bold">Spin & win at {shop.name}</h3>
             </div>
             <CardContent className="space-y-3 p-5">
               <p className="text-sm leading-relaxed text-slate-600">
                 Every QR scan unlocks a spin — win {freeItem.toLowerCase()}, coins and discount coupons.
               </p>
-              <Button asChild className="w-full bg-amber-500 font-semibold text-white hover:bg-amber-600">
+              <Button asChild className="w-full bg-brand-500 font-semibold text-white hover:bg-brand-600">
                 <Link to="/customer/spin-wheel">Spin the Wheel</Link>
               </Button>
             </CardContent>
@@ -304,7 +304,7 @@ export const ShopEnvironmentPage = () => {
       {/* ── Rewards ───────────────────────────────────────────── */}
       <div>
         <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
-          <Sparkles size={20} className="text-amber-500" />
+          <Sparkles size={20} className="text-brand-500" />
           Rewards at this shop
         </h2>
         <Card>
@@ -327,23 +327,23 @@ export const ShopEnvironmentPage = () => {
       {/* ── Visit info ────────────────────────────────────────── */}
       <Card className="border-transparent" style={{ backgroundColor: '#1E1E1E' }}>
         <CardContent className="space-y-3 p-5">
-          <h2 className="text-base font-extrabold text-white">Visit info</h2>
+          <h2 className="text-base font-bold text-white">Visit info</h2>
           <p className="text-sm leading-relaxed text-white/70">{shop.description}</p>
           <div className="grid gap-2.5 text-sm text-white/80 sm:grid-cols-2">
             <span className="inline-flex items-center gap-2">
-              <Clock size={15} className="shrink-0 text-amber-300" />
+              <Clock size={15} className="shrink-0 text-brand-300" />
               Open daily · 10 AM – 10 PM
             </span>
-            <a href={`tel:${shop.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 hover:text-amber-300">
-              <Phone size={15} className="shrink-0 text-amber-300" />
+            <a href={`tel:${shop.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 hover:text-brand-300">
+              <Phone size={15} className="shrink-0 text-brand-300" />
               {shop.phone}
             </a>
             <span className="inline-flex items-center gap-2">
-              <MapPin size={15} className="shrink-0 text-amber-300" />
+              <MapPin size={15} className="shrink-0 text-brand-300" />
               {shop.area}, Lucknow
             </span>
             <span className="inline-flex items-center gap-2">
-              <QrCode size={15} className="shrink-0 text-amber-300" />
+              <QrCode size={15} className="shrink-0 text-brand-300" />
               Up to {MAX_DAILY_SCANS} scans per day
             </span>
           </div>

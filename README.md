@@ -42,4 +42,4 @@ It helps business owners create business-specific promotional advertisements usi
 
 ## Access Notes
 
-The test-account emails and reviewer instructions are provided in `02_MVP_Access`. Passwords will be shared seperately for review; they are intentionally not included in this folder.
+The test-account emails and reviewer instructions are provided in `02_MVP_Access`. Passwords will be shared separately and securely; they are intentionally not included in this folder.

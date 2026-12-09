@@ -1,97 +1,221 @@
-import { motion } from 'framer-motion';
+import type { LucideIcon } from "lucide-react";
+import {
+	BarChart3,
+	CalendarClock,
+	Coins,
+	Facebook,
+	Instagram,
+	QrCode,
+	Sparkles,
+	Ticket,
+	TrendingUp,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { SectionHeading } from "./SectionHeading";
 
-const features = [
-  {
-    title: 'AI Flyer Generation',
-    label: 'AI Design',
-    description: 'Create professional, eye-catching flyers in seconds with our advanced AI. No design skills needed.',
-    image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    title: 'Trend-Based Content',
-    label: 'Trend Insights',
-    description: 'Our AI analyzes current market trends to ensure your flyers stay relevant and resonate with customers.',
-    image: 'https://plus.unsplash.com/premium_photo-1684979565684-e350fc89a29d?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    title: 'Multi-Channel Publishing',
-    label: 'Social Publishing',
-    description: 'Publish directly to Instagram, Facebook, and more. Manage all campaigns from one dashboard.',
-    image: 'https://images.unsplash.com/photo-1724862936518-ae7fcfc052c1?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    title: 'Loyalty & Rewards',
-    label: 'Customer Loyalty',
-    description: 'Build customer loyalty with digital spin wheels, QR codes, coupon systems, and reward wallets.',
-    image: 'https://plus.unsplash.com/premium_photo-1764702246278-ba590b84b739?q=80&w=800&auto=format&fit=crop',
-  },
+const Tile = ({
+	icon: Icon,
+	title,
+	body,
+	children,
+	className,
+}: {
+	icon: LucideIcon;
+	title: string;
+	body: string;
+	children?: ReactNode;
+	className?: string;
+}) => (
+	<div
+		className={cn(
+			"flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white",
+			className,
+		)}
+	>
+		<div className="p-6">
+			<span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+				<Icon size={19} />
+			</span>
+			<h3 className="mt-4 text-base font-semibold text-slate-900">{title}</h3>
+			<p className="mt-1.5 text-sm leading-relaxed text-slate-600">{body}</p>
+		</div>
+		{children && <div className="mt-auto px-6 pb-6">{children}</div>}
+	</div>
+);
+
+const TREND_CHIPS = [
+	"Monsoon snacks",
+	"Diwali gifting",
+	"Weekend brunch",
+	"Exam season",
+	"Wedding season",
 ];
 
-export const FeaturesSection = () => {
-  return (
-    <section id="features" className="hero-font relative overflow-hidden bg-white text-black px-6 sm:px-10 lg:px-16 py-24">
-      <div className="w-full">
-        {/* Section Header */}
-        <motion.div
-          className="mb-16 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/50 mb-4">Features</p>
-          <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.02em] mb-4 text-black">Everything You Need to Succeed</h2>
-          <p className="text-base text-black/60 max-w-xl mx-auto leading-relaxed">
-            Eddy combines design, marketing automation, and customer engagement tools into one intelligent platform.
-          </p>
-        </motion.div>
+const BARS = [40, 55, 35, 70, 60, 85, 75];
+const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
-        {/* Numbered feature rows */}
-        <div>
-          {features.map((feature, idx) => (
-            <motion.div
-              key={feature.title}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start border-t border-black/10 py-12"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.6, delay: idx * 0.05 }}
-            >
-              {/* Number — stays with the text */}
-              <div className={`lg:col-span-2 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
-                <span
-                  className="block font-medium text-black leading-none tracking-[-0.03em]"
-                  style={{ fontSize: 'clamp(4rem, 8vw, 7.5rem)' }}
-                >
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-              </div>
+export const FeaturesSection = () => (
+	<section id="features" className="scroll-mt-20 bg-slate-50 py-20 sm:py-24">
+		<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<SectionHeading
+				eyebrow="Features"
+				title="Everything a local shop needs to grow"
+				description="Marketing, publishing and customer rewards in one simple app."
+			/>
 
-              {/* Image — alternates left/right per row */}
-              <div className={`lg:col-span-5 overflow-hidden rounded-md ${idx % 2 === 1 ? 'lg:order-1' : 'lg:order-3'}`}>
-                <motion.img
-                  src={feature.image}
-                  alt={feature.title}
-                  className="aspect-[4/3] w-full object-cover"
-                  whileHover={{ scale: 1.04 }}
-                  transition={{ duration: 0.5 }}
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.src = `https://images.unsplash.com/photo-${1500000000000 + idx * 100000}?w=800&h=600&fit=crop&auto=format&q=80`;
-                  }}
-                />
-              </div>
+			<div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+				<Tile
+					icon={Sparkles}
+					title="AI flyer generation"
+					body="Describe your offer and Eddy designs a ready-to-post flyer with captions and hashtags. No design skills needed."
+					className="md:col-span-2"
+				>
+					<div className="flex gap-3">
+						{[
+							"/flyers/restaurant-thali.webp",
+							"/flyers/gym-membership.webp",
+							"/flyers/bakery-croissant.webp",
+						].map((src, i) => (
+							<img
+								key={src}
+								src={src}
+								alt=""
+								loading="lazy"
+								className={cn(
+									"w-1/3 rounded-xl ring-1 ring-black/5",
+									i === 2 && "hidden sm:block",
+								)}
+							/>
+						))}
+					</div>
+				</Tile>
 
-              {/* Text */}
-              <div className={`lg:col-span-5 lg:pt-2 ${idx % 2 === 1 ? 'lg:order-3' : 'lg:order-2'}`}>
-                <h3 className="text-3xl sm:text-4xl font-medium tracking-[-0.02em] mb-8 text-black">{feature.title}</h3>
-                <p className="text-sm font-semibold text-black mb-2">{feature.label}</p>
-                <p className="text-base leading-relaxed text-black/60">{feature.description}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
+				<Tile
+					icon={TrendingUp}
+					title="Trend-based ideas"
+					body="Automatic flyers pick up what's trending in India, so your posts feel timely — festivals, seasons and more."
+				>
+					<div className="flex flex-wrap gap-2">
+						{TREND_CHIPS.map((chip) => (
+							<span
+								key={chip}
+								className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700"
+							>
+								{chip}
+							</span>
+						))}
+					</div>
+				</Tile>
+
+				<Tile
+					icon={CalendarClock}
+					title="Post or schedule"
+					body="Publish to Instagram and Facebook right away, or schedule posts for the best time."
+				>
+					<div className="space-y-2">
+						{[
+							{
+								icon: Instagram,
+								color: "text-[#E1306C]",
+								when: "Today, 6:00 PM",
+							},
+							{
+								icon: Facebook,
+								color: "text-[#1877F2]",
+								when: "Sat, 11:00 AM",
+							},
+						].map(({ icon: Icon, color, when }) => (
+							<div
+								key={when}
+								className="flex items-center gap-2.5 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200"
+							>
+								<Icon size={15} className={color} />
+								<span className="font-medium text-slate-800">
+									Weekend offer
+								</span>
+								<span className="ml-auto tabular-nums">{when}</span>
+							</div>
+						))}
+					</div>
+				</Tile>
+
+				<Tile
+					icon={QrCode}
+					title="Counter QR standee"
+					body="Customers scan your QR to check in. Each customer can scan up to 3 times a day — Eddy enforces it."
+				>
+					<div className="flex items-center gap-3 rounded-xl bg-brand-600 p-3 text-white">
+						<span className="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-brand-700">
+							<QrCode size={28} />
+						</span>
+						<span className="text-sm font-semibold leading-tight">
+							Scan & earn
+							<br />
+							<span className="font-normal text-brand-100">at the counter</span>
+						</span>
+					</div>
+				</Tile>
+
+				<Tile
+					icon={Coins}
+					title="Coins, spins & streaks"
+					body="Scans unlock a spin wheel and coins worth ₹1 each. Daily streaks earn bonus coins."
+				>
+					<div className="grid grid-cols-3 gap-2 text-center">
+						{[
+							{ d: "5 days", c: "+10" },
+							{ d: "20 days", c: "+15" },
+							{ d: "30 days", c: "+20" },
+						].map(({ d, c }) => (
+							<div
+								key={d}
+								className="rounded-lg bg-emerald-50 py-2 ring-1 ring-emerald-100"
+							>
+								<p className="text-sm font-bold text-emerald-700">{c}</p>
+								<p className="text-[11px] text-emerald-800/70">{d}</p>
+							</div>
+						))}
+					</div>
+				</Tile>
+
+				<Tile
+					icon={Ticket}
+					title="Flyer coupons"
+					body="Every flyer can carry a one-time coupon code, valid for 96 hours and checked at your counter."
+				>
+					<div className="flex items-center justify-between rounded-xl border-2 border-dashed border-brand-200 px-4 py-3">
+						<span className="font-mono text-sm font-bold tracking-widest text-brand-700">
+							BREW25
+						</span>
+						<span className="text-xs text-slate-500">valid 96 hrs</span>
+					</div>
+				</Tile>
+
+				<Tile
+					icon={BarChart3}
+					title="Simple analytics"
+					body="See scans, coupon redemptions and repeat customers at a glance — no spreadsheets."
+					className="md:col-span-2"
+				>
+					<div className="flex h-28 items-end gap-2 sm:gap-3">
+						{BARS.map((h, i) => (
+							<div
+								key={`${DAYS[i]}-${h}`}
+								className="flex h-full flex-1 flex-col items-center gap-1.5"
+							>
+								<div className="flex w-full flex-1 items-end">
+									<div
+										className="w-full rounded-md bg-brand-500/80"
+										style={{ height: `${h}%` }}
+									/>
+								</div>
+								<span className="text-[11px] text-slate-400">{DAYS[i]}</span>
+							</div>
+						))}
+					</div>
+				</Tile>
+			</div>
+		</div>
+	</section>
+);

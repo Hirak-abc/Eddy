@@ -10,6 +10,7 @@ import {
   Eye,
   X,
   BarChart3,
+  Lock,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -39,6 +40,9 @@ export const SocialPage = () => {
   const [showTokenModal, setShowTokenModal] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [selectingFacebookPage, setSelectingFacebookPage] = useState(false);
+  const isManaged = Boolean(
+    socialAccounts.instagram.managed || socialAccounts.facebook.managed,
+  );
 
   const handleToggleConnection = async (platform: 'instagram' | 'facebook') => {
     const isCurrentlyConnected = socialAccounts[platform].connected;
@@ -114,13 +118,13 @@ export const SocialPage = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="mb-1 flex items-center gap-2">
-            <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-indigo-600">
+            <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-brand-600">
               <Share2 size={14} /> Multi-Channel Marketing
             </span>
             <span className="text-slate-300">•</span>
             <span className="text-xs font-medium text-slate-500">Meta Graph API and Social Publishing</span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Social Media Integrations
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">
@@ -133,7 +137,7 @@ export const SocialPage = () => {
             to="/owner/analytics"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
           >
-            <BarChart3 size={14} className="text-indigo-600" />
+            <BarChart3 size={14} className="text-brand-600" />
             View Reach Analytics
           </Link>
           <Button
@@ -148,11 +152,28 @@ export const SocialPage = () => {
         </div>
       </div>
 
+      {isManaged && (
+        <div className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
+            <Lock size={16} />
+          </span>
+          <div>
+            <p className="text-sm font-bold text-brand-950">Managed by Eddy</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-brand-900/80">
+              Your flyers are posted to Eddy&apos;s official Facebook Page (
+              {socialAccounts.facebook.pageName}) and Instagram (
+              {socialAccounts.instagram.username}). These accounts are set up for
+              you and can&apos;t be changed.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* ── Meta status ── */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 p-5 text-white shadow-md sm:flex-row sm:items-center sm:p-6">
+      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-md sm:flex-row sm:items-center sm:p-6">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-indigo-300">
+            <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-brand-300">
               <Zap size={13} className="text-amber-400" /> Meta Graph API V20.0
             </span>
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
@@ -182,8 +203,8 @@ export const SocialPage = () => {
         </div>
 
         <div className="shrink-0 space-y-0.5 rounded-2xl border border-white/10 bg-white/10 p-4 text-center backdrop-blur-xs">
-          <div className="text-[11px] font-semibold uppercase text-indigo-200">Review Window</div>
-          <div className="font-mono text-xl font-black text-amber-300">72 Hours</div>
+          <div className="text-[11px] font-semibold uppercase text-brand-200">Review Window</div>
+          <div className="font-mono text-xl font-bold text-amber-300">72 Hours</div>
           <div className="text-[11px] text-slate-300">after automatic flyer generation</div>
         </div>
       </div>
@@ -195,7 +216,7 @@ export const SocialPage = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white shadow-md shadow-rose-500/20">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-brand-600 text-white shadow-md shadow-rose-500/20">
                   <Instagram size={24} />
                 </div>
                 <div>
@@ -204,13 +225,17 @@ export const SocialPage = () => {
                 </div>
               </div>
               <span
-                className={`rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider ${
+                className={`rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
                   socialAccounts.instagram.connected
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                     : 'border-slate-200 bg-slate-100 text-slate-500'
                 }`}
               >
-                {socialAccounts.instagram.connected ? 'Connected' : 'Disconnected'}
+                {socialAccounts.instagram.managed
+                  ? 'Managed by Eddy'
+                  : socialAccounts.instagram.connected
+                    ? 'Connected'
+                    : 'Disconnected'}
               </span>
             </div>
 
@@ -224,23 +249,25 @@ export const SocialPage = () => {
                   <button
                     type="button"
                     onClick={handleCopyHashtags}
-                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800"
+                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:text-brand-800"
                   >
                     <Copy size={12} /> Copy hashtag set
                   </button>
                 </div>
+                {!socialAccounts.instagram.managed && (
+                <>
                 <div className="grid grid-cols-1 gap-3 text-xs">
                   <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3">
                     <span className="block text-[10px] font-semibold uppercase text-slate-400">Token Health</span>
-                    <strong className="font-mono text-base font-black text-emerald-600">
+                    <strong className="font-mono text-base font-bold text-emerald-600">
                       {socialAccounts.instagram.tokenExpiresDays}d left
                     </strong>
                   </div>
                 </div>
-                <div className="flex items-center justify-between rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3">
+                <div className="flex items-center justify-between rounded-2xl border border-brand-100 bg-brand-50/60 p-3">
                   <div>
-                    <div className="text-xs font-bold text-indigo-950">72h Auto-Publish</div>
-                    <div className="text-[11px] text-indigo-700">Auto-post scheduled AI flyers</div>
+                    <div className="text-xs font-bold text-brand-950">72h Auto-Publish</div>
+                    <div className="text-[11px] text-brand-700">Auto-post scheduled AI flyers</div>
                   </div>
                   <input
                     type="checkbox"
@@ -249,10 +276,12 @@ export const SocialPage = () => {
                       updateSocialAutoPublish('instagram', e.target.checked);
                       toast.success(`Instagram auto-publish ${e.target.checked ? 'on' : 'off'}.`);
                     }}
-                    className="h-4 w-4 cursor-pointer rounded accent-indigo-600"
+                    className="h-4 w-4 cursor-pointer rounded accent-brand-600"
                     aria-label="Toggle Instagram auto publish"
                   />
                 </div>
+                </>
+                )}
               </div>
             ) : (
               <div className="space-y-2 rounded-2xl border border-slate-200/60 bg-slate-50 p-6 text-center">
@@ -267,17 +296,22 @@ export const SocialPage = () => {
               onClick={() => handleToggleConnection('instagram')}
               disabled={
                 isConnecting === 'instagram' ||
+                socialAccounts.instagram.managed ||
                 Boolean(socialAccounts.instagram.id?.startsWith('env:'))
               }
               className={`w-full rounded-xl py-2.5 text-xs font-bold ${
-                socialAccounts.instagram.connected
+                socialAccounts.instagram.managed
+                  ? 'border border-slate-200 bg-slate-100 text-slate-600'
+                  : socialAccounts.instagram.connected
                   ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                  : 'bg-gradient-to-r from-purple-600 to-rose-600 text-white shadow-sm hover:from-purple-700 hover:to-rose-700'
+                  : 'bg-gradient-to-r from-brand-600 to-rose-600 text-white shadow-sm hover:from-brand-700 hover:to-rose-700'
               }`}
             >
               {isConnecting === 'instagram'
                 ? 'Connecting via Meta...'
-                : socialAccounts.instagram.id?.startsWith('env:')
+                : socialAccounts.instagram.managed
+                  ? 'Managed by Eddy'
+                  : socialAccounts.instagram.id?.startsWith('env:')
                   ? 'Connected (server account)'
                   : socialAccounts.instagram.connected
                     ? 'Disconnect Instagram'
@@ -291,7 +325,7 @@ export const SocialPage = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-600/20">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1877F2] text-white shadow-sm">
                   <Facebook size={24} />
                 </div>
                 <div>
@@ -300,13 +334,17 @@ export const SocialPage = () => {
                 </div>
               </div>
               <span
-                className={`rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider ${
+                className={`rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
                   socialAccounts.facebook.connected
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                     : 'border-slate-200 bg-slate-100 text-slate-500'
                 }`}
               >
-                {socialAccounts.facebook.connected ? 'Connected' : 'Disconnected'}
+                {socialAccounts.facebook.managed
+                  ? 'Managed by Eddy'
+                  : socialAccounts.facebook.connected
+                    ? 'Connected'
+                    : 'Disconnected'}
               </span>
             </div>
 
@@ -320,16 +358,16 @@ export const SocialPage = () => {
                   <button
                     type="button"
                     onClick={handleCopyCaption}
-                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:text-blue-900"
+                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 hover:text-brand-900"
                   >
                     <Copy size={12} /> Copy test caption
                   </button>
                 </div>
-                {socialFacebookPages.length > 1 && (
-                  <div className="space-y-2 rounded-2xl border border-blue-100 bg-blue-50/60 p-3">
+                {socialFacebookPages.length > 1 && !socialAccounts.facebook.managed && (
+                  <div className="space-y-2 rounded-2xl border border-brand-100 bg-brand-50/60 p-3">
                     <label
                       htmlFor="facebook-page-selection"
-                      className="block text-xs font-bold text-blue-950"
+                      className="block text-xs font-bold text-brand-950"
                     >
                       Facebook Page used for publishing
                     </label>
@@ -340,7 +378,7 @@ export const SocialPage = () => {
                       onChange={(event) => {
                         void handleSelectFacebookPage(event.target.value);
                       }}
-                      className="w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs text-slate-800"
+                      className="w-full rounded-lg border border-brand-200 bg-white px-3 py-2 text-xs text-slate-800"
                     >
                       {socialFacebookPages.map((page) => (
                         <option key={page.id} value={page.id}>
@@ -348,23 +386,25 @@ export const SocialPage = () => {
                         </option>
                       ))}
                     </select>
-                    <p className="text-[11px] text-blue-800">
+                    <p className="text-[11px] text-brand-800">
                       Only this Facebook Page is used. Instagram publishing is unchanged.
                     </p>
                   </div>
                 )}
+                {!socialAccounts.facebook.managed && (
+                <>
                 <div className="grid grid-cols-1 gap-3 text-xs">
                   <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3">
                     <span className="block text-[10px] font-semibold uppercase text-slate-400">Token Health</span>
-                    <strong className="font-mono text-base font-black text-emerald-600">
+                    <strong className="font-mono text-base font-bold text-emerald-600">
                       {socialAccounts.facebook.tokenExpiresDays}d left
                     </strong>
                   </div>
                 </div>
-                <div className="flex items-center justify-between rounded-2xl border border-blue-100 bg-blue-50/60 p-3">
+                <div className="flex items-center justify-between rounded-2xl border border-brand-100 bg-brand-50/60 p-3">
                   <div>
-                    <div className="text-xs font-bold text-blue-950">72h Auto-Publish</div>
-                    <div className="text-[11px] text-blue-700">Cross-post flyers automatically</div>
+                    <div className="text-xs font-bold text-brand-950">72h Auto-Publish</div>
+                    <div className="text-[11px] text-brand-700">Cross-post flyers automatically</div>
                   </div>
                   <input
                     type="checkbox"
@@ -373,10 +413,12 @@ export const SocialPage = () => {
                       updateSocialAutoPublish('facebook', e.target.checked);
                       toast.success(`Facebook auto-publish ${e.target.checked ? 'on' : 'off'}.`);
                     }}
-                    className="h-4 w-4 cursor-pointer rounded accent-blue-600"
+                    className="h-4 w-4 cursor-pointer rounded accent-brand-600"
                     aria-label="Toggle Facebook auto publish"
                   />
                 </div>
+                </>
+                )}
               </div>
             ) : (
               <div className="space-y-2 rounded-2xl border border-slate-200/60 bg-slate-50 p-6 text-center">
@@ -389,16 +431,20 @@ export const SocialPage = () => {
           <div className="border-t border-slate-100 pt-4">
             <Button
               onClick={() => handleToggleConnection('facebook')}
-              disabled={isConnecting === 'facebook'}
+              disabled={isConnecting === 'facebook' || socialAccounts.facebook.managed}
               className={`w-full rounded-xl py-2.5 text-xs font-bold ${
-                socialAccounts.facebook.connected
+                socialAccounts.facebook.managed
+                  ? 'border border-slate-200 bg-slate-100 text-slate-600'
+                  : socialAccounts.facebook.connected
                   ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                  : 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
+                  : 'bg-brand-600 text-white shadow-sm hover:bg-brand-700'
               }`}
             >
               {isConnecting === 'facebook'
                 ? 'Connecting via Meta...'
-                : socialAccounts.facebook.connected
+                : socialAccounts.facebook.managed
+                  ? 'Managed by Eddy'
+                  : socialAccounts.facebook.connected
                   ? 'Disconnect Facebook'
                   : 'Connect Facebook Page'}
             </Button>
@@ -410,7 +456,7 @@ export const SocialPage = () => {
       <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <Sliders size={18} className="text-indigo-600" />
+            <Sliders size={18} className="text-brand-600" />
             <h3 className="text-base font-bold text-slate-900">Automation and Publishing Rules</h3>
           </div>
           <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
@@ -447,7 +493,7 @@ export const SocialPage = () => {
                 type="checkbox"
                 checked={item.value}
                 onChange={(e) => handlePrefToggle(item.key, e.target.checked)}
-                className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-indigo-600"
+                className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-brand-600"
                 aria-label={item.title}
               />
             </div>
@@ -484,7 +530,7 @@ export const SocialPage = () => {
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setShowCaptionModal(false)} className="rounded-xl text-xs">Close</Button>
-              <Button onClick={handleCopyCaption} className="rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700">Copy Caption</Button>
+              <Button onClick={handleCopyCaption} className="rounded-xl bg-brand-600 text-xs font-bold text-white hover:bg-brand-700">Copy Caption</Button>
             </div>
           </div>
         </div>

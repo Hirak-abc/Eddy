@@ -20,7 +20,11 @@ export const QR_SERVICE = {
         address: record.address,
         scansToday: record.scansToday,
         scansLeft: record.scansLeft,
-        message: `Verified ${record.businessName}. Spin now to reveal your reward.`,
+        streak: record.streak,
+        message:
+          record.streak?.milestoneDay && record.streak.bonusCoinsCredited > 0
+            ? `Verified ${record.businessName}. ${record.streak.milestoneDay}-day streak! +${record.streak.bonusCoinsCredited} bonus coins. Spin now to reveal your reward.`
+            : `Verified ${record.businessName}. Spin now to reveal your reward.`,
       };
     } catch (error: unknown) {
       if (error instanceof Error && error.message.includes('DAILY_SCAN_LIMIT_REACHED')) {

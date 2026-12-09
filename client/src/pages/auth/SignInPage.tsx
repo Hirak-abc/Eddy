@@ -1,6 +1,5 @@
 import { SignIn } from '@clerk/clerk-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { FloatingThemeToggle } from '@/components/ThemeToggle';
 import { AUTH_BG_IMAGE, authAppearance } from './authTheme';
 import {
   getRememberedAuthFlowRole,
@@ -28,7 +27,6 @@ export const SignInPage = () => {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#08111f] p-6">
-      <FloatingThemeToggle />
       {/* Unsplash background image */}
       <img
         src={AUTH_BG_IMAGE}

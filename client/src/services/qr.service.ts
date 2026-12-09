@@ -8,6 +8,14 @@ export interface ScanResponse {
   address: string;
   scansToday: number;
   scansLeft: number;
+  streak?: {
+    currentStreak: number;
+    countedToday: boolean;
+    reset: boolean;
+    milestoneDay: number | null;
+    bonusCoinsAwarded: number;
+    bonusCoinsCredited: number;
+  };
   message: string;
 }
 

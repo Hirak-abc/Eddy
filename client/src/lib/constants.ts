@@ -14,16 +14,20 @@ export const MIN_REDEMPTION_COINS = 50;
 export const MAX_WALLET_COINS = 100;
 
 // ── QR rules ─────────────────────────────────────────
-export const MAX_DAILY_SCANS = 100;
+export const MAX_DAILY_SCANS = 3;
 
 // ── Flyer / Coupon rules ─────────────────────────────
 export const COUPON_VALIDITY_HOURS = 96;
 export const AUTO_PUBLISH_WINDOW_HOURS = 72;
 
-// ── Streak rules ─────────────────────────────────────
-export const STREAK_MILESTONE_DAYS = 10;
-export const STREAK_BONUS_COINS = 10;
-export const STREAK_RESET_INACTIVE_DAYS = 3;
+// ── Streak rules (display defaults only — the server enforces and returns them) ──
+export const STREAK_MILESTONES = [
+  { day: 5, coins: 10 },
+  { day: 20, coins: 15 },
+  { day: 30, coins: 20 },
+] as const;
+export const STREAK_CYCLE_DAYS = 30;
+export const STREAK_RESET_INACTIVE_DAYS = 1;
 
 // ── Subscription ─────────────────────────────────────
 export const SUBSCRIPTION_PRICE_INR = 299;

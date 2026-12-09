@@ -1,176 +1,113 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/Button';
-import { ROUTES } from '@/lib/constants';
-import { Zap, ArrowRight, Star, Shield, Globe } from 'lucide-react';
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { BrandMark } from "@/components/navigation/BrandMark";
+import { ROUTES } from "@/lib/constants";
 
-export const CTAFooter = () => {
-  return (
-    <section id="cta" className="relative px-4 pt-24 sm:px-6 lg:px-8 text-white overflow-hidden" style={{ backgroundColor: '#1D2F2A' }}>
-      {/* Animated Background */}
-      <div className="absolute inset-0">
-        <motion.div
-          className="absolute top-0 right-1/4 w-96 h-96 rounded-full blur-3xl opacity-30"
-          style={{ backgroundColor: '#1D5412' }}
-          animate={{ x: [0, 50, 0], y: [0, -30, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute bottom-0 left-1/3 w-80 h-80 rounded-full blur-3xl opacity-30"
-          style={{ backgroundColor: '#153751' }}
-          animate={{ x: [0, -40, 0], y: [0, 30, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </div>
+const FOOTER_COLUMNS = [
+	{
+		title: "Product",
+		links: [
+			{ to: ROUTES.FEATURES, label: "Features" },
+			{ to: ROUTES.PRICING, label: "Pricing" },
+		],
+	},
+	{
+		title: "Company",
+		links: [
+			{ to: ROUTES.ABOUT, label: "About" },
+			{ to: ROUTES.CONTACT, label: "Contact" },
+			{ to: ROUTES.SUPPORT, label: "Support" },
+		],
+	},
+	{
+		title: "Resources",
+		links: [
+			{ to: ROUTES.DOCUMENTATION, label: "Documentation" },
+			{ to: ROUTES.HELP_CENTER, label: "Help Center" },
+		],
+	},
+	{
+		title: "Legal",
+		links: [
+			{ to: ROUTES.PRIVACY, label: "Privacy" },
+			{ to: ROUTES.TERMS, label: "Terms" },
+			{ to: ROUTES.DATA_DELETION, label: "Data Deletion" },
+			{ to: "/cookies", label: "Cookies" },
+		],
+	},
+];
 
-      <div className="relative z-10 max-w-4xl mx-auto text-center">
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-full border"
-          style={{ backgroundColor: 'rgba(255, 242, 117, 0.2)', borderColor: '#fff275' }}
-        >
-          <Zap className="w-4 h-4" style={{ color: '#fff275' }} />
-          <span className="text-sm font-medium" style={{ color: '#fff275' }}>Special Offer</span>
-        </motion.div>
+export const CTAFooter = () => (
+	<>
+		<section
+			id="cta"
+			className="mx-auto max-w-7xl bg-white px-4 pb-20 sm:px-6 sm:pb-24 lg:px-8"
+		>
+			<div className="relative overflow-hidden rounded-3xl bg-brand-600 px-6 py-14 text-center sm:px-12 sm:py-16">
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/60"
+				/>
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-brand-700/60"
+				/>
+				<div className="relative">
+					<h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
+						Ready to bring more customers back?
+					</h2>
+					<p className="mx-auto mt-4 max-w-xl text-base text-brand-100 sm:text-lg">
+						Set up your shop, print your QR and post your first flyer today.
+					</p>
+					<div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+						<Link
+							to={ROUTES.SIGN_UP}
+							className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 sm:w-auto"
+						>
+							Get started <ArrowRight size={16} />
+						</Link>
+						<Link
+							to={ROUTES.CONTACT}
+							className="inline-flex h-12 w-full items-center justify-center rounded-xl px-6 text-sm font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10 sm:w-auto"
+						>
+							Talk to us
+						</Link>
+					</div>
+				</div>
+			</div>
+		</section>
 
-        {/* Heading */}
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-          className="text-5xl sm:text-6xl font-black mb-6 leading-tight"
-        >
-          Ready to Transform Your
-          <span className="block" style={{ color: '#fff275' }}>
-            Marketing Today?
-          </span>
-        </motion.h2>
-
-        {/* Subheading */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="text-xl mb-12 max-w-2xl mx-auto leading-relaxed"
-          style={{ color: '#F8E7C9' }}
-        >
-          Start creating stunning marketing flyers with AI. Get started free — no credit card required.
-        </motion.p>
-
-        {/* CTA Button */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
-        >
-          <Button asChild size="lg" className="text-white font-bold text-base transition-all hover:shadow-2xl" style={{ backgroundColor: '#3A0CA3' }}>
-            <Link to={ROUTES.SIGN_UP} className="flex items-center gap-2">
-              Get Started Free
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="lg" className="font-semibold text-base transition-all" style={{ borderColor: '#fff275', color: '#fff275' }}>
-            <a href="mailto:info@eddy.com">Contact Sales</a>
-          </Button>
-        </motion.div>
-
-        {/* Trust Message */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.4 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-8 pt-12"
-          style={{ borderTopColor: 'rgba(255,255,255,0.3)', borderTopWidth: '1px' }}
-        >
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4" style={{ color: '#fff275' }} />
-            <span style={{ color: '#F8E7C9' }}>No credit card required</span>
-          </div>
-          <div className="hidden sm:flex items-center gap-2">
-            <Star className="w-4 h-4" style={{ color: '#fff275' }} />
-            <span style={{ color: '#F8E7C9' }}>14-day free trial</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Globe className="w-4 h-4" style={{ color: '#fff275' }} />
-            <span style={{ color: '#F8E7C9' }}>Cancel anytime</span>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Footer with Vertical Strips */}
-      <footer
-        className="relative -mx-4 mt-24 pt-12 sm:-mx-6 lg:-mx-8"
-        style={{ backgroundColor: '#000000' }}
-      >
-        <div className="relative mx-auto max-w-6xl">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-0">
-            {/* Brand */}
-            <div className="border-white/10 px-8 py-12 md:border-r">
-              <div className="mb-4 flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ backgroundColor: '#3A0CA3' }}>
-                  <Zap className="h-5 w-5 text-white" />
-                </div>
-                <span className="text-lg font-bold" style={{ color: '#FFFFFF' }}>Eddy</span>
-              </div>
-              <p className="text-xs" style={{ color: '#FFFFFF' }}>Marketing for local businesses.</p>
-            </div>
-
-            {/* Product */}
-            <div className="border-white/10 px-8 py-12 md:border-r">
-              <h4 className="mb-4 font-bold" style={{ color: '#FFFFFF' }}>Product</h4>
-              <ul className="space-y-2 text-xs text-white">
-                <li><Link to={ROUTES.FEATURES} className="transition hover:underline">Features</Link></li>
-                <li><Link to={ROUTES.PRICING} className="transition hover:underline">Pricing</Link></li>
-                {/* <li><a href="#" className="transition hover:underline">Blog</a></li> */}
-              </ul>
-            </div>
-
-            {/* Company */}
-            <div className="border-white/10 px-8 py-12 md:border-r">
-              <h4 className="mb-4 font-bold" style={{ color: '#FFFFFF' }}>Company</h4>
-              <ul className="space-y-2 text-xs text-white">
-                <li><Link to={ROUTES.ABOUT} className="transition hover:underline">About</Link></li>
-                <li><Link to={ROUTES.CONTACT} className="transition hover:underline">Contact</Link></li>
-                <li><Link to={ROUTES.SUPPORT} className="transition hover:underline">Support</Link></li>
-              </ul>
-            </div>
-
-            {/* Resources */}
-            <div className="border-white/10 px-8 py-12 md:border-r">
-              <h4 className="mb-4 font-bold" style={{ color: '#FFFFFF' }}>Resources</h4>
-              <ul className="space-y-2 text-xs text-white">
-                <li><Link to={ROUTES.DOCUMENTATION} className="transition hover:underline">Documentation</Link></li>
-                <li><Link to={ROUTES.HELP_CENTER} className="transition hover:underline">Help Center</Link></li>
-                {/* <li><a href="#" className="transition hover:underline">Status</a></li> */}
-              </ul>
-            </div>
-
-            {/* Legal */}
-            <div className="px-8 py-12">
-              <h4 className="mb-4 font-bold" style={{ color: '#FFFFFF' }}>Legal</h4>
-              <ul className="space-y-2 text-xs text-white">
-                <li><Link to="/privacy" className="transition hover:underline">Privacy</Link></li>
-                <li><Link to="/terms" className="transition hover:underline">Terms</Link></li>
-                <li><Link to="/data-deletion" className="transition hover:underline">Data Deletion</Link></li>
-                <li><Link to="/cookies" className="transition hover:underline">Cookies</Link></li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Copyright */}
-          <div className="border-t border-white/10 py-8 text-center">
-            <p className="text-xs text-white">&copy; 2026 Eddy. All rights reserved. Transforming SMB marketing.</p>
-          </div>
-        </div>
-      </footer>
-    </section>
-  );
-};
+		<footer className="border-t border-slate-200 bg-slate-50">
+			<div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-14 sm:px-6 md:grid-cols-6 lg:px-8">
+				<div className="col-span-2">
+					<BrandMark />
+					<p className="mt-3 max-w-xs text-sm text-slate-500">
+						Marketing and customer rewards for local businesses.
+					</p>
+				</div>
+				{FOOTER_COLUMNS.map((col) => (
+					<div key={col.title}>
+						<h4 className="text-sm font-semibold text-slate-900">
+							{col.title}
+						</h4>
+						<ul className="mt-3 space-y-2">
+							{col.links.map((l) => (
+								<li key={l.label}>
+									<Link
+										to={l.to}
+										className="text-sm text-slate-500 transition-colors hover:text-brand-600"
+									>
+										{l.label}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</div>
+				))}
+			</div>
+			<div className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+				© 2026 Eddy. All rights reserved.
+			</div>
+		</footer>
+	</>
+);

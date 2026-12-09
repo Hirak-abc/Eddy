@@ -25,6 +25,16 @@ export default defineSchema({
       ),
     ),
 
+    /**
+     * How the owner's Facebook/Instagram publishing works. Owners created after
+     * the managed-accounts change get "EDDY_OFFICIAL" (Eddy's own Page and
+     * Instagram, not changeable). Missing = older account using its own Meta
+     * connection, unchanged.
+     */
+    socialMode: v.optional(
+      v.union(v.literal("OWN"), v.literal("EDDY_OFFICIAL")),
+    ),
+
     createdAt: v.union(v.string(), v.number()),
     updatedAt: v.union(v.string(), v.number()),
   }).index("by_clerk_id", ["clerkId"]),
@@ -354,6 +364,13 @@ export default defineSchema({
     .index("by_status_created", ["status", "createdAt"])
     .index("by_coupon_hash", ["couponCodeHash"])
     .index("by_claimed_customer", ["couponClaimedBy"]),
+
+  /** Owner flyer preferences. Missing row = defaults (auto-publish on). */
+  flyerSettings: defineTable({
+    ownerClerkId: v.string(),
+    autoPublish: v.boolean(),
+    updatedAt: v.string(),
+  }).index("by_owner", ["ownerClerkId"]),
 
   couponTransactions: defineTable({
     ownerClerkId: v.string(),

@@ -8,11 +8,11 @@ import { notifyWalletUpdated } from '@/services/wallet.service';
 import { toast } from 'sonner';
 
 const REWARDS = [
-  { coins: 2, center: 36, color: '#fbbf24', textColor: '#0f172a' },
-  { coins: 3, center: 108, color: '#fdba74', textColor: '#0f172a' },
-  { coins: 4, center: 180, color: '#a78bfa', textColor: '#ffffff' },
-  { coins: 5, center: 252, color: '#fb7185', textColor: '#ffffff' },
-  { coins: 10, center: 324, color: '#8b5cf6', textColor: '#ffffff' },
+  { coins: 2, center: 36, color: '#D1FAE5', textColor: '#064E3B' },
+  { coins: 3, center: 108, color: '#6EE7B7', textColor: '#064E3B' },
+  { coins: 4, center: 180, color: '#10B981', textColor: '#ffffff' },
+  { coins: 5, center: 252, color: '#047857', textColor: '#ffffff' },
+  { coins: 10, center: 324, color: '#064E3B', textColor: '#ffffff' },
 ];
 
 const wheelGradient = `conic-gradient(${REWARDS.map((reward, index) =>
@@ -79,16 +79,16 @@ export const SpinWheelPage = () => {
   return (
     <div className="mx-auto max-w-xl space-y-8 py-6">
       <header className="text-center">
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">Spin & win Eddy Coins</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Spin & win Eddy Coins</h1>
         <p className="mt-2 text-sm text-slate-500">
           Rewards are selected and recorded by Eddy. Wheel animation only displays the server result.
         </p>
       </header>
 
       {!scanId ? (
-        <Card className="border-amber-200 bg-amber-50">
+        <Card className="border-brand-200 bg-brand-50">
           <CardContent className="space-y-3 p-6 text-center">
-            <p className="font-bold text-amber-900">Scan an active shop QR before spinning.</p>
+            <p className="font-bold text-brand-900">Scan an active shop QR before spinning.</p>
             <Button asChild><Link to="/customer/scan">Open QR scanner</Link></Button>
           </CardContent>
         </Card>
@@ -115,15 +115,15 @@ export const SpinWheelPage = () => {
                 return (
                   <span
                     key={reward.coins}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 font-black"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 font-bold"
                     style={{ left: `${left}%`, top: `${top}%`, color: reward.textColor }}
                   >
                     {reward.coins}
                   </span>
                 );
               })}
-              <div className="absolute inset-[37%] flex items-center justify-center rounded-full border-4 border-amber-200 bg-white shadow-lg">
-                <Sparkles className="text-amber-500" size={26} />
+              <div className="absolute inset-[37%] flex items-center justify-center rounded-full border-4 border-brand-200 bg-white shadow-lg">
+                <Sparkles className="text-brand-500" size={26} />
               </div>
             </div>
             <div className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 border-x-[10px] border-t-[20px] border-x-transparent border-t-rose-600" />
@@ -133,23 +133,23 @@ export const SpinWheelPage = () => {
             <Button
               onClick={() => void handleSpin()}
               disabled={spinning}
-              className="w-full bg-gradient-to-r from-amber-500 to-orange-500 py-4 text-lg font-black text-white"
+              className="w-full bg-gradient-to-r from-brand-500 to-brand-500 py-4 text-lg font-bold text-white"
             >
               <Sparkles size={19} className="mr-2" />
               {spinning ? 'Spinning…' : requestFailed ? 'Retry same spin' : 'SPIN NOW'}
             </Button>
           ) : (
-            <Card className="relative isolate overflow-hidden border-amber-200 bg-white shadow-xl shadow-amber-900/10">
-              <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-amber-200/40 blur-3xl" />
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-orange-200/40 blur-3xl" />
+            <Card className="relative isolate overflow-hidden border-brand-200 bg-white shadow-xl shadow-brand-900/10">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-brand-200/40 blur-3xl" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-brand-200/40 blur-3xl" />
               <CardContent className="relative space-y-5 p-6 text-center sm:p-8" role="status" aria-live="polite">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-orange-500/25 ring-4 ring-amber-100">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-500 text-white shadow-lg shadow-brand-500/25 ring-4 ring-brand-100">
                   <Trophy size={30} />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-700">Spin complete</p>
-                  <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-                    You won <span className="text-amber-600">{result.coinsAwarded}</span> Eddy Coins
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-700">Spin complete</p>
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                    You won <span className="text-brand-600">{result.coinsAwarded}</span> Eddy Coins
                   </h2>
                   <p className="text-sm font-medium text-slate-500">
                     {result.coinsOverflow === 0
@@ -157,24 +157,24 @@ export const SpinWheelPage = () => {
                       : `${result.coinsCredited} added · ${result.coinsOverflow} not added because your wallet reached its 100-coin cap.`}
                   </p>
                 </div>
-                <div className="mx-auto flex max-w-sm items-center justify-between rounded-2xl border border-amber-100 bg-amber-50/80 px-4 py-3 text-left">
+                <div className="mx-auto flex max-w-sm items-center justify-between rounded-2xl border border-brand-100 bg-brand-50/80 px-4 py-3 text-left">
                   <span className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-amber-600 shadow-sm">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm">
                       <Coins size={19} />
                     </span>
                     Wallet balance
                   </span>
-                  <span className="text-lg font-black tabular-nums text-slate-900">
-                    {result.walletBalance} <span className="text-sm font-bold text-amber-700">Coins</span>
+                  <span className="text-lg font-bold tabular-nums text-slate-900">
+                    {result.walletBalance} <span className="text-sm font-bold text-brand-700">Coins</span>
                   </span>
                 </div>
                 <Button
                   asChild
                   variant="outline"
-                  className="h-11 rounded-xl border-amber-200 bg-white px-5 font-bold text-slate-800 shadow-sm hover:border-amber-300 hover:bg-amber-50"
+                  className="h-11 rounded-xl border-brand-200 bg-white px-5 font-bold text-slate-800 shadow-sm hover:border-brand-300 hover:bg-brand-50"
                 >
                   <Link to="/customer/scan">
-                    <RefreshCcw size={16} className="mr-2 text-amber-600" />
+                    <RefreshCcw size={16} className="mr-2 text-brand-600" />
                     Scan another shop
                   </Link>
                 </Button>

@@ -25,6 +25,10 @@ export const config = {
   META_IG_USER_ID: process.env.META_IG_USER_ID,
   META_IG_USERNAME: process.env.META_IG_USERNAME,
   META_IG_ACCESS_TOKEN: process.env.META_IG_ACCESS_TOKEN,
+  // Eddy's official Facebook Page (used for owners in EDDY_OFFICIAL social mode).
+  META_PAGE_ID: process.env.META_PAGE_ID,
+  META_PAGE_NAME: process.env.META_PAGE_NAME,
+  META_PAGE_ACCESS_TOKEN: process.env.META_PAGE_ACCESS_TOKEN,
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
   RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,

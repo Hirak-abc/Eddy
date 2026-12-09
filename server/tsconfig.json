@@ -19,5 +19,5 @@
     }
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "src/__tests__/reward-pool.test.ts"]
+  "exclude": ["node_modules", "dist", "src/__tests__/reward-pool.test.ts", "src/__tests__/streak-rules.test.ts"]
 }

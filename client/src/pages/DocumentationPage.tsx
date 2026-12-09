@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 type GuideSection = {
   id: string;
@@ -95,7 +95,7 @@ export const DocumentationPage = () => {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="shadow-sm" style={{ backgroundColor: '#F8E7C9' }}>
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex h-16 items-center">
             <Link
@@ -103,12 +103,7 @@ export const DocumentationPage = () => {
               className="flex items-center gap-3 rounded-lg px-2 py-1 transition-all hover:scale-105"
               aria-label="Eddy home"
             >
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-lg shadow-md"
-                style={{ backgroundColor: '#3A0CA3' }}
-              >
-                <Zap className="h-6 w-6 text-white" />
-              </div>
+              <img src="/logo-mark.png" alt="" className="h-10 w-10" />
               <span className="text-2xl font-black tracking-tight" style={{ color: '#23262F' }}>
                 Eddy
               </span>
@@ -126,7 +121,7 @@ export const DocumentationPage = () => {
             <ArrowLeft size={14} />
             Back to home
           </Link>
-          <p className="inline-flex rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
+          <p className="inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">
             Eddy Documentation
           </p>
           <h1 className="mt-5 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">
@@ -153,7 +148,7 @@ export const DocumentationPage = () => {
                 aria-current={activeSection === section.id ? "page" : undefined}
                 className={`w-full rounded-xl px-3 py-3 text-left text-sm font-medium transition ${
                   activeSection === section.id
-                    ? "bg-indigo-50 text-indigo-700"
+                    ? "bg-blue-50 text-blue-700"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -166,20 +161,20 @@ export const DocumentationPage = () => {
             <p className="mt-2 text-sm leading-6 text-slate-600">
               If a step does not match your screen, contact the Eddy team.
             </p>
-            <Link to="/contact" className="mt-3 inline-block text-sm font-semibold text-indigo-700 underline underline-offset-4">
+            <Link to="/contact" className="mt-3 inline-block text-sm font-semibold text-blue-700 underline underline-offset-4">
               Contact support →
             </Link>
           </div>
         </aside>
 
         <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">Getting started</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600">Getting started</p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight">{activeGuide.title}</h2>
           <p className="mt-4 text-lg leading-8 text-slate-600">{activeGuide.summary}</p>
           <div className="mt-8 space-y-5">
             {activeGuide.steps.map((step, index) => (
               <div key={step} className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-700">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
                   {index + 1}
                 </span>
                 <p className="pt-1 leading-7 text-slate-700">{step}</p>
@@ -205,7 +200,7 @@ export const DocumentationPage = () => {
               ["Help Center", "/help-center"], ["Privacy", "/privacy"], ["Terms", "/terms"],
               ["Data Deletion", "/data-deletion"], ["Cookies", "/cookies"],
             ].map(([label, href]) => (
-              <Link key={href} to={href} className="hover:text-indigo-700">{label}</Link>
+              <Link key={href} to={href} className="hover:text-blue-700">{label}</Link>
             ))}
           </div>
           <p className="text-xs leading-5 text-slate-500">

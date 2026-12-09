@@ -1,4 +1,9 @@
 export type FlyerKind = "AUTOMATIC" | "CUSTOM";
+
+/** Owner flyer preferences. autoPublish: schedule new flyers 72h after generation. */
+export interface FlyerSettings {
+  autoPublish: boolean;
+}
 export type FlyerLanguage = "HINDI" | "ENGLISH" | "HINGLISH";
 export type FlyerStatus =
   | "QUEUED"

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 type HelpArticle = {
   id: string;
@@ -143,7 +143,7 @@ export const HelpCenterPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="shadow-sm" style={{ backgroundColor: '#F8E7C9' }}>
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex h-16 items-center">
             <Link
@@ -151,12 +151,7 @@ export const HelpCenterPage = () => {
               className="flex items-center gap-3 rounded-lg px-2 py-1 transition-all hover:scale-105"
               aria-label="Eddy home"
             >
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-lg shadow-md"
-                style={{ backgroundColor: '#3A0CA3' }}
-              >
-                <Zap className="h-6 w-6 text-white" />
-              </div>
+              <img src="/logo-mark.png" alt="" className="h-10 w-10" />
               <span className="text-2xl font-black tracking-tight" style={{ color: '#23262F' }}>
                 Eddy
               </span>
@@ -166,7 +161,7 @@ export const HelpCenterPage = () => {
       </header>
 
       <main>
-        <section className="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-600 text-white">
+        <section className="bg-gradient-to-br from-blue-700 via-blue-600 to-blue-600 text-white">
           <div className="mx-auto max-w-5xl px-5 py-16 text-center sm:px-8 sm:py-20">
             <Link
               to="/"
@@ -175,13 +170,13 @@ export const HelpCenterPage = () => {
               <ArrowLeft size={14} />
               Back to home
             </Link>
-            <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-indigo-100">
+            <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-blue-100">
               Eddy Help Center
             </p>
             <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
               How can we help?
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-indigo-100 sm:text-lg">
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-blue-100 sm:text-lg">
               Browse step-by-step guides for setting up your business, creating
               promotions, and troubleshooting common issues.
             </p>
@@ -199,7 +194,7 @@ export const HelpCenterPage = () => {
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="rounded-xl px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
+                  className="rounded-xl px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
                 >
                   Clear
                 </button>
@@ -224,8 +219,8 @@ export const HelpCenterPage = () => {
                       onClick={() => setActiveCategory(category)}
                       className={`shrink-0 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
                         selected
-                          ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200"
-                          : "text-slate-600 hover:bg-white hover:text-indigo-700"
+                          ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                          : "text-slate-600 hover:bg-white hover:text-blue-700"
                       }`}
                     >
                       {category}
@@ -262,7 +257,7 @@ export const HelpCenterPage = () => {
                       setSearch("");
                       setActiveCategory("All topics");
                     }}
-                    className="mt-4 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                    className="mt-4 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
                   >
                     Show all articles
                   </button>
@@ -283,7 +278,7 @@ export const HelpCenterPage = () => {
                           className="flex w-full items-start justify-between gap-4 p-5 text-left sm:p-6"
                         >
                           <div>
-                            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                            <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
                               {article.category}
                             </span>
                             <h3 className="mt-1 text-lg font-bold">{article.title}</h3>
@@ -300,7 +295,7 @@ export const HelpCenterPage = () => {
                             <ol className="space-y-3">
                               {article.steps.map((step, index) => (
                                 <li key={`${article.id}-${index}`} className="flex gap-3 text-sm leading-6 text-slate-700">
-                                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">
+                                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">
                                     {index + 1}
                                   </span>
                                   <span>{step}</span>
@@ -327,7 +322,7 @@ export const HelpCenterPage = () => {
             </p>
             <Link
               to="/contact"
-              className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 font-semibold text-slate-900 transition hover:bg-indigo-50"
+              className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 font-semibold text-slate-900 transition hover:bg-blue-50"
             >
               Contact support
             </Link>
@@ -339,11 +334,11 @@ export const HelpCenterPage = () => {
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-sm text-slate-500 sm:px-8 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} Eddy. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link className="hover:text-indigo-700" to="/documentation">Documentation</Link>
-            <Link className="hover:text-indigo-700" to="/support">Support</Link>
-            <Link className="hover:text-indigo-700" to="/privacy">Privacy</Link>
-            <Link className="hover:text-indigo-700" to="/terms">Terms</Link>
-            <Link className="hover:text-indigo-700" to="/data-deletion">Data deletion</Link>
+            <Link className="hover:text-blue-700" to="/documentation">Documentation</Link>
+            <Link className="hover:text-blue-700" to="/support">Support</Link>
+            <Link className="hover:text-blue-700" to="/privacy">Privacy</Link>
+            <Link className="hover:text-blue-700" to="/terms">Terms</Link>
+            <Link className="hover:text-blue-700" to="/data-deletion">Data deletion</Link>
           </div>
         </div>
       </footer>

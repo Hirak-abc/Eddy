@@ -9,147 +9,231 @@
 
 ## 1. Design Vision & Principles
 
-Eddy connects online social promotions with offline in-store customer visits. The design must balance **SaaS operational clarity for busy business owners** with **engaging, frictionless gamification for mobile-first customers**.
+Eddy connects online social promotions with offline in-store customer visits. Business owners and customers are trusting Eddy with their marketing, money (coins/wallet) and rewards, so the interface must first feel **trustworthy, calm and clean**.
 
 ### Core Principles
-1. **Professional Yet Dynamic (Non-Monotonous)**: Base architecture is clean White/Slate Gray to maintain SaaS credibility, but functional domains use distinct, dedicated accent palettes so pages feel alive and intuitive.
-2. **Effortless for Owners**: Zero design cognitive load. High-contrast cards, card-deck previews, lightbox zooms, and 1-click publishing actions.
-3. **Frictionless In-Store Speed**: Counter interactions (QR scans, coin redemptions, coupon validations) must complete in < 5 seconds with clear warning confirmations.
-4. **Accessible & Responsive**: WCAG AA compliant contrast ratios, tabular numbers for financial clarity, touch targets ≥ 48px on mobile devices.
+1. **Blue = Trust.** A single trust-blue primary (`#2563EB`) carries brand, navigation and primary actions. Other colours are used sparingly and only to carry meaning (success, warning, error, coins).
+2. **Light-only, clean surfaces.** White cards on a soft cool-grey canvas, thin slate borders, soft shadows. **There is no dark mode** — one well-tuned theme is better than two half-finished ones.
+3. **Effortless for owners.** Persistent desktop sidebar, one obvious primary action per screen ("Create AI Flyer"), no visual noise (no blinking, glow blobs or rainbow gradients).
+4. **App-like on mobile.** Below `lg` the sidebar is replaced by a Paytm / Google Pay style bottom tab bar with a raised centre action and a "More" sheet showing every section as a small icon grid.
+5. **Accessible & responsive.** WCAG AA contrast, tabular numbers for money, visible focus rings, touch targets ≥ 44px.
 
 ---
 
 ## 2. Color Palette & Token System
 
-### 2.1 Neutral Base System (Global)
-The app uses a clean slate foundation across all views.
+### 2.1 Brand (Primary) — Trust Blue
+| Token / Tailwind | Hex | Usage |
+|---|---|---|
+| `primary` / `blue-600` | `#2563EB` | Primary buttons, active nav, links, focus rings, brand tile |
+| `primary-hover` / `blue-700` | `#1D4ED8` | Hover/pressed primary, text on light-blue tint |
+| `primary-soft` / `blue-50` | `#EFF6FF` | Active nav background, icon tiles, chips |
+| `blue-100` | `#DBEAFE` | Rings/borders around blue tints |
+| Navy ink | `#0B1B3F` | Legacy; no longer used on the landing page |
 
-| Token | Light Mode Hex | Dark Mode Hex | Usage |
-|---|---|---|---|
-| `bg-background` | `#F8FAFC` (Slate 50) | `#0B0F17` (Deep Dark) | App-wide background |
-| `bg-card` | `#FFFFFF` (Pure White) | `#131B2A` (Slate 900) | Card & surface containers |
-| `bg-muted` | `#F1F5F9` (Slate 100) | `#1E293B` (Slate 800) | Input backgrounds, badges, hover fills |
-| `border-subtle` | `#E2E8F0` (Slate 200) | `#334155` (Slate 700) | Card outlines, dividers |
-| `text-primary` | `#0F172A` (Slate 900) | `#F8FAFC` (Slate 50) | Main headings, critical text |
-| `text-muted` | `#64748B` (Slate 500) | `#94A3B8` (Slate 400) | Subtitles, helper descriptions |
+Hero/banner panels inside the app use `bg-gradient-to-br from-blue-600 to-blue-700` with white text. Indigo is reserved for the owner workspace and the landing page (see 2.4 and 2.7); do **not** use violet, purple or fuchsia.
 
----
+### 2.2 Neutral Base System
+| Token | Hex | Usage |
+|---|---|---|
+| `bg-background` | `#F5F7FB` | App canvas behind cards |
+| `bg-card` / `bg-white` | `#FFFFFF` | Cards, sidebar, header, sheets |
+| `bg-muted` / `slate-50`/`100` | `#F8FAFC` / `#F1F5F9` | Inputs, hover fills, subtle chips |
+| `border` / `slate-200` | `#E2E8F0` | Card outlines, dividers, header/sidebar borders |
+| `text-slate-900` | `#0F172A` | Headings, key numbers |
+| `text-slate-600` | `#475569` | Body copy, inactive nav labels |
+| `text-slate-500`/`400` | `#64748B` / `#94A3B8` | Helper text, section labels, inactive icons |
 
-### 2.2 Domain-Specific Page Accent Identities
-To prevent visual monotony while maintaining brand consistency, each domain module is distinguished by a purposeful accent color.
+### 2.3 Semantic Colours (meaning only)
+| Meaning | Colour | Typical classes |
+|---|---|---|
+| Success / connected / verified money | Emerald | `text-emerald-700 bg-emerald-50` |
+| Coins / warnings / pending | Amber | `text-amber-700 bg-amber-50`, coin icon `text-amber-500` |
+| Errors / destructive | Rose / Red | `text-rose-600 bg-rose-50` |
+| Info / analytics charts | Sky | `text-sky-700 bg-sky-50` |
 
-```text
-┌─────────────────────────────────────────────────────────────────────────┐
-│                      EDDY ACCENT COLOR TAXONOMY                         │
-├──────────────────────────┬──────────────────────┬───────────────────────┤
-│ Domain / Feature         │ Primary Accent       │ Visual Emotion        │
-├──────────────────────────┼──────────────────────┼───────────────────────┤
-│ 1. AI Marketing & Flyers │ Violet / Indigo      │ Creative, AI, Studio  │
-│    (Drafts, Studio)      │ #6366F1              │                       │
-├──────────────────────────┼──────────────────────┼───────────────────────┤
-│ 2. Wallet & Settlement   │ Emerald Green        │ Growth, Money, Trust  │
-│    (Coins, Rupee ledger) │ #10B981              │                       │
-├──────────────────────────┼──────────────────────┼───────────────────────┤
-│ 3. Gamification/Rewards  │ Warm Amber / Gold    │ Prizes, Winning, Fun  │
-│    (Mystery Box, Streak) │ #F59E0B              │                       │
-├──────────────────────────┼──────────────────────┼───────────────────────┤
-│ 4. Analytics & Metrics   │ Sky Blue / Cyan      │ Clarity, Insight      │
-│    (Reach, Reactions)    │ #0284C7              │                       │
-├──────────────────────────┼──────────────────────┼───────────────────────┤
-│ 5. QR & Shop Environment │ Soft Blue (Brand)    │ Connectivity, Scan    │
-│    (In-store, Profile)   │ #3B82F6              │                       │
-├──────────────────────────┼──────────────────────┼───────────────────────┤
-│ 6. Reviews & Sentiment   │ Rose / Coral         │ Stars, Heart, Voice   │
-│    (Ratings, Feedback)   │ #F43F5E              │                       │
-└──────────────────────────┴──────────────────────┴───────────────────────┘
-```
+Feature areas no longer get their own "identity" colours; a module is identified by its icon and title, and the brand stays blue.
 
-#### Tailwind Class Tokens per Domain:
-- **Flyers / AI:** `text-indigo-600 bg-indigo-50 border-indigo-200 dark:text-indigo-400 dark:bg-indigo-950/40`
-- **Wallet:** `text-emerald-600 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-950/40`
-- **Rewards / Streaks:** `text-amber-600 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-950/40`
-- **Analytics:** `text-sky-600 bg-sky-50 border-sky-200 dark:text-sky-400 dark:bg-sky-950/40`
-- **QR / Brand:** `text-blue-600 bg-blue-50 border-blue-200 dark:text-blue-400 dark:bg-blue-950/40`
-- **Reviews:** `text-rose-600 bg-rose-50 border-rose-200 dark:text-rose-400 dark:bg-rose-950/40`
+### 2.4 Business Owner Workspace Theme (Indigo)
+The owner workspace is wrapped in `.theme-owner` (see `client/src/index.css`), which re-points the shared accent scale and neutrals. Auth screens keep the blue defaults; the landing page uses `.theme-landing` (2.7); customer screens use the green theme (2.5).
+
+| Token | Owner value |
+|---|---|
+| Accent (`brand-600` / `primary`) | Indigo `#4F46E5` (hover `#4338CA`, tint `#EEF2FF`) |
+| Background | `#F8FAFC` |
+| Cards | `#FFFFFF` |
+| Primary text (`text-ink`) | `#172033` |
+| Secondary text | `#64748B` |
+| Borders | `#E2E8F0` |
+| `--radius` | `0.375rem` (buttons 6px, cards/panels 10px) |
+
+**Rule:** shared components and owner pages use `brand-*` / `primary` / `text-ink` classes, never hard-coded `blue-*` or `indigo-*`, so each role's theme applies automatically. Third-party brand colours (Facebook `#1877F2`, Instagram gradient) stay literal.
+
+Owner dashboards follow a Linear / Stripe / Shopify-admin restraint: 1px borders instead of shadows, no decorative gradients or glow blobs, small labels, `text-2xl font-semibold` metrics, dense but evenly spaced.
+
+### 2.5 Customer App Theme (Green)
+The customer app (`CustomerLayout` and the public `/shop/:businessId` page) is wrapped in `.theme-customer`, which re-points `brand-*` / `primary` to an emerald scale: accent `#059669` (`brand-600`), hover `#047857`, tint `#ECFDF5`. Yellow, amber and orange are not used as UI colours; the only exception is gold rating stars.
+
+- Hero panels: solid `bg-brand-700` with white text, `text-brand-100` for secondary copy, and a **white** primary button with `text-brand-700` (never a mid-green button on a green panel).
+- Customer pages use `brand-*` classes only, so the theme applies automatically.
+
+### 2.6 Customer Streak UI
+- **Streak rules banner** (`components/customer/StreakRulesBanner.tsx`) sits at the top of every customer page. It states the milestones (5 consecutive days = +10 coins, 20 = +15, 30 = +20), shows the current streak and links to `/customer/streak`.
+- **Streak page** (`/customer/streak`) shows the current streak, whether today counted, progress through the 30-day cycle with milestone markers, milestone cards (reached / next / locked), bonus coins earned, last scan day and the rules.
+- All values come from `GET /api/rewards/streak` (`useCustomerStreak`). The client never calculates streaks or bonuses; it re-fetches after a scan through the `eddy-streak-updated` window event.
+
+### 2.7 Marketing Site (Landing Page)
+The landing page is wrapped in `.theme-landing`: white canvas with the logo's indigo accent (same scale as the owner theme). Sections alternate white and `slate-50` only; no dark bands, glows or tilted cards.
+
+Section order: Hero → How it works (3 steps) → Features (grid of 7 tiles) → For owners / For customers → Flyer gallery → Testimonials → Pricing + FAQ → closing call to action → light footer. Shared heading block: `components/landing/SectionHeading.tsx`.
+
+- **Hero:** text on the left; on the right, an illustration made from a sample flyer, a customer-wallet phone mock-up (rendered in `.theme-customer` green) and a small stats card.
+- **Audience cards:** the owner card uses `.theme-owner`; the customer card uses `.theme-customer`, so each matches its app.
+- **Sample flyers:** `client/public/flyers/*.webp` (864×1080, 4:5), listed in `components/landing/sampleFlyers.ts`. They are designed examples with made-up shop names, and the gallery says so.
+- **Claims:** only state what the product does. No free-trial, no-credit-card or cancel-anytime promises unless those features exist.
 
 ---
 
 ## 3. Typography System
 
-- **Primary Font Family:** `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
-- **Tabular Figures Enabled:** `font-feature-settings: "tnum" 1` for all balances, analytics stats, dates, and tables.
+- **Font:** `Inter` (Google Fonts, weights 400–800), fallback `-apple-system, "Segoe UI", Roboto, sans-serif`. Set as Tailwind `font-sans` and on `body`.
+- **Landing font:** Inter, same as the app (the old `.hero-font` is unused).
+- **Weights:** body 400, UI labels 500, buttons/active nav 600, headings 700. Avoid `font-black` (900) in the app — it looks heavy and blotchy at UI sizes.
+- **Numbers:** use `tabular-nums` for balances, KPIs, dates and tables.
 
-```css
-/* Typography Scale */
-.text-display  { font-size: 2.25rem; line-height: 2.75rem; font-weight: 700; letter-spacing: -0.025em; } /* 36px */
-.text-h1       { font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -0.02em; }  /* 30px */
-.text-h2       { font-size: 1.5rem; line-height: 2.0rem; font-weight: 600; letter-spacing: -0.015em; }   /* 24px */
-.text-h3       { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }                            /* 20px */
-.text-body     { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; }                           /* 15px */
-.text-small    { font-size: 0.8125rem; line-height: 1.25rem; font-weight: 400; }                          /* 13px */
-.text-caption  { font-size: 0.75rem; line-height: 1.0rem; font-weight: 500; letter-spacing: 0.02em; }    /* 12px */
-```
+| Role | Classes |
+|---|---|
+| Page title | `text-2xl sm:text-3xl font-bold tracking-tight text-slate-900` |
+| Section title | `text-base font-semibold text-slate-900` |
+| Body | `text-sm text-slate-600` |
+| Helper | `text-xs text-slate-500` |
+| Section label | `text-[11px] font-semibold uppercase tracking-wider text-slate-400` |
+| KPI value | `text-3xl font-bold tracking-tight tabular-nums text-slate-900` |
 
 ---
 
 ## 4. Surfaces, Shadows & Geometry
 
-- **Border Radius:**
-  - Cards & Containers: `rounded-xl` (12px–16px)
-  - Modals & Drawers: `rounded-2xl` (16px–24px)
-  - Buttons & Inputs: `rounded-lg` (8px–10px)
-  - Pills & Badges: `rounded-full` (9999px)
-- **Elevation & Shadows:**
-  - Standard Cards: `shadow-md` (`0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05)`)
-  - Hover / Interactive Cards: `hover:shadow-lg transition-shadow duration-200`
-  - Popovers & Modals: `shadow-2xl` (`0 25px 50px -12px rgb(0 0 0 / 0.2)`)
-  - Dark Mode Surfaces: Subtle outline glow `border border-slate-800 shadow-none`
+- **Radius:** cards `rounded-2xl`, buttons/inputs/nav items `rounded-xl`, sheets `rounded-t-3xl`, pills `rounded-full`. Base `--radius` is `0.75rem`.
+- **Shadows (Tailwind `boxShadow` extensions):**
+  - `shadow-card` — default card elevation (very soft).
+  - `shadow-card-hover` — interactive card hover.
+  - `shadow-nav` — upward shadow for the mobile tab bar.
+  - Primary buttons: `shadow-sm shadow-blue-600/20`.
+- **Borders:** `border-slate-200` (or `/80`). Never use heavy dark borders on light surfaces.
+- **Overlays:** modal backdrops `bg-slate-900/40–50` with a light `backdrop-blur`.
+
+### 4.1 UI Primitives (`client/src/components/ui`)
+| Component | Spec |
+|---|---|
+| `Button` default | `h-10 rounded-xl bg-primary text-white font-semibold hover:bg-primary-hover`, `active:scale-[0.98]` |
+| `Button` secondary | `bg-blue-50 text-blue-700 hover:bg-blue-100` |
+| `Button` outline | `border-slate-200 bg-transparent text-slate-700 hover:bg-slate-50` |
+| `Button` ghost | `text-slate-600 hover:bg-slate-100` |
+| `Card` | `rounded-2xl border-slate-200/80 bg-white shadow-card` |
+| `Input` | `h-11 rounded-xl border-slate-200 bg-white`, focus `border-blue-500 ring-4 ring-blue-500/15` |
 
 ---
 
-## 5. Owner Dashboard Architecture (Desktop / Tablet)
+## 5. App Shell & Navigation
 
+Both role shells (Owner and Customer) share the same navigation components in `client/src/components/navigation/` but keep **separate layouts and nav models**:
+
+| File | Purpose |
+|---|---|
+| `navigation/types.ts` | `NavItem` / `NavSection` model, active-route matching, badge tones |
+| `navigation/BrandMark.tsx` | Blue logo tile + "Eddy" wordmark |
+| `navigation/AppSidebar.tsx` | Desktop (`lg+`) persistent sidebar |
+| `navigation/MobileTabBar.tsx` | Mobile (`< lg`) bottom tab bar + "More" icon-grid sheet |
+| `components/Sidebar.tsx` | Owner nav model → `Sidebar`, `OwnerMobileNav` |
+| `components/CustomerSidebar.tsx` | Customer nav model → `CustomerSidebar`, `CustomerMobileNav` |
+
+### 5.1 Desktop (≥ 1024px)
 ```text
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  EDDY OWNER APP SHELL                                                        │
-├───────────────┬─────────────────────────────────────────────────────────────┤
-│ SIDEBAR (240px)│ TOP HEADER (64px Sticky)                                    │
-│ [Logo] Eddy   │ [Active Shop Name]  [Auto-Publish ON]  [Bell] [Theme] [Avatar]│
-│ ──────────────┼─────────────────────────────────────────────────────────────┤
-│ ❖ Dashboard   │ MAIN CONTENT AREA (Padded, Max-width 1400px)                 │
-│               │                                                             │
-│ ✦ AI Studio   │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
-│   • Trend Fly │  │ Stat Card 1  │ │ Stat Card 2  │ │ Stat Card 3  │         │
-│   • + Create  │  │ Active Reach │ │ Coins Redeemed│ │ Scans Today │         │
-│   • Scheduled │  └──────────────┘ └──────────────┘ └──────────────┘         │
-│               │                                                             │
-│ 💰 Wallet     │  ┌────────────────────────────────────────────────────────┐ │
-│ 🏷 Coupons    │  │ Main Workspace: (Card Deck / Table / Analytics Chart)   │ │
-│ ⚏ QR Code     │  │                                                        │ │
-│ 📊 Analytics  │  │                                                        │ │
-│ 💬 Reviews    │  │                                                        │ │
-│ ⚙ Settings    │  └────────────────────────────────────────────────────────┘ │
-└───────────────┴─────────────────────────────────────────────────────────────┘
+┌──────────────────┬──────────────────────────────────────────────────────┐
+│ [⚡] Eddy  OWNER │ [🏪 Shop name ✓]   [Auto-publish On] [✨ Create] (●) │  ← white header, h-16
+│ ┌──────────────┐ ├──────────────────────────────────────────────────────┤
+│ │ meri dukaan  │ │                                                      │
+│ └──────────────┘ │  ┌─────────── Welcome banner (blue gradient) ─────┐  │
+│ OVERVIEW         │  └────────────────────────────────────────────────┘  │
+│ ▌▣ Dashboard     │  ┌ KPI card ┐ ┌ KPI card ┐ ┌ KPI card ┐               │
+│ MARKETING        │                                                      │
+│  ✦ Flyer Studio  │  Main workspace (max-w-7xl, p-8)                     │
+│  🏷 Coupons       │                                                      │
+│  ↗ Trends ‹Soon› │                                                      │
+│ …                │                                                      │
+│ ┌ Pro Plan ────┐ │                                                      │
+│ └──────────────┘ │                                                      │
+└──────────────────┴──────────────────────────────────────────────────────┘
 ```
+- Sidebar: `w-60`, white, `border-r border-slate-200`, sticky full height.
+- Header (h-14): workspace identity — brand tile, shop name (+ verified tick), category; links to Business Profile.
+- Groups (Owner): **Overview** (Dashboard, Analytics) · **Marketing** (Flyer Studio, Coupons & Deals, Social Media, Local Trends) · **Customers** (QR Standee, Spin & Rewards, Reviews) · **Finance** (Wallet & Ledger). Business Profile and Settings & Billing are pinned to the bottom.
+- Group labels: `text-[11px] font-medium text-slate-400`, sentence case.
+- Item: `h-8 rounded-md px-2 text-[13px]`, 16px icon slate-400, label slate-600; hover `bg-slate-100`.
+- **Active item:** `bg-brand-50 text-brand-700 font-medium`, icon `text-brand-600`.
+- Badges: small `rounded` pills — "Soon" neutral, "Auto 72h" accent tint, pending wallet requests amber (count only).
+- No subscription/promo card in the owner sidebar. (Customer sidebar keeps a compact daily-scan CTA footer.)
+- Owner top bar (desktop): page title on the left; Auto-publish status, Live shop, **Create flyer**, account on the right.
 
-### Key UI Modules:
+### 5.1.1 Owner Dashboard (`pages/owner/DashboardPage.tsx`)
+Top to bottom, all from real API data (`hooks/useOwnerDashboard.ts`; no mock values):
+1. **Welcome row** — greeting + date, shop name (+ verified), category; actions *QR standee* (outline) and *Create flyer* (primary). Shop data comes from `businessService.getMine()` via the layout's Outlet context.
+2. **Needs-attention strip** (only when non-zero) — pending coupon requests and coin redemptions with links.
+3. **KPI cards** (`StatCard`, 2 cols mobile / 4 desktop) — QR scans today, coupon redemptions (7d, with trend vs previous 7d), repeat customers (30d), flyers published (+ scheduled / ready).
+4. **Campaign performance** (`CampaignChart`, 2/3 width) — stacked daily bars for coupon redemptions, approved coin redemptions and flyers created; 7d / 14d / 30d toggle; per-series totals; empty state.
+5. **Recent activity** (`RecentActivity`, 1/3 width) — latest flyer, coupon and coin-redemption events, linking to the relevant page.
+6. **Quick actions** + **Connected channels** (Instagram / Facebook status).
+
+Section containers use the shared `components/ui/Panel.tsx` (bordered card with a header row).
+
+### 5.2 Mobile (< 1024px) — Paytm / GPay style
+```text
+┌─────────────────────────────────────────┐
+│ [⚡]  Shop name ✓         [✨ Create] (●)│  ← compact white header
+├─────────────────────────────────────────┤
+│                                         │
+│              page content               │
+│      (pb-safe-tabbar keeps it clear)    │
+│                                         │
+├─────────────────────────────────────────┤
+│  ▣      ✦       ( ⌗ )      ▭       ⊞    │  ← fixed bottom tab bar, h-16
+│ Home  Flyers   QR Code   Wallet   More  │     centre item = raised blue circle
+└─────────────────────────────────────────┘
+
+"More" → bottom sheet (rounded-t-3xl):
+┌─────────────────────────────────────────┐
+│                 ─────                   │
+│ Business tools                      (✕) │
+│ MARKETING                               │
+│  [✦]     [🏷]     [↗]                   │
+│ Flyers  Coupons  Trends                 │
+│ STORE & ENGAGEMENT                      │
+│  [⌗]     [🎁]     [💬]     [⇪]          │
+│ QR Code Rewards  Reviews  Social        │
+│ …                                       │
+└─────────────────────────────────────────┘
+```
+- Tab bar: 5 slots (4 primary destinations + **More**). The active tab shows a `bg-blue-50` pill behind the icon (Material-3 style) and a blue label.
+- The centre slot (`primaryIndex`) is a raised `h-14 w-14` blue circle with a white ring — Owner: **QR Code**, Customer: **Scan**.
+- Owner tabs: Home · Flyers · **QR Code** · Wallet · More. Customer tabs: Home · Wallet · **Scan** · Coupons · More.
+- More sheet: every nav section as a 4-column grid of `h-12 w-12 rounded-2xl bg-blue-50 text-blue-600` icon tiles with short labels (`NavItem.shortName`). The active item's tile is solid blue. A small "Soon" badge sits on the tile corner.
+- The sheet closes on navigation, backdrop tap or `Esc`; body scroll is locked while it is open.
+- Page `<main>` uses `pb-safe-tabbar` (5.5rem + `env(safe-area-inset-bottom)`) below `lg`; the site footer is hidden on mobile.
+
+### 5.3 Owner Key UI Modules
 
 #### 1. AI Flyer Review — Card Deck + Lightbox Zoom
 - **Layout:** 2-card interactive comparison deck showing Variant A and Variant B with AI trend match score tag (`#LucknowEats`, `#FestivalSpecial`).
 - **Interactive Lightbox:** Clicking any card opens a full-screen high-res preview mockup showing exact Instagram Feed / Facebook Post layout.
-- **Controls:**
-  - `[ 👁 Expand Lightbox ]`
-  - `[ 🚀 1-Click Approve & Publish ]`
-  - `[ 🕒 Schedule for Later ]`
-  - 48-Hour countdown badge: *"Auto-publishes in 38h 12m unless changed"*.
+- **Controls:** Expand Lightbox · 1-Click Approve & Publish · Schedule for Later; 72-hour auto-publish countdown badge.
 
 #### 2. QR Code Generator & Download Suite
-- Central high-contrast preview of the shop QR (`https://eddy.app/shop/{businessId}`).
+- Central high-contrast preview of the shop QR; the printable standee uses the blue gradient panel.
 - Action bar: `[ Download SVG ]`, `[ Download Printable PDF Counter Stand ]`, `[ Copy Shop Link ]`.
 
 #### 3. Transaction Ledger & Wallet
-- Live balance pill with rupee equivalent (`₹4,850`).
-- Immutable real-time activity table with badge tags (`COIN_REDEMPTION`, `DISCOUNT_APPLIED`, `STREAK_BONUS`).
+- Balance card on the blue gradient; activity table on white cards with semantic status badges.
 
 ---
 
@@ -157,32 +241,23 @@ To prevent visual monotony while maintaining brand consistency, each domain modu
 
 ```text
 ┌─────────────────────────────────────────┐
-│ [Shop Badge] 📍 Anand Electricals      │
-│ Coin Balance: 🟡 70 Coins               │
+│ [⚡] 📍 Lucknow            (🪙 70)  (A)  │
 ├─────────────────────────────────────────┤
-│                                         │
-│  ✨ Daily Shop Experience               │
-│                                         │
-│  ┌───────────────────────────────────┐  │
-│  │   🎁 MYSTERY BOX / SPIN WHEEL     │  │
-│  │                                   │  │
-│  │       [ Tap to Reveal! ]          │  │
-│  │                                   │  │
-│  │   Daily Scans Left: (2 / 3)       │  │
+│  ┌───── Hero / shop card (blue) ─────┐  │
+│  │   🎁 SPIN WHEEL / REWARDS          │  │
+│  │   Daily Scans Left: (2 / 3)        │  │
 │  └───────────────────────────────────┘  │
-│                                         │
-│  🔥 Active Streak: 7 Days (3 to bonus) │
-│  🏷 Available Shop Coupons (DIWALI27)   │
-│                                         │
+│  🏷 Available Shop Coupons              │
 │  ┌───────────────────────────────────┐  │
-│  │ ⚡ Instant Counter Redemption     │  │
-│  │ [ Use 50 Coins (₹50 OFF) ]        │  │
+│  │ ⚡ Instant Counter Redemption      │  │
+│  │ [ Use 50 Coins (₹50 OFF) ]         │  │
 │  └───────────────────────────────────┘  │
-│                                         │
 ├─────────────────────────────────────────┤
-│ 🏠 Home  │  ⚏ Scan  │  💰 Wallet │ 👤 Profile │
+│  🏠     👛      ( ⌗ )     🏷       ⊞    │
+│ Home  Wallet    Scan   Coupons   More   │
 └─────────────────────────────────────────┘
 ```
+- Coin balance pill in the header: `bg-blue-50 text-blue-700` with an amber coin icon; tapping it opens the Wallet.
 
 ### Key Customer Interactions:
 
@@ -217,8 +292,8 @@ To prevent visual monotony while maintaining brand consistency, each domain modu
 
 ### 7.2 Data Visualizations (Recharts)
 - Responsive Container SVG charts.
-- Custom Tooltip with glassmorphism card (`bg-white/90 dark:bg-slate-900/90 shadow-lg border rounded-lg p-2`).
-- Domain-matched line & bar chart strokes (Sky Blue `#0284C7`, Emerald Green `#10B981`, Indigo `#6366F1`).
+- Custom Tooltip card (`bg-white/95 shadow-lg border border-slate-200 rounded-xl p-2`).
+- Chart strokes: primary series Blue `#2563EB`, secondary Sky `#0284C7`, positive Emerald `#10B981`.
 
 ### 7.3 Motion & Transitions (Framer Motion)
 ```typescript
@@ -323,7 +398,7 @@ Owners must upload exactly **3 business images** during setup:
 
 ### 9.2 Form Input Styling Standards
 All text inputs, selects, and textareas follow consistent shadcn/ui styling:
-- **Default State:** `border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 rounded-lg px-3 py-2 text-body`
+- **Default State:** `h-11 border-slate-200 bg-white rounded-xl px-3.5 text-sm` (see `components/ui/Input.tsx`); focus `border-blue-500 ring-4 ring-blue-500/15`
 - **Focus State:** `focus:ring-2 focus:ring-blue-500 focus:border-blue-500`
 - **Error State:** `border-rose-500 focus:ring-rose-500 text-rose-900`
 - **Disabled State:** `bg-slate-100 text-slate-400 cursor-not-allowed opacity-60`
@@ -426,8 +501,8 @@ navigator.vibrate([100, 100, 100]);
 | Breakpoint | Min Width | Target Device | Layout Behavior |
 |---|---|---|---|
 | `sm` | 640px | Large phones (landscape) | Single-column customer app, full-width cards |
-| `md` | 768px | Tablets | Owner sidebar collapses to icon-only mode |
-| `lg` | 1024px | Small laptops | Full sidebar expands, 2-column stat grids |
+| `md` | 768px | Tablets | Still the mobile shell: bottom tab bar + More sheet |
+| `lg` | 1024px | Small laptops | Persistent desktop sidebar replaces the tab bar |
 | `xl` | 1280px | Desktop monitors | 3-column analytics dashboards, max-width 1400px container |
 | `2xl` | 1536px | Widescreen displays | Enhanced spacing, larger preview cards |
 
@@ -452,15 +527,9 @@ navigator.vibrate([100, 100, 100]);
   padding: 2rem; /* 32px */
 }
 
-/* Sidebar Responsive Behavior */
-@media (max-width: 1023px) {
-  .sidebar {
-    width: 64px; /* Icons-only mode */
-  }
-  .sidebar-label {
-    display: none;
-  }
-}
+/* Navigation responsive behaviour (implemented with Tailwind):
+   < lg  : AppSidebar hidden, MobileTabBar + More sheet shown
+   >= lg : AppSidebar (w-64) shown, MobileTabBar hidden */
 ```
 
 ---
@@ -480,7 +549,7 @@ All interactive elements must be fully keyboard-navigable:
 
 /* Domain-Specific Focus Colors */
 .wallet-focus:focus-visible { outline-color: #10B981; } /* Emerald */
-.flyer-focus:focus-visible { outline-color: #6366F1; } /* Indigo */
+.flyer-focus:focus-visible { outline-color: #2563EB; } /* Brand blue */
 .reward-focus:focus-visible { outline-color: #F59E0B; } /* Amber */
 ```
 
@@ -520,7 +589,8 @@ All text must meet 4.5:1 contrast ratio for normal text, 3:1 for large text (≥
 |---|---|---|---|
 | `#0F172A` (Slate 900) | `#FFFFFF` (White) | 16.1:1 | ✅ AAA |
 | `#64748B` (Slate 500) | `#FFFFFF` (White) | 4.6:1 | ✅ AA |
-| `#3B82F6` (Soft Blue) | `#FFFFFF` (White) | 3.4:1 | ⚠️ Large text only |
+| `#2563EB` (Primary Blue) | `#FFFFFF` (White) | 5.2:1 | ✅ AA (text & buttons) |
+| `#1D4ED8` (Blue 700) | `#EFF6FF` (Blue 50) | 6.3:1 | ✅ AA (active nav) |
 | `#10B981` (Emerald) | `#FFFFFF` (White) | 2.9:1 | ❌ Use `#059669` (darker) |
 
 **Action Required:**
@@ -555,13 +625,14 @@ All text must meet 4.5:1 contrast ratio for normal text, 3:1 for large text (≥
 | Attribute | Specification |
 |---|---|
 | **Framework Foundation** | shadcn/ui (Radix UI) + Tailwind CSS + React (TypeScript) |
-| **Neutral Colors** | Slate White (`#F8FAFC`, `#FFFFFF`) & Deep Slate (`#0B0F17`, `#131B2A`) |
-| **Page-Specific Accents** | AI/Flyers (Indigo), Wallet (Emerald), Rewards (Amber), Analytics (Sky), QR/Brand (Soft Blue), Reviews (Rose) |
+| **Primary Color** | Trust Blue `#2563EB` (hover `#1D4ED8`, tint `#EFF6FF`) |
+| **Neutral Colors** | Canvas `#F5F7FB`, cards `#FFFFFF`, borders `#E2E8F0`, ink `#0F172A` |
+| **Semantic Accents** | Emerald (success), Amber (coins/pending), Rose (errors), Sky (charts) — meaning only |
 | **Typography** | Inter (Google Fonts) with Tabular Figures (`tnum`) |
-| **Theme Engine** | Light mode default + Dark mode toggle (`dark:` class via `next-themes`) |
-| **Desktop Layout** | Collapsible Left Sidebar (240px) + Sticky Top Header |
-| **Mobile Layout** | Mobile-first App Shell with Persistent Bottom Navigation Tab Bar (max-width 480px) |
-| **Card Geometry** | `rounded-xl` corners with soft elevated `shadow-md` |
+| **Theme Engine** | Light only — dark mode removed |
+| **Desktop Layout** | Persistent white left sidebar (256px) + sticky white top header |
+| **Mobile Layout** | Paytm/GPay-style bottom tab bar (raised centre action) + "More" icon-grid sheet |
+| **Card Geometry** | `rounded-2xl` corners, `border-slate-200/80`, soft `shadow-card` |
 | **Flyer Inspection** | Card Deck comparison with Full-Screen Lightbox Zoom |
 | **Counter Redemption** | Frictionless 1-step Confirmation Dialog with clear warning copy |
 | **Icons Library** | Lucide React |

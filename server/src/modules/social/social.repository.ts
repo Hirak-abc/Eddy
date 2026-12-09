@@ -5,8 +5,10 @@ import type {
   SocialAccountRecord,
   SocialPostRecord,
   SocialPostResult,
+  SocialMode,
   SocialPostStatus,
 } from './social.types';
+import { config } from '../../config/env';
 
 type SocialAccountId = GenericId<'socialAccounts'>;
 type SocialPostId = GenericId<'socialPosts'>;
@@ -93,6 +95,11 @@ const markPostResult = makeFunctionReference<
   },
   unknown
 >('social:markPostResult');
+const getSocialMode = makeFunctionReference<
+  'query',
+  { clerkId: string; serverSecret: string },
+  SocialMode
+>('users:getSocialMode');
 const cancelPost = makeFunctionReference<
   'mutation',
   { id: SocialPostId; clerkUserId: string },
@@ -105,6 +112,19 @@ const memoryPosts = new Map<string, SocialPostRecord>();
 const toPublicSafe = (account: SocialAccountRecord): SocialAccountRecord => account;
 
 export const SOCIAL_REPOSITORY = {
+  /** Owner's social mode; accounts without the field keep their own connection. */
+  getSocialMode: async (clerkUserId: string): Promise<SocialMode> => {
+    if (!convexClient) return 'OWN';
+    if (!config.EDDY_CONVEX_SECRET) {
+      throw new Error('EDDY_CONVEX_SECRET is not configured.');
+    }
+    const mode = await convexClient.query(getSocialMode, {
+      clerkId: clerkUserId,
+      serverSecret: config.EDDY_CONVEX_SECRET,
+    });
+    return mode === 'EDDY_OFFICIAL' ? 'EDDY_OFFICIAL' : 'OWN';
+  },
+
   listAccounts: async (clerkUserId: string): Promise<SocialAccountRecord[]> => {
     if (!convexClient) {
       return [...memoryAccounts.values()].filter(

@@ -83,10 +83,10 @@ export const FlyerBuilderPage = () => {
   return (
     <div className="mx-auto max-w-3xl space-y-6 pb-12">
       <header>
-        <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
           Flyer Studio
         </p>
-        <h1 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
           Create a custom flyer
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -116,7 +116,7 @@ export const FlyerBuilderPage = () => {
             placeholder="Type a topic, e.g. Diwali Festival"
             maxLength={160}
             required
-            className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
           />
           <datalist id="flyer-topic-suggestions">
             <option value="Diwali Festival" />
@@ -140,7 +140,7 @@ export const FlyerBuilderPage = () => {
                   onClick={() => setSelectedImageUrl(photo.url)}
                   className={`overflow-hidden rounded-2xl border-2 text-left transition ${
                     selectedImageUrl === photo.url && !newImage
-                      ? "border-indigo-600 ring-2 ring-indigo-100"
+                      ? "border-brand-600 ring-2 ring-brand-100"
                       : "border-slate-200"
                   }`}
                 >
@@ -184,14 +184,14 @@ export const FlyerBuilderPage = () => {
             <button
               type="button"
               onClick={() => setNewImage(null)}
-              className="ml-3 text-xs font-semibold text-indigo-600 hover:underline"
+              className="ml-3 text-xs font-semibold text-brand-600 hover:underline"
             >
               Use a saved photo instead
             </button>
           )}
           {previewUrl && (
             <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-              <ImagePlus size={17} className="shrink-0 text-indigo-600" />
+              <ImagePlus size={17} className="shrink-0 text-brand-600" />
               <p className="truncate text-xs font-medium text-slate-600">
                 Selected: {newImage?.name || "saved business photo"}
               </p>
@@ -242,7 +242,7 @@ export const FlyerBuilderPage = () => {
           <Button
             type="submit"
             disabled={isGenerating}
-            className="rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+            className="rounded-xl bg-brand-600 text-white hover:bg-brand-700"
           >
             {isGenerating ? (
               <>

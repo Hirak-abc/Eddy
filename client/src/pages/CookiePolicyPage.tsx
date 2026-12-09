@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 type CookieCategory = "necessary" | "preferences" | "analytics" | "marketing";
 
@@ -82,7 +82,7 @@ export const CookiePolicyPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="shadow-sm" style={{ backgroundColor: '#F8E7C9' }}>
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex h-16 items-center">
             <Link
@@ -90,12 +90,7 @@ export const CookiePolicyPage = () => {
               className="flex items-center gap-3 rounded-lg px-2 py-1 transition-all hover:scale-105"
               aria-label="Eddy home"
             >
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-lg shadow-md"
-                style={{ backgroundColor: '#3A0CA3' }}
-              >
-                <Zap className="h-6 w-6 text-white" />
-              </div>
+              <img src="/logo-mark.png" alt="" className="h-10 w-10" />
               <span className="text-2xl font-black tracking-tight" style={{ color: '#23262F' }}>
                 Eddy
               </span>
@@ -105,7 +100,7 @@ export const CookiePolicyPage = () => {
       </header>
 
       <main>
-        <section className="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-600 text-white">
+        <section className="bg-gradient-to-br from-blue-700 via-blue-600 to-blue-600 text-white">
           <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16">
             <Link
               to="/"
@@ -114,12 +109,12 @@ export const CookiePolicyPage = () => {
               <ArrowLeft size={14} />
               Back to home
             </Link>
-            <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-indigo-100">Privacy preferences</p>
+            <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-blue-100">Privacy preferences</p>
             <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">Cookie Policy</h1>
-            <p className="mt-4 max-w-3xl text-base leading-7 text-indigo-100">
+            <p className="mt-4 max-w-3xl text-base leading-7 text-blue-100">
               Learn what cookies and similar technologies may do on Eddy, and manage optional categories in this demo panel.
             </p>
-            <p className="mt-5 text-sm text-indigo-100">
+            <p className="mt-5 text-sm text-blue-100">
               Draft for review — confirm the cookies and tracking tools actually used by the live site before publishing.
             </p>
           </div>
@@ -128,7 +123,7 @@ export const CookiePolicyPage = () => {
         <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
           <div className="grid gap-5 sm:grid-cols-2">
             <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                 <span aria-hidden="true" className="text-xl">🍪</span>
               </div>
               <h2 className="mt-4 text-lg font-bold">What are cookies?</h2>
@@ -137,7 +132,7 @@ export const CookiePolicyPage = () => {
               </p>
             </article>
             <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                 <span aria-hidden="true" className="text-xl">🛡️</span>
               </div>
               <h2 className="mt-4 text-lg font-bold">Why they may be used</h2>
@@ -183,7 +178,7 @@ export const CookiePolicyPage = () => {
                       checked={settings[category.id]}
                       disabled={category.required}
                       onChange={(event) => updateSetting(category.id, event.target.checked)}
-                      className="h-5 w-5 accent-indigo-600"
+                      className="h-5 w-5 accent-blue-600"
                       aria-label={category.title}
                     />
                   </label>
@@ -195,7 +190,7 @@ export const CookiePolicyPage = () => {
               <button
                 type="button"
                 onClick={saveSettings}
-                className="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700"
+                className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
               >
                 Save preferences
               </button>
@@ -216,7 +211,7 @@ export const CookiePolicyPage = () => {
               <button
                 type="button"
                 onClick={() => setShowSettings((current) => !current)}
-                className="rounded-xl px-5 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                className="rounded-xl px-5 py-3 font-semibold text-blue-700 transition hover:bg-blue-50"
               >
                 {showSettings ? "Hide settings note" : "About these settings"}
               </button>
@@ -247,7 +242,7 @@ export const CookiePolicyPage = () => {
               <p className="mt-3 text-sm leading-7 text-slate-600">
                 Eddy may update this policy when its technology or legal requirements change. Before publishing, add the effective date and ensure the policy accurately lists the cookies, providers, purposes, and retention periods used by the live site.
               </p>
-              <Link to="/contact" className="mt-4 inline-flex rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
+              <Link to="/contact" className="mt-4 inline-flex rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700">
                 Contact Eddy
               </Link>
             </section>
@@ -259,10 +254,10 @@ export const CookiePolicyPage = () => {
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-sm text-slate-500 sm:px-8 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} Eddy. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link className="hover:text-indigo-700" to="/privacy">Privacy Policy</Link>
-            <Link className="hover:text-indigo-700" to="/terms">Terms of Service</Link>
-            <Link className="hover:text-indigo-700" to="/data-deletion">Data deletion</Link>
-            <Link className="hover:text-indigo-700" to="/help-center">Help Center</Link>
+            <Link className="hover:text-blue-700" to="/privacy">Privacy Policy</Link>
+            <Link className="hover:text-blue-700" to="/terms">Terms of Service</Link>
+            <Link className="hover:text-blue-700" to="/data-deletion">Data deletion</Link>
+            <Link className="hover:text-blue-700" to="/help-center">Help Center</Link>
           </div>
         </div>
       </footer>

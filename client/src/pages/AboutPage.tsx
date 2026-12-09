@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 const values = [
   {
@@ -25,7 +25,7 @@ const values = [
 export const AboutPage = () => {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="shadow-sm" style={{ backgroundColor: '#F8E7C9' }}>
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex h-16 items-center">
             <Link
@@ -33,12 +33,7 @@ export const AboutPage = () => {
               className="flex items-center gap-3 rounded-lg px-2 py-1 transition-all hover:scale-105"
               aria-label="Eddy home"
             >
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-lg shadow-md"
-                style={{ backgroundColor: '#3A0CA3' }}
-              >
-                <Zap className="h-6 w-6 text-white" />
-              </div>
+              <img src="/logo-mark.png" alt="" className="h-10 w-10" />
               <span className="text-2xl font-black tracking-tight" style={{ color: '#23262F' }}>
                 Eddy
               </span>
@@ -57,7 +52,7 @@ export const AboutPage = () => {
               <ArrowLeft size={14} />
               Back to home
             </Link>
-            <p className="mt-6 inline-flex rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
+            <p className="mt-6 inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">
               About Eddy
             </p>
             <h1 className="mt-4 max-w-2xl text-4xl font-black tracking-tight sm:text-6xl">
@@ -70,7 +65,7 @@ export const AboutPage = () => {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/features"
-                className="rounded-full bg-indigo-600 px-6 py-3 font-semibold text-white transition hover:bg-indigo-700"
+                className="rounded-full bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
               >
                 Explore features
               </Link>
@@ -83,9 +78,9 @@ export const AboutPage = () => {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-1 shadow-xl">
+          <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-blue-600 to-sky-600 p-1 shadow-xl">
             <div className="rounded-[1.35rem] bg-white p-7 sm:p-9">
-              <p className="text-sm font-semibold text-indigo-700">The idea behind Eddy</p>
+              <p className="text-sm font-semibold text-blue-700">The idea behind Eddy</p>
               <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight">
                 Less tool-switching. More time for customers.
               </h2>
@@ -94,12 +89,12 @@ export const AboutPage = () => {
                 everyday marketing workflows easier to manage.
               </p>
               <div className="mt-7 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-indigo-50 p-4">
+                <div className="rounded-2xl bg-blue-50 p-4">
                   <span className="text-2xl">✦</span>
                   <p className="mt-2 font-semibold">Create</p>
                   <p className="mt-1 text-sm leading-5 text-slate-600">Prepare campaign content.</p>
                 </div>
-                <div className="rounded-2xl bg-fuchsia-50 p-4">
+                <div className="rounded-2xl bg-sky-50 p-4">
                   <span className="text-2xl">◎</span>
                   <p className="mt-2 font-semibold">Engage</p>
                   <p className="mt-1 text-sm leading-5 text-slate-600">Explore customer experiences.</p>
@@ -115,7 +110,7 @@ export const AboutPage = () => {
 
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">Our purpose</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600">Our purpose</p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             Built around the needs of small businesses
           </h2>
@@ -128,7 +123,7 @@ export const AboutPage = () => {
         <div className="grid gap-5 md:grid-cols-3">
           {values.map((value) => (
             <article key={value.number} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <p className="text-sm font-bold tracking-widest text-indigo-600">{value.number}</p>
+              <p className="text-sm font-bold tracking-widest text-blue-600">{value.number}</p>
               <h3 className="mt-4 text-xl font-semibold">{value.title}</h3>
               <p className="mt-3 leading-7 text-slate-600">{value.description}</p>
             </article>
@@ -149,7 +144,7 @@ export const AboutPage = () => {
             </div>
             <Link
               to="/contact"
-              className="inline-flex justify-center rounded-full bg-white px-6 py-3 font-semibold text-slate-900 transition hover:bg-indigo-50"
+              className="inline-flex justify-center rounded-full bg-white px-6 py-3 font-semibold text-slate-900 transition hover:bg-blue-50"
             >
               Contact Eddy
             </Link>
@@ -170,7 +165,7 @@ export const AboutPage = () => {
               ["Data Deletion", "/data-deletion"],
               ["Cookies", "/cookies"],
             ].map(([label, href]) => (
-              <Link key={href} to={href} className="hover:text-indigo-700">
+              <Link key={href} to={href} className="hover:text-blue-700">
                 {label}
               </Link>
             ))}

@@ -14,10 +14,22 @@ export interface SpinResponse {
   message: string;
 }
 
+export interface StreakMilestone {
+  day: number;
+  coins: number;
+}
+
+/** Server-computed streak state (rules enforced in Convex). */
 export interface StreakResponse {
   currentStreak: number;
   bonusCoinsEarned: number;
   lastActiveDate: string | null;
+  scannedToday: boolean;
+  cycleDay: number;
+  cycleLength: number;
+  nextMilestone: StreakMilestone & { daysLeft: number; atStreak: number };
+  milestones: StreakMilestone[];
+  resetAfterInactiveDays: number;
   daysUntilNextBonus: number;
 }
 

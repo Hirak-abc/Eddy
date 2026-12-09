@@ -95,10 +95,10 @@ export const CouponsPage = () => {
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
       <header>
-        <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
           Coupons and Deals
         </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Flyer coupon requests
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -111,18 +111,18 @@ export const CouponsPage = () => {
         <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
           Coupon balance credited from approved discounts
         </p>
-        <p className="mt-2 text-3xl font-black text-emerald-900">
+        <p className="mt-2 text-3xl font-bold text-emerald-900">
           {formatInr(balance)}
         </p>
       </section>
 
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Ticket size={18} className="text-indigo-600" />
+          <Ticket size={18} className="text-brand-600" />
           <h2 className="text-lg font-bold text-slate-900">
             Pending customer requests
           </h2>
-          <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-700">
+          <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-700">
             {requests.length}
           </span>
         </div>
@@ -181,7 +181,7 @@ export const CouponsPage = () => {
                       }))
                     }
                     placeholder="Enter total purchase amount (₹)"
-                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500"
+                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-brand-500"
                   />
                   <Button
                     type="submit"

@@ -5,6 +5,7 @@ import type { Reward } from '../types/rewards';
 import type { WalletTransaction } from '../types/wallet';
 import { socialService, tokenDaysRemaining, type SocialAccount } from '../services/social.service';
 import { buildSocialCaption, isPublicHttpsImage } from '../lib/social-publish';
+import { flyerService } from '../services/flyer.service';
 
 export interface CouponItem {
   id: string;
@@ -43,6 +44,8 @@ export interface SocialAccountState {
   lastSync: string;
   tokenExpiresDays: number;
   autoPublish: boolean;
+  /** Eddy's official account (new owners); cannot be connected/disconnected. */
+  managed?: boolean;
 }
 
 export interface ExtendedFlyer extends Flyer {
@@ -64,7 +67,8 @@ export interface OwnerContextType {
   business: Business;
   updateBusiness: (updates: Partial<Business>) => void;
   updateBusinessImages: (images: BusinessImages) => void;
-  toggleAutoPublish: (enabled?: boolean) => void;
+  /** Saves the 72h auto-publish preference on the server; resolves false on failure. */
+  toggleAutoPublish: (enabled?: boolean) => Promise<boolean>;
 
   // Flyers
   trendFlyer: ExtendedFlyer | null;
@@ -689,12 +693,30 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }));
   }, []);
 
-  const toggleAutoPublish = (enabled?: boolean) => {
-    setBusiness((prev) => ({
-      ...prev,
-      autoPublish: enabled !== undefined ? enabled : !prev.autoPublish,
-      updatedAt: new Date().toISOString(),
-    }));
+  const setAutoPublishState = (autoPublish: boolean) => {
+    setBusiness((prev) => ({ ...prev, autoPublish, updatedAt: new Date().toISOString() }));
+  };
+
+  // The server decides whether new flyers are auto-scheduled; load its value.
+  useEffect(() => {
+    void flyerService.getSettings().then((response) => {
+      if (response.success && response.data) {
+        setAutoPublishState(response.data.settings.autoPublish);
+      }
+    });
+  }, []);
+
+  const toggleAutoPublish = async (enabled?: boolean): Promise<boolean> => {
+    const previous = business.autoPublish;
+    const next = enabled !== undefined ? enabled : !previous;
+    setAutoPublishState(next);
+    const response = await flyerService.updateSettings({ autoPublish: next });
+    if (!response.success || !response.data) {
+      setAutoPublishState(previous);
+      return false;
+    }
+    setAutoPublishState(response.data.settings.autoPublish);
+    return true;
   };
 
   // Flyer Actions
@@ -792,6 +814,7 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           lastSync: syncAt,
           tokenExpiresDays: tokenDaysRemaining(ig?.tokenExpiresAt) ?? 60,
           autoPublish: ig?.autoPublish ?? true,
+          managed: Boolean(ig?.managed),
         },
         facebook: {
           id: fb?.id,
@@ -801,6 +824,7 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           lastSync: syncAt,
           tokenExpiresDays: tokenDaysRemaining(fb?.tokenExpiresAt) ?? 60,
           autoPublish: fb?.autoPublish ?? true,
+          managed: Boolean(fb?.managed),
         },
       },
       facebookPages: selectedFacebookPages,
@@ -935,6 +959,9 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Social Actions
   const toggleSocialConnection = async (platform: 'instagram' | 'facebook') => {
     const current = socialAccounts[platform];
+    if (current.managed) {
+      throw new Error("This account is managed by Eddy and can't be changed.");
+    }
     if (current.connected) {
       if (current.id) {
         const response = await socialService.disconnect(current.id);
@@ -966,6 +993,7 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const updateSocialAutoPublish = (platform: 'instagram' | 'facebook', autoPublish: boolean) => {
+    if (socialAccounts[platform].managed) return;
     const accountId = socialAccounts[platform].id;
     if (accountId) {
       void socialService.updateAutoPublish(accountId, autoPublish);

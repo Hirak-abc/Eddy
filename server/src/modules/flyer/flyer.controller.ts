@@ -3,7 +3,9 @@ import {
   automaticFlyerBodySchema,
   customFlyerBodySchema,
   flyerIdParamsSchema,
+  flyerSettingsBodySchema,
   scheduleFlyerBodySchema,
+  updateCaptionBodySchema,
 } from "./flyer.schema";
 import { FLYER_SERVICE } from "./flyer.service";
 
@@ -12,6 +14,25 @@ export const FLYER_CONTROLLER = {
     try {
       const flyers = await FLYER_SERVICE.listByOwner(req.user!.id);
       return res.status(200).json({ success: true, data: { flyers }, error: null });
+    } catch (error) {
+      return next(error);
+    }
+  },
+
+  getSettings: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const settings = await FLYER_SERVICE.getSettings(req.user!.id);
+      return res.status(200).json({ success: true, data: { settings }, error: null });
+    } catch (error) {
+      return next(error);
+    }
+  },
+
+  updateSettings: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const body = flyerSettingsBodySchema.parse(req.body);
+      const settings = await FLYER_SERVICE.updateSettings(req.user!.id, body);
+      return res.status(200).json({ success: true, data: { settings }, error: null });
     } catch (error) {
       return next(error);
     }
@@ -48,6 +69,17 @@ export const FLYER_CONTROLLER = {
       }
       const image = await FLYER_SERVICE.uploadImage(req.body);
       return res.status(201).json({ success: true, data: { image }, error: null });
+    } catch (error) {
+      return next(error);
+    }
+  },
+
+  updateCaption: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = flyerIdParamsSchema.parse(req.params);
+      const body = updateCaptionBodySchema.parse(req.body);
+      const flyer = await FLYER_SERVICE.updateCaption(req.user!.id, id, body);
+      return res.status(200).json({ success: true, data: { flyer }, error: null });
     } catch (error) {
       return next(error);
     }

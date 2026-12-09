@@ -158,13 +158,13 @@ export const SettingsPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider flex items-center gap-1">
+            <span className="text-xs font-bold text-brand-600 uppercase tracking-wider flex items-center gap-1">
               <Shield size={14} /> Account & Business
             </span>
             <span className="text-slate-300">•</span>
             <span className="text-xs font-medium text-slate-500">Profile, Security & Subscription</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             Settings & Subscription
           </h1>
         </div>
@@ -178,7 +178,7 @@ export const SettingsPage = () => {
       </div>
 
       {/* ── Subscription & Billing Card ─────────────────────────────── */}
-      <div className="bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-7 shadow-md space-y-5">
+      <div className="bg-gradient-to-br from-brand-600 to-brand-700 text-white rounded-3xl p-6 sm:p-7 shadow-md space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -193,11 +193,11 @@ export const SettingsPage = () => {
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="text-right">
-              <div className="text-[10px] text-indigo-300 uppercase font-bold">Next Billing</div>
-              <div className="text-sm font-black font-mono text-amber-300">Oct 1, 2025</div>
+              <div className="text-[10px] text-brand-300 uppercase font-bold">Next Billing</div>
+              <div className="text-sm font-bold font-mono text-amber-300">Oct 1, 2025</div>
             </div>
             <div className="p-3 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/10 text-center">
-              <div className="text-[10px] text-indigo-200 uppercase font-semibold">Status</div>
+              <div className="text-[10px] text-brand-200 uppercase font-semibold">Status</div>
               <div className="flex items-center gap-1 text-xs font-bold text-emerald-300">
                 <CheckCircle2 size={14} className="fill-emerald-300" /> Active
               </div>
@@ -232,7 +232,7 @@ export const SettingsPage = () => {
           {/* Business Profile Editor */}
           <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-5">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Building2 size={18} className="text-indigo-600" />
+              <Building2 size={18} className="text-brand-600" />
               <h2 className="font-bold text-base text-slate-900">Business Profile</h2>
             </div>
 
@@ -290,7 +290,7 @@ export const SettingsPage = () => {
               <Button
                 onClick={handleProfileSave}
                 disabled={profileSaving}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-sm flex items-center gap-1.5"
+                className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm flex items-center gap-1.5"
               >
                 <Save size={14} />
                 <span>{profileSaving ? 'Saving...' : 'Save Profile'}</span>
@@ -352,11 +352,11 @@ export const SettingsPage = () => {
                     type="button"
                     onClick={() => handleNotificationToggle(item.key)}
                     className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${
-                      notifications[item.key] ? 'bg-indigo-600' : 'bg-slate-300'
+                      notifications[item.key] ? 'bg-brand-600' : 'bg-slate-300'
                     }`}
                   >
                     <span
-                      className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white dark:bg-white shadow transition-transform ${
+                      className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${
                         notifications[item.key] ? 'translate-x-5' : 'translate-x-0'
                       }`}
                     />
@@ -420,7 +420,7 @@ export const SettingsPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowPasswords(!showPasswords)}
-                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                  className="text-[11px] font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1"
                 >
                   {showPasswords ? <EyeOff size={12} /> : <Eye size={12} />}
                   {showPasswords ? 'Hide' : 'Show'} passwords
@@ -456,7 +456,7 @@ export const SettingsPage = () => {
                   key={inv.id}
                   className={`p-3.5 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
                     selectedInvoice === inv.id
-                      ? 'bg-indigo-50 border-indigo-200'
+                      ? 'bg-brand-50 border-brand-200'
                       : 'bg-slate-50/60 border-slate-200/60 hover:bg-slate-100'
                   }`}
                   onClick={() => {
@@ -486,7 +486,7 @@ export const SettingsPage = () => {
 
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase ${
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                         inv.status === 'PAID'
                           ? 'bg-emerald-100 text-emerald-700'
                           : 'bg-amber-100 text-amber-700'
@@ -609,7 +609,7 @@ export const SettingsPage = () => {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900">
+              <div className="p-3 rounded-xl bg-brand-50 border border-brand-100 text-xs text-brand-900">
                 <strong>Payment Method:</strong> Razorpay — Saved card ending in 4242
               </div>
             </div>
@@ -623,7 +623,7 @@ export const SettingsPage = () => {
                 Close
               </Button>
               <Button
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5"
+                className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5"
                 onClick={() => {
                   toast.success(`Downloading ${selectedInvoice}...`);
                   setShowInvoiceModal(false);

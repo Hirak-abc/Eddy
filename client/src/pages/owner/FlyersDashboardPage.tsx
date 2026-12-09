@@ -6,15 +6,21 @@ import {
   Clock3,
   Eye,
   LoaderCircle,
+  PencilLine,
   Plus,
   Send,
   Sparkles,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { FlyerCaptionEditor } from "@/components/owner/flyers/FlyerCaptionEditor";
 import { Button } from "@/components/ui/Button";
 import { ROUTES } from "@/lib/constants";
-import { flyerService, type Flyer } from "@/services/flyer.service";
+import {
+  type Flyer,
+  flyerService,
+  isCaptionEditable,
+} from "@/services/flyer.service";
 
 const filters = ["ALL", "GENERATING", "READY", "SCHEDULED", "PUBLISHED", "FAILED"] as const;
 type FlyerFilter = (typeof filters)[number];
@@ -28,6 +34,7 @@ const localDateTime = (value: string) => {
 export const FlyersDashboardPage = () => {
   const [flyers, setFlyers] = useState<Flyer[]>([]);
   const [previewFlyer, setPreviewFlyer] = useState<Flyer | null>(null);
+  const [editingFlyer, setEditingFlyer] = useState<Flyer | null>(null);
   const [filter, setFilter] = useState<FlyerFilter>("ALL");
   const [scheduleTimes, setScheduleTimes] = useState<Record<string, string>>({});
   const [busyFlyerId, setBusyFlyerId] = useState<string | null>(null);
@@ -49,8 +56,18 @@ export const FlyersDashboardPage = () => {
     return () => window.clearInterval(timer);
   }, [refresh]);
 
+  const handleCaptionSaved = (updated: Flyer) => {
+    const merge = (flyer: Flyer) =>
+      flyer.id === updated.id
+        ? { ...flyer, caption: updated.caption, hashtags: updated.hashtags }
+        : flyer;
+    setFlyers((current) => current.map(merge));
+    setPreviewFlyer((current) => (current ? merge(current) : current));
+    setEditingFlyer(null);
+  };
+
   useEffect(() => {
-    if (!previewFlyer) return;
+    if (!previewFlyer || editingFlyer) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setPreviewFlyer(null);
@@ -58,7 +75,7 @@ export const FlyersDashboardPage = () => {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [previewFlyer]);
+  }, [previewFlyer, editingFlyer]);
 
   const filteredFlyers = useMemo(
     () =>
@@ -107,10 +124,10 @@ export const FlyersDashboardPage = () => {
     <div className="space-y-6 pb-12">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
             Owner dashboard
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Flyer Studio
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -120,7 +137,7 @@ export const FlyersDashboardPage = () => {
         </div>
         <Button
           asChild
-          className="rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+          className="rounded-xl bg-brand-600 text-white hover:bg-brand-700"
         >
           <Link to={ROUTES.OWNER_CREATE_FLYER}>
             <Plus size={16} className="mr-1.5" />
@@ -129,11 +146,11 @@ export const FlyersDashboardPage = () => {
         </Button>
       </header>
 
-      <section className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
-        <p className="flex items-center gap-2 text-sm font-bold text-indigo-950">
+      <section className="rounded-2xl border border-brand-200 bg-brand-50/70 p-4">
+        <p className="flex items-center gap-2 text-sm font-bold text-brand-950">
           <Sparkles size={16} /> Automatic flyer flow
         </p>
-        <p className="mt-1 text-sm text-indigo-900/80">
+        <p className="mt-1 text-sm text-brand-900/80">
           Saving all three business photos queues an AI flyer using one randomly
           selected photo. One flyer total can be generated every 72 hours. Each
           flyer is scheduled to Facebook and Instagram 72 hours after generation;
@@ -167,7 +184,7 @@ export const FlyersDashboardPage = () => {
         </div>
       ) : filteredFlyers.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <Sparkles size={25} className="mx-auto text-indigo-500" />
+          <Sparkles size={25} className="mx-auto text-brand-500" />
           <h2 className="mt-3 font-bold text-slate-900">No flyers in this view</h2>
           <p className="mt-1 text-sm text-slate-500">
             Create a custom flyer or save all three photos in Business Profile
@@ -193,18 +210,18 @@ export const FlyersDashboardPage = () => {
                     {flyer.status === "FAILED" ? (
                       <CircleAlert size={24} className="text-rose-500" />
                     ) : (
-                      <LoaderCircle size={24} className="animate-spin text-indigo-600" />
+                      <LoaderCircle size={24} className="animate-spin text-brand-600" />
                     )}
                     {flyer.status === "FAILED"
                       ? "Generation failed"
                       : "xAI is generating your flyer"}
                   </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-full bg-slate-950/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                <span className="absolute left-3 top-3 rounded-full bg-slate-950/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
                   {flyer.status}
                 </span>
                 {flyer.couponDiscountPercent && (
-                  <span className="absolute bottom-3 right-3 rounded-lg bg-amber-300 px-2.5 py-1 text-xs font-black text-slate-950">
+                  <span className="absolute bottom-3 right-3 rounded-lg bg-amber-300 px-2.5 py-1 text-xs font-bold text-slate-950">
                     {flyer.couponDiscountPercent}% OFF · one claim
                   </span>
                 )}
@@ -223,17 +240,31 @@ export const FlyersDashboardPage = () => {
                   </Button>
                 )}
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-indigo-600">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-brand-600">
                     {flyer.kind === "AUTOMATIC" ? "Automatic trend flyer" : "Custom flyer"}
                   </p>
                   <h2 className="mt-1 font-bold text-slate-900">{flyer.title}</h2>
-                  <p className="mt-1 line-clamp-3 text-sm text-slate-600">
+                  <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-slate-600">
                     {flyer.caption || flyer.topic}
                   </p>
+                  {flyer.hashtags.length > 0 && (
+                    <p className="mt-1 line-clamp-1 text-xs text-brand-600">
+                      {flyer.hashtags.join(" ")}
+                    </p>
+                  )}
+                  {isCaptionEditable(flyer) && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingFlyer(flyer)}
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700"
+                    >
+                      <PencilLine size={13} /> Edit caption
+                    </button>
+                  )}
                 </div>
 
                 {flyer.status === "GENERATING" || flyer.status === "QUEUED" ? (
-                  <p className="flex items-center gap-2 rounded-xl bg-indigo-50 p-3 text-xs font-medium text-indigo-800">
+                  <p className="flex items-center gap-2 rounded-xl bg-brand-50 p-3 text-xs font-medium text-brand-800">
                     <LoaderCircle size={14} className="animate-spin" />
                     Flyer is being generated and will appear here when ready.
                   </p>
@@ -241,7 +272,7 @@ export const FlyersDashboardPage = () => {
 
                 {flyer.scheduledAt && (
                   <p className="flex items-start gap-2 text-xs text-slate-600">
-                    <CalendarClock size={15} className="mt-0.5 shrink-0 text-indigo-600" />
+                    <CalendarClock size={15} className="mt-0.5 shrink-0 text-brand-600" />
                     {flyer.status === "PUBLISHED" ? "Published" : "Scheduled"}{" "}
                     {new Date(flyer.scheduledAt).toLocaleString("en-IN")}
                   </p>
@@ -261,7 +292,7 @@ export const FlyersDashboardPage = () => {
                         type="button"
                         disabled={busyFlyerId === flyer.id}
                         onClick={() => void handlePublishNow(flyer)}
-                        className="w-full rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+                        className="w-full rounded-xl bg-brand-600 text-white hover:bg-brand-700"
                       >
                         <Send size={14} className="mr-1.5" />
                         Post now
@@ -325,7 +356,7 @@ export const FlyersDashboardPage = () => {
             <aside className="max-h-[30vh] space-y-3 overflow-y-auto p-5 sm:max-h-[90vh] sm:w-80 sm:shrink-0">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">
+                  <p className="text-xs font-bold uppercase tracking-wide text-brand-600">
                     Full flyer preview
                   </p>
                   <h2
@@ -348,13 +379,31 @@ export const FlyersDashboardPage = () => {
                 {previewFlyer.caption || previewFlyer.topic}
               </p>
               {previewFlyer.hashtags.length > 0 && (
-                <p className="text-sm text-indigo-600">
+                <p className="text-sm text-brand-600">
                   {previewFlyer.hashtags.join(" ")}
                 </p>
+              )}
+              {isCaptionEditable(previewFlyer) && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingFlyer(previewFlyer)}
+                  className="w-full"
+                >
+                  <PencilLine size={14} className="mr-1.5" /> Edit caption
+                </Button>
               )}
             </aside>
           </section>
         </div>
+      )}
+
+      {editingFlyer && (
+        <FlyerCaptionEditor
+          flyer={editingFlyer}
+          onClose={() => setEditingFlyer(null)}
+          onSaved={handleCaptionSaved}
+        />
       )}
     </div>
   );

@@ -506,6 +506,21 @@ The module should handle:
 - API errors
 - Social account metadata
 
+## Social account modes
+
+Each owner has a `users.socialMode`, which only the server sets:
+
+- `EDDY_OFFICIAL`: given to every owner created after this change, in
+  `users:createUser`. These owners publish to Eddy's official Facebook Page and
+  Instagram account. The accounts are built from server env
+  (`META_PAGE_*`, `META_IG_*`) in `social.env-accounts.ts` and use the ids
+  `eddy:facebook` and `eddy:instagram`. Their tokens never leave the server. The
+  service refuses connect, OAuth callback, select, auto-publish and disconnect
+  for these owners with `403 SOCIAL_ACCOUNTS_MANAGED`, and the Social page shows
+  the accounts as locked.
+- `OWN` (or missing): owners created earlier. They keep connecting their own
+  accounts through Meta OAuth. Owners in this mode cannot target the `eddy:*` ids.
+
 ---
 
 # 11. Social Analytics Architecture
@@ -752,15 +767,17 @@ Consecutive day
 Streak +1
 ```
 
-Every 10-day milestone:
+Milestones (repeat every 30 days):
 
 ```text
-10 days  → +10 coins
-20 days  → +10 coins
-30 days  → +10 coins
+5 days   → +10 coins
+20 days  → +15 coins
+30 days  → +20 coins
 ```
 
-Three consecutive inactive days reset the streak.
+Only unbroken daily streaks count: missing a single day resets the streak.
+Each customer account can record at most 3 QR scans per day (Asia/Kolkata).
+Rules live in `convex/streakRules.ts` and are applied inside `qr:recordScan`.
 
 ---
 
@@ -1449,6 +1466,9 @@ META_GRAPH_API_VERSION=v26.0
 META_IG_USER_ID=
 META_IG_USERNAME=
 META_IG_ACCESS_TOKEN=
+META_PAGE_ID=
+META_PAGE_NAME=
+META_PAGE_ACCESS_TOKEN=
 
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=

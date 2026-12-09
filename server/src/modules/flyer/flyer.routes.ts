@@ -7,6 +7,8 @@ const router = Router();
 const ownerOnly = [authenticate, authorize(["OWNER"])];
 
 router.get("/", ...ownerOnly, FLYER_CONTROLLER.list);
+router.get("/settings", ...ownerOnly, FLYER_CONTROLLER.getSettings);
+router.patch("/settings", ...ownerOnly, FLYER_CONTROLLER.updateSettings);
 router.post("/automatic", ...ownerOnly, FLYER_CONTROLLER.createAutomatic);
 router.post("/generate", ...ownerOnly, FLYER_CONTROLLER.createCustom);
 router.post(
@@ -15,6 +17,7 @@ router.post(
   express.raw({ type: "application/octet-stream", limit: "10mb" }),
   FLYER_CONTROLLER.uploadImage,
 );
+router.patch("/:id/caption", ...ownerOnly, FLYER_CONTROLLER.updateCaption);
 router.post("/:id/schedule", ...ownerOnly, FLYER_CONTROLLER.schedule);
 router.post("/:id/publish", ...ownerOnly, FLYER_CONTROLLER.publishNow);
 

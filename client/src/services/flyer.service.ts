@@ -30,6 +30,13 @@ export interface Flyer {
   updatedAt: string;
 }
 
+/** Instagram limit for caption + hashtags; the server enforces it. */
+export const SOCIAL_CAPTION_MAX_LENGTH = 2200;
+export const SOCIAL_MAX_HASHTAGS = 30;
+
+export const isCaptionEditable = (flyer: Pick<Flyer, "status">) =>
+  flyer.status === "READY" || flyer.status === "SCHEDULED";
+
 export const flyerService = {
   list: () => api.get<{ flyers: Flyer[] }>("/flyers"),
 
@@ -57,6 +64,17 @@ export const flyerService = {
       `/flyers/${id}/schedule`,
       { scheduledAt },
     ),
+
+  /** Owner edits the AI caption/hashtags before the flyer is published. */
+  updateCaption: (id: string, body: { caption: string; hashtags: string[] }) =>
+    api.patch<{ flyer: Flyer }>(`/flyers/${id}/caption`, body),
+
+  /** Owner preference: schedule new flyers 72h after generation (default on). */
+  getSettings: () =>
+    api.get<{ settings: { autoPublish: boolean } }>("/flyers/settings"),
+
+  updateSettings: (body: { autoPublish: boolean }) =>
+    api.patch<{ settings: { autoPublish: boolean } }>("/flyers/settings", body),
 
   publishNow: (id: string) =>
     api.post<{ post: { id: string; status: string } }>(

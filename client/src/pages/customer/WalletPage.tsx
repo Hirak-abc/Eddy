@@ -126,37 +126,37 @@ export const CustomerWalletPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-600">
           <Coins size={20} />
         </div>
         <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">My Wallet</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">My Wallet</h1>
           <p className="text-sm text-slate-500">Available Coins, reservations, and redemption status</p>
         </div>
       </div>
 
-      <Card className="overflow-hidden border-transparent bg-slate-950 shadow-2xl">
+      <Card className="overflow-hidden border-transparent bg-gradient-to-br from-brand-600 to-brand-700 shadow-lg shadow-brand-600/20">
         <CardContent className="space-y-5 p-6 sm:p-8">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Available balance</p>
-            <p className="mt-2 text-5xl font-black tabular-nums text-white">
-              {isLoading ? '…' : error ? '—' : balance} <span className="text-xl font-bold text-amber-400">Coins</span>
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Available balance</p>
+            <p className="mt-2 text-5xl font-bold tabular-nums text-white">
+              {isLoading ? '…' : error ? '—' : balance} <span className="text-xl font-bold text-brand-400">Coins</span>
             </p>
             {!isLoading && !error && <p className="mt-1 text-sm text-slate-400">1 Coin = ₹1 · Wallet cap {MAX_WALLET_COINS} Coins</p>}
           </div>
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-slate-400">Available</p><p className="font-black text-white">{wallet?.availableBalance ?? balance}</p>
+              <p className="text-xs text-slate-400">Available</p><p className="font-bold text-white">{wallet?.availableBalance ?? balance}</p>
             </div>
             <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-slate-400">Reserved</p><p className="font-black text-white">{wallet?.reservedBalance ?? 0}</p>
+              <p className="text-xs text-slate-400">Reserved</p><p className="font-bold text-white">{wallet?.reservedBalance ?? 0}</p>
             </div>
             <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-xs text-slate-400">Spent</p><p className="font-black text-white">{wallet?.spentBalance ?? 0}</p>
+              <p className="text-xs text-slate-400">Spent</p><p className="font-bold text-white">{wallet?.spentBalance ?? 0}</p>
             </div>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500" style={{ width: `${Math.min(100, (balance / MAX_WALLET_COINS) * 100)}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-500" style={{ width: `${Math.min(100, (balance / MAX_WALLET_COINS) * 100)}%` }} />
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" className="border-white/15 text-white hover:bg-white/10">
@@ -181,7 +181,7 @@ export const CustomerWalletPage = () => {
       <Card>
         <CardContent className="space-y-4 p-5">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900">Redeem Coins at a shop</h2>
+            <h2 className="text-base font-bold text-slate-900">Redeem Coins at a shop</h2>
             <p className="text-sm text-slate-500">
               Choose a shop and amount. 1 Coin = ₹1. The shop must accept your request before the Coins are spent.
               Pending requests reserve Coins until approved, rejected, cancelled, or expired.
@@ -251,14 +251,14 @@ export const CustomerWalletPage = () => {
             </p>
           )}
           {balance < MIN_REDEMPTION_COINS && !isLoading && (
-            <p className="text-sm text-amber-700">You need at least {MIN_REDEMPTION_COINS} available Coins to request a redemption.</p>
+            <p className="text-sm text-brand-700">You need at least {MIN_REDEMPTION_COINS} available Coins to request a redemption.</p>
           )}
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="space-y-3 p-5">
-          <h2 className="text-base font-extrabold text-slate-900">Redemption history</h2>
+          <h2 className="text-base font-bold text-slate-900">Redemption history</h2>
           {historyError && <p className="text-sm text-rose-700">{historyError}</p>}
           {redemptions.map((redemption) => (
             <div key={redemption._id} className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0">
@@ -280,8 +280,8 @@ export const CustomerWalletPage = () => {
       <Card>
         <CardContent className="space-y-1 p-3">
           <div className="flex items-center justify-between px-2 pb-1 pt-2">
-            <h2 className="text-base font-extrabold text-slate-900">Recent activity</h2>
-            <Link to="/customer/history" className="text-xs font-bold text-amber-600 hover:text-amber-700">View all</Link>
+            <h2 className="text-base font-bold text-slate-900">Recent activity</h2>
+            <Link to="/customer/history" className="text-xs font-bold text-brand-600 hover:text-brand-700">View all</Link>
           </div>
           {wallet?.transactions.length ? wallet.transactions.map((transaction) => (
             <div key={transaction.id} className="flex items-center justify-between rounded-xl px-3 py-2.5 hover:bg-slate-50">
@@ -296,7 +296,7 @@ export const CustomerWalletPage = () => {
                   {' · '}{new Date(transaction.createdAt).toLocaleDateString('en-IN')}
                 </p>
               </div>
-              <span className={`text-sm font-black tabular-nums ${transaction.amount < 0 ? 'text-rose-600' : 'text-amber-600'}`}>
+              <span className={`text-sm font-bold tabular-nums ${transaction.amount < 0 ? 'text-rose-600' : 'text-brand-600'}`}>
                 {transaction.amount > 0 ? '+' : ''}{transaction.amount}
               </span>
             </div>
