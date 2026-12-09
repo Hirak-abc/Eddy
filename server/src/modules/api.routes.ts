@@ -10,6 +10,7 @@ import settlementRoutes from './settlements/settlements.routes';
 import businessProfileRoutes from './business-profile/business-profile.routes';
 import flyerRoutes from './flyer/flyer.routes';
 import couponRoutes from './coupons/coupons.routes';
+import subscriptionRoutes from './payments/payments.routes';
 
 const apiRoutes = Router();
 
@@ -29,5 +30,6 @@ apiRoutes.use('/settlements', settlementRoutes);
 apiRoutes.use('/business-profile', businessProfileRoutes);
 apiRoutes.use('/flyers', flyerRoutes);
 apiRoutes.use('/coupons', couponRoutes);
+apiRoutes.use('/subscription', subscriptionRoutes);
 
 export default apiRoutes;

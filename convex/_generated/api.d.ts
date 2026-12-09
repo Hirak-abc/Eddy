@@ -21,6 +21,7 @@ import type * as serverAuth from "../serverAuth.js";
 import type * as settlements from "../settlements.js";
 import type * as social from "../social.js";
 import type * as streakRules from "../streakRules.js";
+import type * as subscriptions from "../subscriptions.js";
 import type * as users from "../users.js";
 import type * as wallets from "../wallets.js";
 
@@ -44,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   settlements: typeof settlements;
   social: typeof social;
   streakRules: typeof streakRules;
+  subscriptions: typeof subscriptions;
   users: typeof users;
   wallets: typeof wallets;
 }>;

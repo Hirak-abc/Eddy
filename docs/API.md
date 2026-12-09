@@ -304,6 +304,25 @@ Rules, enforced only on the server:
 - Milestones repeat every 30 days: day 5 = +10, day 20 = +15, day 30 = +20 (then day 35, 50, 60…).
 - Each customer account can record at most 3 QR scans per Asia/Kolkata calendar day; a fourth scan fails with error code `DAILY_SCAN_LIMIT_REACHED`.
 
+## Subscription and Billing
+
+### Read the owner's plan and invoices
+
+`GET /api/subscription` (owner)
+
+```json
+{"subscription":{"id":"…","planName":"Eddy Pro","status":"ACTIVE","amountPaise":29900,"currency":"INR","interval":"MONTHLY","currentPeriodEnd":"2027-01-01T00:00:00.000Z"},
+ "invoices":[{"id":"…","amountPaise":29900,"currency":"INR","status":"PAID","periodStart":"…","periodEnd":"…","invoiceUrl":null,"createdAt":"…"}]}
+```
+
+- Read-only.
+- `subscription` is `null` and `invoices` is empty until a subscription exists.
+- Data lives in the Convex `subscriptions` and `subscriptionInvoices` tables.
+- Only the backend writes these tables, and only after Razorpay verifies a payment or sends a webhook. Never write them from a frontend success message.
+- Status values: `PENDING`, `ACTIVE`, `PAST_DUE`, `CANCELLED`, `EXPIRED`. Invoice status values: `PAID`, `FAILED`, `REFUNDED`.
+- Amounts are in paise, as Razorpay reports them.
+- The 12 most recent invoices are returned.
+
 ## Server Configuration
 
 Set `XAI_API_KEY`, `CONVEX_URL`, and `EDDY_CONVEX_SECRET` in the backend
