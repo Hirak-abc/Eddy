@@ -6,10 +6,12 @@ import { XAI_FLYER_CLIENT } from "../../integrations/xai/xai.flyer";
 import { BUSINESS_PROFILE_REPOSITORY } from "../business-profile/business-profile.repository";
 import { SOCIAL_SERVICE } from "../social/social.service";
 import { FLYER_REPOSITORY } from "./flyer.repository";
+import { SOCIAL_CAPTION_MAX_LENGTH } from "./flyer.schema";
 import type {
   CreateFlyerInput,
   FlyerLanguage,
   FlyerRecord,
+  FlyerSettings,
 } from "./flyer.types";
 
 const couponAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -58,8 +60,14 @@ const requireBothSocialPlatforms = async (ownerClerkId: string): Promise<string[
   return selected.map((account) => account!.id);
 };
 
+/** Text actually sent to Facebook/Instagram: caption, blank line, hashtags. */
+export const composeSocialCaption = (
+  caption: string | undefined,
+  hashtags: string[],
+): string => [caption, hashtags.join(" ")].filter(Boolean).join("\n\n");
+
 const flyerCaption = (flyer: FlyerRecord): string =>
-  [flyer.caption, flyer.hashtags.join(" ")].filter(Boolean).join("\n\n");
+  composeSocialCaption(flyer.caption, flyer.hashtags);
 
 const mapCreateError = (error: unknown): never => {
   if (errorContains(error, "FLYER_GENERATION_COOLDOWN")) {
@@ -85,6 +93,16 @@ const requireXaiConfigured = (): void => {
 export const FLYER_SERVICE = {
   listByOwner: (ownerClerkId: string): Promise<FlyerRecord[]> =>
     FLYER_REPOSITORY.listByOwner(ownerClerkId),
+
+  getSettings: (ownerClerkId: string): Promise<FlyerSettings> =>
+    FLYER_REPOSITORY.getSettings(ownerClerkId),
+
+  /** Turning auto-publish off affects flyers generated from now on. */
+  updateSettings: (
+    ownerClerkId: string,
+    input: FlyerSettings,
+  ): Promise<FlyerSettings> =>
+    FLYER_REPOSITORY.setAutoPublish(ownerClerkId, input.autoPublish),
 
   queueAutomatic: async (
     ownerClerkId: string,
@@ -202,6 +220,7 @@ export const FLYER_SERVICE = {
 
   generateQueuedFlyer: async (flyer: FlyerRecord): Promise<void> => {
     const couponDiscountPercent = selectCouponDiscount();
+    const { autoPublish } = await FLYER_REPOSITORY.getSettings(flyer.ownerClerkId);
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const couponCode = generateCouponCode();
       const generated = await XAI_FLYER_CLIENT.generate({
@@ -217,10 +236,13 @@ export const FLYER_SERVICE = {
       });
       const imageUrl = await FLYER_REPOSITORY.uploadImage(generated.image, "image/jpeg");
       const generatedAt = Date.now();
-      const scheduledAt = new Date(
-        generatedAt +
-          FLYER_RULES.AUTO_PUBLISH_WINDOW_HOURS * 60 * 60 * 1000,
-      ).toISOString();
+      // Auto-publish off: the flyer stays READY for the owner to publish or schedule.
+      const scheduledAt = autoPublish
+        ? new Date(
+            generatedAt +
+              FLYER_RULES.AUTO_PUBLISH_WINDOW_HOURS * 60 * 60 * 1000,
+          ).toISOString()
+        : undefined;
       try {
         await FLYER_REPOSITORY.markGenerated({
           id: flyer.id,
@@ -267,7 +289,7 @@ export const FLYER_SERVICE = {
         clerkUserId: flyer.ownerClerkId,
         flyerId: flyer.id,
         imageUrl,
-        caption: [caption, hashtags.join(" ")].filter(Boolean).join("\n\n"),
+        caption: composeSocialCaption(caption, hashtags),
         accountIds,
         scheduledAt,
       });
@@ -354,6 +376,55 @@ export const FLYER_SERVICE = {
       socialPostId: post.id,
     });
     return post;
+  },
+
+  updateCaption: async (
+    ownerClerkId: string,
+    flyerId: string,
+    input: { caption: string; hashtags: string[] },
+  ): Promise<FlyerRecord> => {
+    const flyer = await FLYER_REPOSITORY.getById(flyerId, ownerClerkId);
+    if (!flyer) {
+      throw new AppError("FLYER_NOT_FOUND", "Flyer not found.", 404);
+    }
+    if (flyer.status !== "READY" && flyer.status !== "SCHEDULED") {
+      throw new AppError(
+        "FLYER_CAPTION_LOCKED",
+        "The caption can only be edited before the flyer is published.",
+        409,
+      );
+    }
+    const hashtags = [...new Set(input.hashtags)];
+    const postCaption = composeSocialCaption(input.caption, hashtags);
+    if (postCaption.length > SOCIAL_CAPTION_MAX_LENGTH) {
+      throw new AppError(
+        "CAPTION_TOO_LONG",
+        `Caption and hashtags together must be at most ${SOCIAL_CAPTION_MAX_LENGTH} characters.`,
+        400,
+      );
+    }
+    try {
+      await FLYER_REPOSITORY.updateCaption({
+        id: flyer.id,
+        ownerClerkId,
+        caption: input.caption,
+        hashtags,
+        postCaption,
+      });
+    } catch (error) {
+      if (errorContains(error, "FLYER_CAPTION_LOCKED")) {
+        throw new AppError(
+          "FLYER_CAPTION_LOCKED",
+          "This flyer is already being published, so its caption can no longer change.",
+          409,
+        );
+      }
+      if (errorContains(error, "FLYER_NOT_FOUND")) {
+        throw new AppError("FLYER_NOT_FOUND", "Flyer not found.", 404);
+      }
+      throw error;
+    }
+    return { ...flyer, caption: input.caption, hashtags };
   },
 
   publishCustomNow: async (ownerClerkId: string, flyerId: string) => {

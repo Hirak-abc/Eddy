@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { assertServerSecret } from "./serverAuth";
 
 export const getUserByClerkId = query({
   args: { clerkId: v.string() },
@@ -13,6 +14,19 @@ export const getUserByClerkId = query({
       .withIndex("by_clerk_id", (q) => q.eq("clerkId", args.clerkId))
       .first();
     return user;
+  },
+});
+
+/** Server-only: which social publishing mode applies to this owner. */
+export const getSocialMode = query({
+  args: { clerkId: v.string(), serverSecret: v.string() },
+  handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", args.clerkId))
+      .first();
+    return user?.socialMode ?? "OWN";
   },
 });
 
@@ -74,7 +88,12 @@ export const createUser = mutation({
       throw new Error(`User with clerkId ${args.clerkId} already exists.`);
     }
 
-    const userId = await ctx.db.insert("users", args);
+    // New owners publish through Eddy's official Meta accounts. Set here on the
+    // server so a client cannot choose its own mode.
+    const userId = await ctx.db.insert("users", {
+      ...args,
+      ...(args.role === "OWNER" ? { socialMode: "EDDY_OFFICIAL" as const } : {}),
+    });
     return userId;
   },
 });

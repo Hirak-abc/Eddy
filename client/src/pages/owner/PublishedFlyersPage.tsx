@@ -33,12 +33,12 @@ export const PublishedFlyersPage = () => {
             <span className="text-slate-300">•</span>
             <span className="text-xs font-medium text-slate-500">Social Campaigns</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             Published Social Flyers
           </h1>
         </div>
 
-        <Button asChild className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-sm">
+        <Button asChild className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm">
           <Link to={ROUTES.OWNER_CREATE_FLYER} className="flex items-center gap-1.5">
             <Plus size={15} />
             <span>Create New Flyer</span>
@@ -50,19 +50,19 @@ export const PublishedFlyersPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Combined Reach</span>
-          <div className="text-2xl font-black text-slate-900 font-mono">{totalReach.toLocaleString('en-IN')}</div>
+          <div className="text-2xl font-bold text-slate-900 font-mono">{totalReach.toLocaleString('en-IN')}</div>
           <p className="text-[11px] text-emerald-600 font-semibold">+24% vs last week</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
           <span className="text-xs font-bold text-rose-600 uppercase tracking-wider">Total Likes & Engagement</span>
-          <div className="text-2xl font-black text-rose-600 font-mono">{totalLikes.toLocaleString('en-IN')}</div>
+          <div className="text-2xl font-bold text-rose-600 font-mono">{totalLikes.toLocaleString('en-IN')}</div>
           <p className="text-[11px] text-slate-400">On Instagram & Facebook</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
           <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Flyer Coupons Redeemed</span>
-          <div className="text-2xl font-black text-emerald-600 font-mono">{totalRedeemed}</div>
+          <div className="text-2xl font-bold text-emerald-600 font-mono">{totalRedeemed}</div>
           <p className="text-[11px] text-slate-400">In-store conversions</p>
         </div>
       </div>
@@ -77,7 +77,7 @@ export const PublishedFlyersPage = () => {
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             Once your scheduled flyers auto-publish or you publish one instantly, their live social performance will appear here.
           </p>
-          <Button asChild className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs">
+          <Button asChild className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs">
             <Link to={ROUTES.OWNER_CREATE_FLYER}>Publish First Flyer</Link>
           </Button>
         </div>
@@ -94,7 +94,7 @@ export const PublishedFlyersPage = () => {
                   <img src={flyer.imageUrl} alt={flyer.title} className="w-full h-full object-cover" />
 
                   {/* Live Status Badge */}
-                  <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-emerald-950/85 backdrop-blur-md text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-md">
+                  <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-emerald-950/85 backdrop-blur-md text-emerald-300 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                     <span>Live on Meta</span>
                   </div>
@@ -102,7 +102,7 @@ export const PublishedFlyersPage = () => {
                   {/* Connected channels */}
                   <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur-xs p-1.5 rounded-xl shadow-xs">
                     <Instagram size={14} className="text-rose-500" />
-                    <Facebook size={14} className="text-blue-600" />
+                    <Facebook size={14} className="text-brand-600" />
                   </div>
 
                   {/* Coupon Code Strip */}

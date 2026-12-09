@@ -14,11 +14,10 @@ export const REWARDS_SERVICE = {
 
   getStreak: async (token: string): Promise<StreakResult> => {
     const streakData = await REWARDS_REPOSITORY.getStreakData(token);
+    // Streak rules are enforced and computed in Convex (convex/streakRules.ts).
     return {
-      currentStreak: streakData.currentStreak,
-      bonusCoinsEarned: streakData.bonusCoinsEarned,
-      lastActiveDate: streakData.lastActiveDate,
-      daysUntilNextBonus: 10 - (streakData.currentStreak % 10),
+      ...streakData,
+      daysUntilNextBonus: streakData.nextMilestone.daysLeft,
     };
   },
 };

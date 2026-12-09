@@ -10,6 +10,45 @@ const languageValidator = v.union(
 
 const kindValidator = v.union(v.literal("AUTOMATIC"), v.literal("CUSTOM"));
 
+/** Owner's flyer preferences; defaults apply when no row exists. */
+export const getSettings = query({
+  args: { ownerClerkId: v.string(), serverSecret: v.string() },
+  handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
+    const row = await ctx.db
+      .query("flyerSettings")
+      .withIndex("by_owner", (q) => q.eq("ownerClerkId", args.ownerClerkId))
+      .first();
+    return { autoPublish: row?.autoPublish ?? true };
+  },
+});
+
+export const setAutoPublish = mutation({
+  args: {
+    ownerClerkId: v.string(),
+    autoPublish: v.boolean(),
+    serverSecret: v.string(),
+  },
+  handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
+    const updatedAt = new Date().toISOString();
+    const row = await ctx.db
+      .query("flyerSettings")
+      .withIndex("by_owner", (q) => q.eq("ownerClerkId", args.ownerClerkId))
+      .first();
+    if (row) {
+      await ctx.db.patch(row._id, { autoPublish: args.autoPublish, updatedAt });
+    } else {
+      await ctx.db.insert("flyerSettings", {
+        ownerClerkId: args.ownerClerkId,
+        autoPublish: args.autoPublish,
+        updatedAt,
+      });
+    }
+    return { autoPublish: args.autoPublish };
+  },
+});
+
 export const listByOwner = query({
   args: { ownerClerkId: v.string(), serverSecret: v.string() },
   handler: async (ctx, args) => {
@@ -126,6 +165,53 @@ export const rescheduleScheduledFlyer = mutation({
       updatedAt: now,
     });
     return { id: String(post._id), scheduledAt: args.scheduledAt };
+  },
+});
+
+/**
+ * Owner edits a generated caption/hashtags before publishing. When the flyer
+ * already has a pending scheduled post, that post's caption is updated in the
+ * same transaction so the edited text is what gets published.
+ */
+export const updateCaption = mutation({
+  args: {
+    id: v.id("flyers"),
+    ownerClerkId: v.string(),
+    caption: v.string(),
+    hashtags: v.array(v.string()),
+    postCaption: v.string(),
+    serverSecret: v.string(),
+  },
+  handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
+    const flyer = await ctx.db.get(args.id);
+    if (!flyer || flyer.ownerClerkId !== args.ownerClerkId) {
+      throw new Error("FLYER_NOT_FOUND");
+    }
+    if (flyer.status !== "READY" && flyer.status !== "SCHEDULED") {
+      throw new Error("FLYER_CAPTION_LOCKED");
+    }
+    const now = new Date().toISOString();
+    if (flyer.status === "SCHEDULED" && flyer.socialPostId) {
+      const post = await ctx.db.get(flyer.socialPostId as never);
+      if (
+        !post ||
+        !("status" in post) ||
+        post.status !== "PENDING" ||
+        !("clerkUserId" in post) ||
+        post.clerkUserId !== args.ownerClerkId ||
+        !("flyerId" in post) ||
+        post.flyerId !== String(flyer._id)
+      ) {
+        throw new Error("FLYER_CAPTION_LOCKED");
+      }
+      await ctx.db.patch(post._id, { caption: args.postCaption, updatedAt: now });
+    }
+    await ctx.db.patch(flyer._id, {
+      caption: args.caption,
+      hashtags: args.hashtags,
+      updatedAt: now,
+    });
   },
 });
 

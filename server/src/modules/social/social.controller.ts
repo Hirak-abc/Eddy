@@ -72,7 +72,7 @@ export const SOCIAL_CONTROLLER = {
 
   connect: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const authorizationUrl = SOCIAL_SERVICE.getAuthorizationUrl(req.user!.id);
+      const authorizationUrl = await SOCIAL_SERVICE.getAuthorizationUrl(req.user!.id);
       return res.status(200).json({
         success: true,
         data: { authorizationUrl },

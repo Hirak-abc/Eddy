@@ -1,11 +1,13 @@
 import { v } from 'convex/values';
 import { mutation, query } from './_generated/server';
 import { requireUser } from './auth';
+import { advanceStreak } from './streakRules';
 
-const MAX_DAILY_SCANS_PER_CUSTOMER = 100;
+const MAX_DAILY_SCANS_PER_CUSTOMER = 3;
+const MAX_CUSTOMER_BALANCE_COINS = 100;
 const BUSINESS_TIME_ZONE = 'Asia/Kolkata';
 
-const getBusinessLocalDateString = (date: Date) => {
+export const getBusinessLocalDateString = (date: Date) => {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: BUSINESS_TIME_ZONE,
     year: 'numeric',
@@ -38,7 +40,8 @@ export const recordScan = mutation({
   handler: async (ctx, args) => {
     const customer = await requireUser(ctx, ['CUSTOMER']);
     const scannedAt = new Date().toISOString();
-    const dateString = scannedAt.slice(0, 10);
+    // Daily limit uses the Asia/Kolkata calendar day, same as streaks.
+    const dateString = getBusinessLocalDateString(new Date(scannedAt));
     const business = await ctx.db
       .query('businesses')
       .withIndex('by_qr_token', (q) => q.eq('qrToken', args.qrToken))
@@ -66,6 +69,67 @@ export const recordScan = mutation({
       dateString,
     });
 
+    // ── Streak (same transaction as the scan; server is the source of truth) ──
+    const streakDay = getBusinessLocalDateString(new Date(scannedAt));
+    const streakRecord = await ctx.db
+      .query('streaks')
+      .withIndex('by_customer', (q) => q.eq('customerId', customer.id))
+      .unique();
+    const step = advanceStreak(streakRecord, streakDay);
+    let bonusCoinsAwarded = 0;
+    let bonusCoinsCredited = 0;
+
+    if (step.counted) {
+      if (step.milestone) {
+        bonusCoinsAwarded = step.milestone.coins;
+        const wallet = await ctx.db
+          .query('wallets')
+          .withIndex('by_customer', (q) => q.eq('customerId', customer.id))
+          .unique();
+        const currentBalance = wallet?.balance ?? 0;
+        const availableCapacity = Math.max(
+          0,
+          MAX_CUSTOMER_BALANCE_COINS - currentBalance - (wallet?.reservedBalance ?? 0),
+        );
+        bonusCoinsCredited = Math.min(bonusCoinsAwarded, availableCapacity);
+
+        if (bonusCoinsCredited > 0) {
+          const nextBalance = currentBalance + bonusCoinsCredited;
+          if (wallet) {
+            await ctx.db.patch(wallet._id, { balance: nextBalance, updatedAt: scannedAt });
+          } else {
+            await ctx.db.insert('wallets', {
+              customerId: customer.id,
+              balance: nextBalance,
+              reservedBalance: 0,
+              spentBalance: 0,
+              updatedAt: scannedAt,
+            });
+          }
+          await ctx.db.insert('walletTransactions', {
+            customerId: customer.id,
+            businessId: business._id,
+            type: 'STREAK_BONUS',
+            amount: bonusCoinsCredited,
+            scanId: String(scanId),
+            idempotencyKey: `streak:${customer.id}:${streakDay}`,
+            createdAt: scannedAt,
+          });
+        }
+      }
+
+      const nextStreak = {
+        currentStreak: step.currentStreak,
+        bonusCoinsEarned: (streakRecord?.bonusCoinsEarned ?? 0) + bonusCoinsCredited,
+        lastActiveDate: streakDay,
+      };
+      if (streakRecord) {
+        await ctx.db.patch(streakRecord._id, nextStreak);
+      } else {
+        await ctx.db.insert('streaks', { customerId: customer.id, ...nextStreak });
+      }
+    }
+
     return {
       scanId,
       businessId: business._id,
@@ -74,6 +138,14 @@ export const recordScan = mutation({
       address: business.address,
       scansToday: scansToday.length + 1,
       scansLeft: MAX_DAILY_SCANS_PER_CUSTOMER - scansToday.length - 1,
+      streak: {
+        currentStreak: step.currentStreak,
+        countedToday: step.counted,
+        reset: step.reset,
+        milestoneDay: step.milestone?.day ?? null,
+        bonusCoinsAwarded,
+        bonusCoinsCredited,
+      },
     };
   },
 });
@@ -82,7 +154,7 @@ export const getScansCountToday = query({
   args: {},
   handler: async (ctx) => {
     const customer = await requireUser(ctx, ['CUSTOMER']);
-    const dateString = new Date().toISOString().slice(0, 10);
+    const dateString = getBusinessLocalDateString(new Date());
     const scansToday = await ctx.db
       .query('qrScans')
       .withIndex('by_customer_date', (q) =>

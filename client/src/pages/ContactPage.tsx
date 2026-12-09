@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 type ContactForm = {
   name: string;
@@ -42,7 +42,7 @@ export const ContactPage = () => {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="shadow-sm" style={{ backgroundColor: '#F8E7C9' }}>
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex h-16 items-center">
             <Link
@@ -50,12 +50,7 @@ export const ContactPage = () => {
               className="flex items-center gap-3 rounded-lg px-2 py-1 transition-all hover:scale-105"
               aria-label="Eddy home"
             >
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-lg shadow-md"
-                style={{ backgroundColor: '#3A0CA3' }}
-              >
-                <Zap className="h-6 w-6 text-white" />
-              </div>
+              <img src="/logo-mark.png" alt="" className="h-10 w-10" />
               <span className="text-2xl font-black tracking-tight" style={{ color: '#23262F' }}>
                 Eddy
               </span>
@@ -73,7 +68,7 @@ export const ContactPage = () => {
             <ArrowLeft size={14} />
             Back to home
           </Link>
-          <p className="mt-6 inline-flex rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
+          <p className="mt-6 inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">
             Contact Eddy
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">
@@ -88,7 +83,7 @@ export const ContactPage = () => {
       <section className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[0.8fr_1.2fr]">
         <aside className="space-y-5">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-xl text-indigo-700">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-xl text-blue-700">
               ✉
             </div>
             <h2 className="mt-4 text-lg font-semibold">Email us</h2>
@@ -97,21 +92,21 @@ export const ContactPage = () => {
             </p>
             <a
               href="mailto:info@eddy.com"
-              className="mt-3 inline-block font-semibold text-indigo-700 underline underline-offset-4"
+              className="mt-3 inline-block font-semibold text-blue-700 underline underline-offset-4"
             >
               info@eddy.com
             </a>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-xl text-violet-700">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-xl text-blue-700">
               ?
             </div>
             <h2 className="mt-4 text-lg font-semibold">Need technical help?</h2>
             <p className="mt-2 leading-7 text-slate-600">
               If something is not working, visit the Support page for troubleshooting steps.
             </p>
-            <Link to="/support" className="mt-3 inline-block font-semibold text-indigo-700 underline underline-offset-4">
+            <Link to="/support" className="mt-3 inline-block font-semibold text-blue-700 underline underline-offset-4">
               Visit Support →
             </Link>
           </div>
@@ -146,7 +141,7 @@ export const ContactPage = () => {
                   required
                   value={form.name}
                   onChange={(event) => updateField("name", event.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   placeholder="Enter your name"
                 />
               </div>
@@ -162,7 +157,7 @@ export const ContactPage = () => {
                   required
                   value={form.email}
                   onChange={(event) => updateField("email", event.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   placeholder="you@example.com"
                 />
               </div>
@@ -177,7 +172,7 @@ export const ContactPage = () => {
                 name="topic"
                 value={form.topic}
                 onChange={(event) => updateField("topic", event.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option>General enquiry</option>
                 <option>Business partnership</option>
@@ -199,20 +194,20 @@ export const ContactPage = () => {
                 rows={6}
                 value={form.message}
                 onChange={(event) => updateField("message", event.target.value)}
-                className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 placeholder="Tell us how we can help..."
               />
             </div>
 
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center rounded-full bg-indigo-600 px-6 py-3.5 font-semibold text-white transition hover:bg-indigo-700 sm:w-auto"
+              className="inline-flex w-full items-center justify-center rounded-full bg-blue-600 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-700 sm:w-auto"
             >
               Prepare email →
             </button>
 
             {status && (
-              <p role="status" className="rounded-xl bg-indigo-50 p-4 text-sm leading-6 text-indigo-900">
+              <p role="status" className="rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-900">
                 {status}
               </p>
             )}
@@ -238,7 +233,7 @@ export const ContactPage = () => {
               ["Data Deletion", "/data-deletion"],
               ["Cookies", "/cookies"],
             ].map(([label, href]) => (
-              <Link key={href} to={href} className="hover:text-indigo-700">{label}</Link>
+              <Link key={href} to={href} className="hover:text-blue-700">{label}</Link>
             ))}
           </div>
           <p className="text-xs leading-5 text-slate-500">

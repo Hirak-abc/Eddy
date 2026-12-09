@@ -1,3 +1,13 @@
+/** Streak change produced by a scan (computed server-side in Convex). */
+export interface QrScanStreakUpdate {
+  currentStreak: number;
+  countedToday: boolean;
+  reset: boolean;
+  milestoneDay: number | null;
+  bonusCoinsAwarded: number;
+  bonusCoinsCredited: number;
+}
+
 export interface QrScanResult {
   scanId: string;
   businessId: string;
@@ -6,6 +16,7 @@ export interface QrScanResult {
   address: string;
   scansToday: number;
   scansLeft: number;
+  streak?: QrScanStreakUpdate;
   message: string;
 }
 
@@ -33,6 +44,7 @@ export interface QrScanRecord {
   address: string;
   scansToday: number;
   scansLeft: number;
+  streak?: QrScanStreakUpdate;
 }
 
 export interface ResolvedQrShop {

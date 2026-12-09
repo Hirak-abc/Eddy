@@ -28,16 +28,16 @@ export const ScheduledFlyersPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">Marketing</span>
+            <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Marketing</span>
             <span className="text-slate-300">•</span>
             <span className="text-xs font-medium text-slate-500">Auto-Publish Queue</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             Scheduled Flyers
           </h1>
         </div>
 
-        <Button asChild className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-sm">
+        <Button asChild className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-sm">
           <Link to={ROUTES.OWNER_CREATE_FLYER} className="flex items-center gap-1.5">
             <Plus size={15} />
             <span>Create New Flyer</span>
@@ -46,8 +46,8 @@ export const ScheduledFlyersPage = () => {
       </div>
 
       {/* ── Automatic Publishing Explanation Banner ─────────────────────────── */}
-      <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 flex items-start gap-3">
-        <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+      <div className="p-4 rounded-2xl bg-brand-50/70 border border-brand-200/80 flex items-start gap-3">
+        <div className="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
           <Info size={16} />
         </div>
         <div className="space-y-1">
@@ -62,14 +62,14 @@ export const ScheduledFlyersPage = () => {
       {/* ── Scheduled Flyers Grid ───────────────────────────────────────────── */}
       {scheduledFlyers.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-3xl border border-slate-200/80 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
             <Clock size={24} />
           </div>
           <h3 className="font-bold text-slate-900">No scheduled flyers in queue</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             Eddy AI automatically schedules flyers for upcoming festivals and local trends. You can also build one manually.
           </p>
-          <Button asChild className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs">
+          <Button asChild className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs">
             <Link to={ROUTES.OWNER_CREATE_FLYER}>Generate AI Campaign</Link>
           </Button>
         </div>
@@ -93,12 +93,12 @@ export const ScheduledFlyersPage = () => {
 
                   {/* Attached Coupon */}
                   {flyer.couponCode && (
-                    <div className="absolute bottom-3 left-3 right-3 px-3 py-1.5 rounded-xl bg-indigo-950/85 backdrop-blur-md text-white text-xs font-bold flex items-center justify-between">
+                    <div className="absolute bottom-3 left-3 right-3 px-3 py-1.5 rounded-xl bg-brand-950/85 backdrop-blur-md text-white text-xs font-bold flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
                         <Ticket size={12} className="text-amber-400" />
                         Code: {flyer.couponCode}
                       </span>
-                      <span className="text-[10px] text-amber-300 font-extrabold">96h Deal</span>
+                      <span className="text-[10px] text-amber-300 font-bold">96h Deal</span>
                     </div>
                   )}
                 </div>
@@ -106,7 +106,7 @@ export const ScheduledFlyersPage = () => {
                 {/* Content */}
                 <div className="p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200">
                       {flyer.category || 'AI SPECIAL'}
                     </span>
                     {flyer.versions && (
@@ -141,7 +141,7 @@ export const ScheduledFlyersPage = () => {
                       toast.error(error instanceof Error ? error.message : 'Publishing failed.');
                     }
                   }}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs"
+                  className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl shadow-xs"
                 >
                   <Send size={13} className="mr-1" /> Publish
                 </Button>

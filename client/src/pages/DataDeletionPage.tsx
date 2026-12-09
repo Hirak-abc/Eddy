@@ -10,7 +10,6 @@ import {
   ListChecks,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
-import { FloatingThemeToggle } from '@/components/ThemeToggle';
 import {
   DATA_DELETION_CONTACT_EMAIL,
   DATA_DELETION_EFFECTIVE_DATE,
@@ -40,9 +39,8 @@ const STEPS = [
 
 export const DataDeletionPage = () => (
   <div className="min-h-screen bg-slate-50">
-    <FloatingThemeToggle />
     {/* Hero */}
-    <div className="relative overflow-hidden bg-slate-950 text-white">
+    <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-blue-700 text-white">
       <div
         className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-600/25 blur-3xl"
         aria-hidden
@@ -95,7 +93,7 @@ export const DataDeletionPage = () => (
           <div className="grid gap-3 sm:grid-cols-3">
             {STEPS.map((step, i) => (
               <div key={step.title} className="rounded-2xl border border-emerald-100 bg-white p-4">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-950 text-xs font-black text-white">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-xs font-black text-white">
                   {i + 1}
                 </span>
                 <p className="mt-2 text-sm font-bold text-slate-900">{step.title}</p>
@@ -161,7 +159,7 @@ export const DataDeletionPage = () => (
           <Card className="transition-shadow hover:shadow-md">
             <CardContent className="p-5 sm:p-6">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-sm font-black text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white">
                   {i + 1}
                 </span>
                 <div>

@@ -16,7 +16,12 @@ import {
   publishInstagramFeedPhoto,
 } from '../../integrations/meta';
 import { SOCIAL_REPOSITORY } from './social.repository';
-import { getEnvFallbackAccounts } from './social.env-accounts';
+import {
+  EDDY_FACEBOOK_TOKEN_REF,
+  getEddyOfficialAccounts,
+  getEnvFallbackAccounts,
+  isEddyOfficialAccountId,
+} from './social.env-accounts';
 import { FLYER_REPOSITORY } from '../flyer/flyer.repository';
 import type {
   DataDeletionRequest,
@@ -188,6 +193,17 @@ const encryptToken = (token: string): string => {
 };
 
 const decryptToken = (payload?: string): string => {
+  if (payload === EDDY_FACEBOOK_TOKEN_REF) {
+    const token = config.META_PAGE_ACCESS_TOKEN;
+    if (!token) {
+      throw new AppError(
+        ERROR_CODES.META_NOT_CONFIGURED,
+        'META_PAGE_ACCESS_TOKEN is not configured.',
+        503,
+      );
+    }
+    return token;
+  }
   if (payload === 'env:META_IG_ACCESS_TOKEN') {
     const token = config.META_IG_ACCESS_TOKEN;
     if (!token) {
@@ -210,6 +226,31 @@ const decryptToken = (payload?: string): string => {
   return decryptSecret(payload, key);
 };
 
+const MANAGED_MESSAGE =
+  "Your Facebook and Instagram accounts are managed by Eddy and can't be changed.";
+
+const isEddyManaged = async (clerkUserId: string): Promise<boolean> =>
+  (await SOCIAL_REPOSITORY.getSocialMode(clerkUserId)) === 'EDDY_OFFICIAL';
+
+const assertNotManaged = async (clerkUserId: string): Promise<void> => {
+  if (await isEddyManaged(clerkUserId)) {
+    throw new AppError(ERROR_CODES.SOCIAL_ACCOUNTS_MANAGED, MANAGED_MESSAGE, 403);
+  }
+};
+
+/** Eddy's official accounts; publishing needs both to be configured. */
+const requireEddyOfficialAccounts = (clerkUserId: string): SocialAccountRecord[] => {
+  const accounts = getEddyOfficialAccounts(clerkUserId);
+  if (accounts.length < 2) {
+    throw new AppError(
+      ERROR_CODES.META_NOT_CONFIGURED,
+      "Eddy's official Facebook Page and Instagram account are not configured on the server.",
+      503,
+    );
+  }
+  return accounts;
+};
+
 const clientRedirect = (query: Record<string, string>): string => {
   const base = (config.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
   const params = new URLSearchParams(query);
@@ -217,7 +258,8 @@ const clientRedirect = (query: Record<string, string>): string => {
 };
 
 export const SOCIAL_SERVICE = {
-  getAuthorizationUrl: (clerkUserId: string): string => {
+  getAuthorizationUrl: async (clerkUserId: string): Promise<string> => {
+    await assertNotManaged(clerkUserId);
     assertMetaConfigured();
     const state = createOAuthState(clerkUserId);
     return buildAuthorizationUrl(state);
@@ -245,6 +287,9 @@ export const SOCIAL_SERVICE = {
     try {
       assertMetaConfigured();
       const { clerkUserId } = parseOAuthState(input.state);
+      if (await isEddyManaged(clerkUserId)) {
+        return clientRedirect({ meta: 'error', message: MANAGED_MESSAGE });
+      }
       const shortLived = await exchangeCodeForUserToken(input.code);
       const longLived = await exchangeLongLivedUserToken(shortLived.access_token);
       const expiresAt = longLived.expires_in
@@ -290,6 +335,12 @@ export const SOCIAL_SERVICE = {
   },
 
   listAccounts: async (clerkUserId: string): Promise<SocialAccountPublic[]> => {
+    if (await isEddyManaged(clerkUserId)) {
+      return getEddyOfficialAccounts(clerkUserId).map((account) => ({
+        ...toPublicAccount(account),
+        managed: true,
+      }));
+    }
     const accounts = await SOCIAL_REPOSITORY.listAccounts(clerkUserId);
     return withFacebookPageSelection(
       mergeInstagramFallback(accounts, clerkUserId),
@@ -301,6 +352,7 @@ export const SOCIAL_SERVICE = {
     accountId: string,
     autoPublish: boolean,
   ): Promise<SocialAccountPublic> => {
+    await assertNotManaged(clerkUserId);
     if (accountId === 'env:instagram') {
       const account = getEnvFallbackAccounts(clerkUserId).find(
         (candidate) => candidate.id === accountId,
@@ -330,6 +382,7 @@ export const SOCIAL_SERVICE = {
     clerkUserId: string,
     accountId: string,
   ): Promise<SocialAccountPublic> => {
+    await assertNotManaged(clerkUserId);
     const account = await SOCIAL_REPOSITORY.getAccountById(accountId);
     if (
       !account ||
@@ -348,6 +401,7 @@ export const SOCIAL_SERVICE = {
   },
 
   disconnectAccount: async (clerkUserId: string, accountId: string): Promise<void> => {
+    await assertNotManaged(clerkUserId);
     if (accountId === 'env:instagram') {
       throw new AppError(
         ERROR_CODES.FORBIDDEN,
@@ -413,13 +467,19 @@ export const SOCIAL_SERVICE = {
     mode: 'NOW' | 'SCHEDULED';
     scheduledAt: string;
   }): Promise<SocialPostRecord> => {
-    assertMetaPublishingConfigured();
-    const stored = await SOCIAL_REPOSITORY.listAccounts(input.clerkUserId);
-    const accounts = restrictToSelectedFacebookPage(
-      withFacebookPageSelection(
-        mergeInstagramFallback(stored, input.clerkUserId),
-      ),
-    );
+    const managed = await isEddyManaged(input.clerkUserId);
+    let accounts: SocialAccountRecord[];
+    if (managed) {
+      accounts = requireEddyOfficialAccounts(input.clerkUserId);
+    } else {
+      assertMetaPublishingConfigured();
+      const stored = await SOCIAL_REPOSITORY.listAccounts(input.clerkUserId);
+      accounts = restrictToSelectedFacebookPage(
+        withFacebookPageSelection(
+          mergeInstagramFallback(stored, input.clerkUserId),
+        ),
+      );
+    }
     let selected = accounts;
     if (input.accountIds?.length) {
       selected = accounts.filter((account) => input.accountIds?.includes(account.id));
@@ -486,7 +546,13 @@ export const SOCIAL_SERVICE = {
     const ownerAccounts = await SOCIAL_REPOSITORY.listAccounts(post.clerkUserId);
     const selectedPage = selectedFacebookPage(ownerAccounts);
     const stored = await SOCIAL_REPOSITORY.getAccountsByIds(
-      post.accountIds.filter((id) => id !== 'env:instagram'),
+      post.accountIds.filter(
+        (id) => id !== 'env:instagram' && !isEddyOfficialAccountId(id),
+      ),
+    );
+    // Posts created for EDDY_OFFICIAL owners reference Eddy's own accounts.
+    const officialTargets = getEddyOfficialAccounts(post.clerkUserId).filter(
+      (account) => post.accountIds.includes(account.id),
     );
     const envAccounts = getEnvFallbackAccounts(post.clerkUserId).filter((account) =>
       post.accountIds.includes(account.id),
@@ -507,6 +573,7 @@ export const SOCIAL_SERVICE = {
       }
       return Boolean(account.encryptedAccessToken);
     });
+    targets.push(...officialTargets);
 
     const results: SocialPostResult[] = [];
     for (const account of targets) {

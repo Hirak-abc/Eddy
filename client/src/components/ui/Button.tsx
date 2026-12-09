@@ -4,18 +4,19 @@ import React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center rounded-md font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
+  'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/90',
-        outline: 'border border-border hover:bg-muted',
+        default: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover',
+        secondary: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
+        outline: 'border border-slate-200 bg-transparent text-slate-700 hover:bg-slate-50',
+        ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
       },
       size: {
-        default: 'h-10 px-4',
-        sm: 'h-8 px-3 text-xs',
-        lg: 'h-12 px-8 text-lg',
+        default: 'h-10 px-4 text-sm',
+        sm: 'h-9 px-3 text-xs',
+        lg: 'h-12 px-6 text-base',
       },
     },
     defaultVariants: {

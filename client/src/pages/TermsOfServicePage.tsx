@@ -1,20 +1,18 @@
 import { Link } from 'react-router-dom';
 import { ScrollText, ArrowLeft, CalendarDays, Mail } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
-import { FloatingThemeToggle } from '@/components/ThemeToggle';
 import { TERMS_EFFECTIVE_DATE, TERMS_SECTIONS } from '@/data/terms';
 
 export const TermsOfServicePage = () => (
   <div className="min-h-screen bg-slate-50">
-    <FloatingThemeToggle />
     {/* Hero */}
-    <div className="relative overflow-hidden bg-slate-950 text-white">
+    <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-blue-700 text-white">
       <div
         className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-600/25 blur-3xl"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-indigo-500/15 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"
         aria-hidden
       />
       <div className="relative z-10 mx-auto max-w-4xl px-6 py-12 sm:px-8 sm:py-16">
@@ -51,7 +49,7 @@ export const TermsOfServicePage = () => (
           <Card className="transition-shadow hover:shadow-md">
             <CardContent className="p-5 sm:p-6">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-sm font-black text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white">
                   {i + 1}
                 </span>
                 <div>

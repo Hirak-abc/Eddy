@@ -1,16 +1,14 @@
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ArrowLeft, CalendarDays, Mail } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
-import { FloatingThemeToggle } from '@/components/ThemeToggle';
 import { PRIVACY_EFFECTIVE_DATE, PRIVACY_SECTIONS } from '@/data/privacy';
 
 export const PrivacyPolicyPage = () => (
   <div className="min-h-screen bg-slate-50">
-    <FloatingThemeToggle />
     {/* Hero */}
-    <div className="relative overflow-hidden bg-slate-950 text-white">
+    <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-blue-700 text-white">
       <div
-        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-600/25 blur-3xl"
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-600/25 blur-3xl"
         aria-hidden
       />
       <div
@@ -26,11 +24,11 @@ export const PrivacyPolicyPage = () => (
           Back to home
         </Link>
         <div className="mt-8 flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30">
             <ShieldCheck size={28} className="text-white" />
           </div>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-300">Eddy · Legal</p>
+            <p className="text-xs font-extrabold uppercase tracking-widest text-blue-300">Eddy · Legal</p>
             <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">Privacy Policy</h1>
           </div>
         </div>
@@ -52,7 +50,7 @@ export const PrivacyPolicyPage = () => (
           <Card className="transition-shadow hover:shadow-md">
             <CardContent className="p-5 sm:p-6">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-sm font-black text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white">
                   {i + 1}
                 </span>
                 <div>
@@ -66,20 +64,20 @@ export const PrivacyPolicyPage = () => (
       ))}
 
       {/* Contact */}
-      <Card className="border-indigo-200 bg-gradient-to-r from-indigo-50 to-white">
+      <Card className="border-blue-200 bg-gradient-to-r from-blue-50 to-white">
         <CardContent className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:p-6">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white">
             <Mail size={22} />
           </div>
           <div className="flex-1">
             <h2 className="font-extrabold text-slate-900">Questions about your data?</h2>
             <p className="text-sm text-slate-600">
               Reach the Eddy team at{' '}
-              <a href="mailto:info@eddy.com" className="font-bold text-indigo-700 hover:underline">
+              <a href="mailto:info@eddy.com" className="font-bold text-blue-700 hover:underline">
                 thenightwingteam@gmail.com
               </a>{' '}
               for access, correction, or deletion requests. To delete your data, see our{' '}
-              <Link to="/data-deletion" className="font-bold text-indigo-700 hover:underline">
+              <Link to="/data-deletion" className="font-bold text-blue-700 hover:underline">
                 User Data Deletion page
               </Link>
               .

@@ -47,6 +47,8 @@ services:
       # Map only Clerk's public publishable key; keep server secrets server-side.
       - VITE_CLERK_PUBLISHABLE_KEY=${VITE_CLERK_PUBLISHABLE_KEY:-${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-${CLERK_PUBLISHABLE_KEY:-}}}
       - VITE_GA_MEASUREMENT_ID=${VITE_GA_MEASUREMENT_ID:-}
+      # Windows bind mounts don't emit file events; poll so Vite sees edits.
+      - CHOKIDAR_USEPOLLING=true
     volumes:
       - ./client/src:/app/client/src
       - ./client/index.html:/app/client/index.html

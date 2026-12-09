@@ -31,7 +31,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
   },
   {
     title: '6. QR Scans and Streaks',
-    body: 'QR codes identify participating businesses and contain no sensitive credentials. QR scans are limited to 100 scans per customer per day, enforced server-side. Streaks are calculated server-side; current milestones grant +10 coins at 10, 20, and 30 days, and three consecutive inactive days reset the streak. Eddy may update these limits and milestones with notice through the service.',
+    body: 'QR codes identify participating businesses and contain no sensitive credentials. QR scans are limited to 3 scans per customer account per day, enforced server-side. Streaks count consecutive days with at least one scan and are calculated server-side; current milestones grant +10 coins at 5 days, +15 coins at 20 days and +20 coins at 30 days, repeating every 30 days. Missing a single day resets the streak. Eddy may update these limits and milestones with notice through the service.',
   },
   {
     title: '7. Coupons',

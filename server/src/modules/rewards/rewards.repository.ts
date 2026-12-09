@@ -1,7 +1,7 @@
 import { makeFunctionReference } from 'convex/server';
 import type { GenericId } from 'convex/values';
 import { createAuthenticatedConvexClient } from '../../integrations/convex/client';
-import type { SpinResult, StreakResult } from './rewards.types';
+import type { SpinResult, StoredStreakResult } from './rewards.types';
 
 type StoredSpin = Omit<SpinResult, 'message'>;
 
@@ -11,7 +11,7 @@ const recordSpin = makeFunctionReference<'mutation', { scanId: GenericId<'qrScan
 const getStreak = makeFunctionReference<
   'query',
   Record<string, never>,
-  Omit<StreakResult, 'daysUntilNextBonus'>
+  StoredStreakResult
 >('rewards:getStreak');
 
 export const REWARDS_REPOSITORY = {

@@ -35,12 +35,12 @@ vi.mock('../modules/qr/qr.repository', () => ({
         category: 'Cafe',
         address: 'Main Street',
         scansToday: walletState.scanCount,
-        scansLeft: 100 - walletState.scanCount,
+        scansLeft: 3 - walletState.scanCount,
       };
     }),
     getScansCountToday: vi.fn(async () => ({
       scansToday: walletState.scanCount,
-      scansLeft: 100 - walletState.scanCount,
+      scansLeft: 3 - walletState.scanCount,
     })),
     resolveQr: vi.fn(async () => null),
   },
@@ -71,9 +71,19 @@ vi.mock('../modules/rewards/rewards.repository', () => ({
       };
     }),
     getStreakData: vi.fn(async () => ({
-      currentStreak: 0,
+      currentStreak: 4,
       bonusCoinsEarned: 0,
-      lastActiveDate: null,
+      lastActiveDate: '2026-12-08',
+      scannedToday: false,
+      cycleDay: 4,
+      cycleLength: 30,
+      nextMilestone: { day: 5, coins: 10, daysLeft: 1, atStreak: 5 },
+      milestones: [
+        { day: 5, coins: 10 },
+        { day: 20, coins: 15 },
+        { day: 30, coins: 30 },
+      ],
+      resetAfterInactiveDays: 3,
     })),
   },
 }));
@@ -107,7 +117,7 @@ describe('QR scan, server spin, and customer wallet flow', () => {
       businessId: 'shop-e2e',
       businessName: 'Test Cafe',
       scansToday: 1,
-      scansLeft: 99,
+      scansLeft: 2,
     });
     expect(walletState.balance).toBe(0);
 
@@ -135,6 +145,21 @@ describe('QR scan, server spin, and customer wallet flow', () => {
           amount: 5,
           type: 'QR_SPIN_REWARD',
         }),
+      ],
+    });
+  });
+
+  it('returns the server-computed streak with milestones and days until the next bonus', async () => {
+    const res = await request(app).get('/api/rewards/streak');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      currentStreak: 4,
+      daysUntilNextBonus: 1,
+      nextMilestone: { day: 5, coins: 10 },
+      milestones: [
+        { day: 5, coins: 10 },
+        { day: 20, coins: 15 },
+        { day: 30, coins: 30 },
       ],
     });
   });

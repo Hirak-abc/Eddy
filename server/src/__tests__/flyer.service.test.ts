@@ -145,6 +145,7 @@ describe("flyer generation rules", () => {
       };
       const generatedAt = 1_000_000;
       vi.spyOn(Date, "now").mockReturnValue(generatedAt);
+      vi.spyOn(FLYER_REPOSITORY, "getSettings").mockResolvedValue({ autoPublish: true });
       vi.spyOn(XAI_FLYER_CLIENT, "generate").mockResolvedValue({
         topic: "Diwali",
         title: "Festive flyer",

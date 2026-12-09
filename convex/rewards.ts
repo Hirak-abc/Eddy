@@ -3,6 +3,14 @@ import { mutation, query } from './_generated/server';
 import { requireUser } from './auth';
 import { isCurrentRewardPool, shuffleRewardPool } from './rewardPool';
 import type { Id } from './_generated/dataModel';
+import { getBusinessLocalDateString } from './qr';
+import {
+  effectiveStreak,
+  nextMilestone,
+  STREAK_CYCLE_DAYS,
+  STREAK_MILESTONES,
+  STREAK_RESET_INACTIVE_DAYS,
+} from './streakRules';
 
 const MAX_CUSTOMER_BALANCE_COINS = 100;
 
@@ -150,9 +158,20 @@ export const getStreak = query({
       .withIndex('by_customer', (q) => q.eq('customerId', customer.id))
       .unique();
 
-    if (!streakRecord) {
-      return { currentStreak: 0, bonusCoinsEarned: 0, lastActiveDate: null };
-    }
-    return streakRecord;
+    const today = getBusinessLocalDateString(new Date());
+    const currentStreak = effectiveStreak(streakRecord, today);
+    const next = nextMilestone(currentStreak);
+
+    return {
+      currentStreak,
+      bonusCoinsEarned: streakRecord?.bonusCoinsEarned ?? 0,
+      lastActiveDate: streakRecord?.lastActiveDate ?? null,
+      scannedToday: streakRecord?.lastActiveDate === today,
+      cycleDay: currentStreak % STREAK_CYCLE_DAYS,
+      cycleLength: STREAK_CYCLE_DAYS,
+      nextMilestone: next,
+      milestones: STREAK_MILESTONES.map((m) => ({ day: m.day, coins: m.coins })),
+      resetAfterInactiveDays: STREAK_RESET_INACTIVE_DAYS,
+    };
   },
 });

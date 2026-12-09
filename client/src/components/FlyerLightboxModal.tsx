@@ -51,7 +51,7 @@ export const FlyerLightboxModal = ({
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
               <Sparkles size={16} />
             </div>
             <div>
@@ -80,7 +80,7 @@ export const FlyerLightboxModal = ({
                 onClick={() => setActivePlatform('facebook')}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                   activePlatform === 'facebook'
-                    ? 'bg-white text-blue-600 shadow-xs'
+                    ? 'bg-white text-brand-600 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -107,7 +107,7 @@ export const FlyerLightboxModal = ({
               {/* Profile Header */}
               <div className="p-3 flex items-center justify-between border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-amber-500 text-white font-bold text-xs flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-600 to-amber-500 text-white font-bold text-xs flex items-center justify-center">
                     E
                   </div>
                   <div>
@@ -118,7 +118,7 @@ export const FlyerLightboxModal = ({
                 {activePlatform === 'instagram' ? (
                   <Instagram size={16} className="text-rose-500" />
                 ) : (
-                  <Facebook size={16} className="text-blue-600" />
+                  <Facebook size={16} className="text-brand-600" />
                 )}
               </div>
 
@@ -130,12 +130,12 @@ export const FlyerLightboxModal = ({
                   className="w-full h-full object-cover"
                 />
                 {flyer.couponCode && (
-                  <div className="absolute bottom-3 left-3 right-3 px-3 py-1.5 rounded-xl bg-indigo-900/90 backdrop-blur text-white text-xs font-bold flex items-center justify-between shadow-lg">
+                  <div className="absolute bottom-3 left-3 right-3 px-3 py-1.5 rounded-xl bg-brand-900/90 backdrop-blur text-white text-xs font-bold flex items-center justify-between shadow-lg">
                     <span className="flex items-center gap-1.5">
                       <Ticket size={13} className="text-amber-400" />
                       Use Code: {flyer.couponCode}
                     </span>
-                    <span className="text-[10px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-extrabold">
+                    <span className="text-[10px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-bold">
                       96h Deal
                     </span>
                   </div>
@@ -147,8 +147,8 @@ export const FlyerLightboxModal = ({
                 <div className="flex items-center justify-between text-slate-600">
                   <div className="flex items-center gap-3">
                     <Heart size={18} className="hover:text-rose-500 cursor-pointer" />
-                    <MessageCircle size={18} className="hover:text-indigo-600 cursor-pointer" />
-                    <Share2 size={18} className="hover:text-indigo-600 cursor-pointer" />
+                    <MessageCircle size={18} className="hover:text-brand-600 cursor-pointer" />
+                    <Share2 size={18} className="hover:text-brand-600 cursor-pointer" />
                   </div>
                   <span className="text-[11px] font-bold text-slate-700">
                     {flyer.stats?.likes || 142} likes
@@ -162,7 +162,7 @@ export const FlyerLightboxModal = ({
 
                 <div className="flex flex-wrap gap-1 pt-1">
                   {currentVersion.hashtags?.map((tag) => (
-                    <span key={tag} className="text-[11px] text-indigo-600 font-semibold">
+                    <span key={tag} className="text-[11px] text-brand-600 font-semibold">
                       {tag}
                     </span>
                   ))}
@@ -184,7 +184,7 @@ export const FlyerLightboxModal = ({
                     className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                       flyer.status === 'PUBLISHED'
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        : 'bg-brand-50 text-brand-700 border border-brand-200'
                     }`}
                   >
                     {flyer.status}
@@ -223,11 +223,11 @@ export const FlyerLightboxModal = ({
                         onClick={() => setActiveVersionIndex(idx)}
                         className={`p-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 ${
                           activeVersionIndex === idx
-                            ? 'bg-indigo-50 border-indigo-400 text-indigo-900 shadow-xs'
+                            ? 'bg-brand-50 border-brand-400 text-brand-900 shadow-xs'
                             : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                       >
-                        <div className="w-5 h-5 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[10px]">
+                        <div className="w-5 h-5 rounded-lg bg-brand-600 text-white flex items-center justify-center text-[10px]">
                           {String.fromCharCode(65 + idx)}
                         </div>
                         <span>Variant {String.fromCharCode(65 + idx)}</span>
@@ -264,7 +264,7 @@ export const FlyerLightboxModal = ({
                       // Parent surfaces the error toast; keep the modal open.
                     }
                   }}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm"
+                  className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm"
                 >
                   <Send size={14} />
                   <span>Publish Instantly</span>

@@ -1,7 +1,11 @@
 import { makeFunctionReference } from "convex/server";
 import { config } from "../../config/env";
 import { convexClient } from "../../integrations/convex/client";
-import type { CreateFlyerInput, FlyerRecord } from "./flyer.types";
+import type {
+  CreateFlyerInput,
+  FlyerRecord,
+  FlyerSettings,
+} from "./flyer.types";
 
 const listByOwner = makeFunctionReference<
   "query",
@@ -83,6 +87,18 @@ const rescheduleScheduledFlyer = makeFunctionReference<
   { id: string; ownerClerkId: string; scheduledAt: string; serverSecret: string },
   { id: string; scheduledAt: string }
 >("flyers:rescheduleScheduledFlyer");
+const updateCaption = makeFunctionReference<
+  "mutation",
+  {
+    id: string;
+    ownerClerkId: string;
+    caption: string;
+    hashtags: string[];
+    postCaption: string;
+    serverSecret: string;
+  },
+  null
+>("flyers:updateCaption");
 const cancelScheduledFlyer = makeFunctionReference<
   "mutation",
   { id: string; ownerClerkId: string; serverSecret: string },
@@ -93,6 +109,16 @@ const markPublished = makeFunctionReference<
   { id: string; ownerClerkId: string; serverSecret: string },
   null
 >("flyers:markPublished");
+const getSettings = makeFunctionReference<
+  "query",
+  { ownerClerkId: string; serverSecret: string },
+  FlyerSettings
+>("flyers:getSettings");
+const setAutoPublish = makeFunctionReference<
+  "mutation",
+  { ownerClerkId: string; autoPublish: boolean; serverSecret: string },
+  FlyerSettings
+>("flyers:setAutoPublish");
 const generateUploadUrl = makeFunctionReference<
   "mutation",
   Record<string, never>,
@@ -223,6 +249,19 @@ export const FLYER_REPOSITORY = {
       serverSecret: serverSecret(),
     }),
 
+  updateCaption: async (input: {
+    id: string;
+    ownerClerkId: string;
+    caption: string;
+    hashtags: string[];
+    postCaption: string;
+  }): Promise<void> => {
+    await requireConvex().mutation(updateCaption, {
+      ...input,
+      serverSecret: serverSecret(),
+    });
+  },
+
   cancelScheduled: async (
     id: string,
     ownerClerkId: string,
@@ -241,6 +280,22 @@ export const FLYER_REPOSITORY = {
       serverSecret: serverSecret(),
     });
   },
+
+  getSettings: async (ownerClerkId: string): Promise<FlyerSettings> =>
+    requireConvex().query(getSettings, {
+      ownerClerkId,
+      serverSecret: serverSecret(),
+    }),
+
+  setAutoPublish: async (
+    ownerClerkId: string,
+    autoPublish: boolean,
+  ): Promise<FlyerSettings> =>
+    requireConvex().mutation(setAutoPublish, {
+      ownerClerkId,
+      autoPublish,
+      serverSecret: serverSecret(),
+    }),
 
   uploadImage: async (bytes: Buffer, contentType: string): Promise<string> => {
     const client = requireConvex();

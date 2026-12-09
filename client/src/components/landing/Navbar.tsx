@@ -1,134 +1,177 @@
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/Button';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { ROUTES } from '@/lib/constants';
-import { Zap, Menu, X, ChevronDown } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, Menu, Store, User, X } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { BrandMark } from "@/components/navigation/BrandMark";
+import { ROUTES } from "@/lib/constants";
+
+const SECTION_LINKS = [
+	{ href: "#how-it-works", label: "How it works" },
+	{ href: "#features", label: "Features" },
+	{ href: "#gallery", label: "Flyers" },
+	{ href: "#pricing", label: "Pricing" },
+	{ href: "#faq", label: "FAQ" },
+];
+
+const SIGN_IN_OPTIONS = [
+	{
+		to: `${ROUTES.SIGN_IN}?role=OWNER`,
+		label: "Business owner",
+		hint: "Manage your shop",
+		icon: Store,
+	},
+	{
+		to: `${ROUTES.SIGN_IN}?role=CUSTOMER`,
+		label: "Customer",
+		hint: "Earn coins & rewards",
+		icon: User,
+	},
+];
 
 export const Navbar = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [signInOpen, setSignInOpen] = useState(false);
+	const [menuOpen, setMenuOpen] = useState(false);
+	const [signInOpen, setSignInOpen] = useState(false);
 
-  return (
-    <nav className="fixed top-0 left-0 right-0 z-50 shadow-lg shadow-black/20" style={{ backgroundColor: '#000000' }}>
-      <div className="w-full px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo and Brand */}
-          <Link
-            to={ROUTES.HOME}
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 rounded-lg px-2 py-1 transition-all hover:scale-105"
-            style={{ outlineColor: '#3A0CA3' }}
-            aria-label="Eddy home"
-          >
-            <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-md" style={{ backgroundColor: '#3A0CA3' }}>
-              <Zap className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-2xl font-black tracking-tight text-white">Eddy</span>
-          </Link>
+	return (
+		<nav className="fixed left-0 right-0 top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+			<div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+				<Link
+					to={ROUTES.HOME}
+					aria-label="Eddy home"
+					className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+				>
+					<BrandMark />
+				</Link>
 
-          {/* Desktop section links */}
-          <div className="hidden md:flex items-center gap-7 text-sm font-semibold text-white">
-            <a href="#features" className="transition-colors hover:text-[#3A0CA3]">Features</a>
-            <a href="#gallery" className="transition-colors hover:text-[#3A0CA3]">Gallery</a>
-            <a href="#cta" className="transition-colors hover:text-[#3A0CA3]">Get started</a>
-          </div>
+				<div className="hidden items-center gap-8 text-sm font-medium text-slate-600 lg:flex">
+					{SECTION_LINKS.map((link) => (
+						<a
+							key={link.href}
+							href={link.href}
+							className="transition-colors hover:text-brand-600"
+						>
+							{link.label}
+						</a>
+					))}
+				</div>
 
-          {/* Desktop Auth Buttons */}
-          <div className="hidden md:flex items-center gap-2.5">
-            <ThemeToggle className="h-7 w-7" />
-            <div className="relative">
-              {signInOpen && (
-                <div className="fixed inset-0 z-10" onClick={() => setSignInOpen(false)} />
-              )}
-              <button
-                type="button"
-                className="relative z-20 flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-white/70"
-                onClick={() => setSignInOpen(!signInOpen)}
-                aria-haspopup="menu"
-                aria-expanded={signInOpen}
-              >
-                Sign in
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${signInOpen ? 'rotate-180' : ''}`} />
-              </button>
-              {signInOpen && (
-                <motion.div
-                  role="menu"
-                  initial={{ opacity: 0, y: -8, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.18 }}
-                  className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-xl border border-white/10 bg-black shadow-2xl"
-                >
-                  <Link
-                    to={`${ROUTES.SIGN_IN}?role=OWNER`}
-                    onClick={() => setSignInOpen(false)}
-                    className="block px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-                  >
-                    Sign in as Owner
-                  </Link>
-                  <Link
-                    to={`${ROUTES.SIGN_IN}?role=CUSTOMER`}
-                    onClick={() => setSignInOpen(false)}
-                    className="block px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-                  >
-                    Sign in as Customer
-                  </Link>
-                </motion.div>
-              )}
-            </div>
-          </div>
+				<div className="hidden items-center gap-2 lg:flex">
+					<div className="relative">
+						{signInOpen && (
+							<button
+								type="button"
+								tabIndex={-1}
+								aria-label="Close sign-in menu"
+								className="fixed inset-0 z-10 cursor-default"
+								onClick={() => setSignInOpen(false)}
+							/>
+						)}
+						<button
+							type="button"
+							className="relative z-20 flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+							onClick={() => setSignInOpen(!signInOpen)}
+							aria-haspopup="menu"
+							aria-expanded={signInOpen}
+						>
+							Sign in
+							<ChevronDown
+								className={`h-4 w-4 transition-transform ${signInOpen ? "rotate-180" : ""}`}
+							/>
+						</button>
+						<AnimatePresence>
+							{signInOpen && (
+								<motion.div
+									role="menu"
+									initial={{ opacity: 0, y: -6 }}
+									animate={{ opacity: 1, y: 0 }}
+									exit={{ opacity: 0, y: -6 }}
+									transition={{ duration: 0.15 }}
+									className="absolute right-0 z-30 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
+								>
+									{SIGN_IN_OPTIONS.map(({ to, label, hint, icon: Icon }) => (
+										<Link
+											key={to}
+											to={to}
+											role="menuitem"
+											onClick={() => setSignInOpen(false)}
+											className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-slate-50"
+										>
+											<span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+												<Icon size={18} />
+											</span>
+											<span>
+												<span className="block text-sm font-semibold text-slate-900">
+													{label}
+												</span>
+												<span className="block text-xs text-slate-500">
+													{hint}
+												</span>
+											</span>
+										</Link>
+									))}
+								</motion.div>
+							)}
+						</AnimatePresence>
+					</div>
+					<Link
+						to={ROUTES.SIGN_UP}
+						className="flex h-10 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition-colors hover:bg-brand-700"
+					>
+						Get started
+					</Link>
+				</div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2 md:hidden">
-            <ThemeToggle className="h-8 w-8" />
-            <button
-              type="button"
-              className="p-2 rounded-lg transition-colors hover:bg-white/10 text-white"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-            >
-              {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-      </div>
+				<button
+					type="button"
+					className="rounded-lg p-2 text-slate-700 transition-colors hover:bg-slate-100 lg:hidden"
+					onClick={() => setMenuOpen(!menuOpen)}
+					aria-label={menuOpen ? "Close menu" : "Open menu"}
+					aria-expanded={menuOpen}
+					aria-controls="mobile-menu"
+				>
+					{menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+				</button>
+			</div>
 
-      {/* Mobile Menu */}
-      {menuOpen && (
-        <div id="mobile-menu" className="md:hidden px-4 pb-4 pt-2 space-y-2" style={{ backgroundColor: '#000000', borderTopColor: '#3A0CA3', borderTopWidth: '1px' }}>
-          <a href="#features" onClick={() => setMenuOpen(false)} className="block px-2 py-2 rounded-lg text-sm font-semibold text-white hover:bg-white/10">Features</a>
-          <a href="#gallery" onClick={() => setMenuOpen(false)} className="block px-2 py-2 rounded-lg text-sm font-semibold text-white hover:bg-white/10">Gallery</a>
-          <a href="#cta" onClick={() => setMenuOpen(false)} className="block px-2 py-2 rounded-lg text-sm font-semibold text-white hover:bg-white/10">Get started</a>
-          <button
-            type="button"
-            className="flex w-full items-center justify-center gap-1.5 px-2 py-2 text-sm font-semibold text-white"
-            onClick={() => setSignInOpen(!signInOpen)}
-            aria-haspopup="menu"
-            aria-expanded={signInOpen}
-          >
-            Sign in
-            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${signInOpen ? 'rotate-180' : ''}`} />
-          </button>
-          {signInOpen && (
-            <motion.div
-              role="menu"
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18 }}
-              className="space-y-1"
-            >
-              <Button asChild className="w-full justify-center font-semibold text-white" style={{ backgroundColor: '#3A0CA3' }}>
-                <Link to={`${ROUTES.SIGN_IN}?role=OWNER`} onClick={() => { setMenuOpen(false); setSignInOpen(false); }}>Sign in as Owner</Link>
-              </Button>
-              <Button asChild className="w-full justify-center font-semibold text-white" style={{ backgroundColor: '#3A0CA3' }}>
-                <Link to={`${ROUTES.SIGN_IN}?role=CUSTOMER`} onClick={() => { setMenuOpen(false); setSignInOpen(false); }}>Sign in as Customer</Link>
-              </Button>
-            </motion.div>
-          )}
-        </div>
-      )}
-    </nav>
-  );
+			{menuOpen && (
+				<div
+					id="mobile-menu"
+					className="space-y-1 border-t border-slate-200 bg-white px-4 pb-5 pt-3 lg:hidden"
+				>
+					{SECTION_LINKS.map((link) => (
+						<a
+							key={link.href}
+							href={link.href}
+							onClick={() => setMenuOpen(false)}
+							className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+						>
+							{link.label}
+						</a>
+					))}
+					<div className="grid grid-cols-2 gap-2 pt-3">
+						{SIGN_IN_OPTIONS.map(({ to, label, icon: Icon }) => (
+							<Link
+								key={to}
+								to={to}
+								onClick={() => setMenuOpen(false)}
+								className="flex flex-col items-center gap-1.5 rounded-2xl border border-slate-200 p-3 text-center text-xs font-semibold text-slate-700"
+							>
+								<span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+									<Icon size={20} />
+								</span>
+								Sign in as {label.toLowerCase()}
+							</Link>
+						))}
+					</div>
+					<Link
+						to={ROUTES.SIGN_UP}
+						onClick={() => setMenuOpen(false)}
+						className="mt-2 flex h-11 items-center justify-center rounded-xl bg-brand-600 text-sm font-semibold text-white"
+					>
+						Get started
+					</Link>
+				</div>
+			)}
+		</nav>
+	);
 };

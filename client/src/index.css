@@ -6,232 +6,187 @@
 /* Morrow-style hero glow: dark base with a large radial glow rising from
    the bottom-right and a subtle teal glow at the bottom-left. */
 .glow-gradient {
-  background-color: #0a0a0a;
-  background-image:
-    radial-gradient(140% 105% at 70% 120%, #f74d04 0%, #cb2602 24%, #870f01 44%, rgba(64, 9, 3, 0.75) 64%, transparent 86%),
-    radial-gradient(60% 60% at 4% 108%, rgba(1, 126, 153, 0.5) 0%, rgba(1, 30, 45, 0.45) 45%, transparent 75%);
+	background-color: #0a0a0a;
+	background-image:
+		radial-gradient(
+			140% 105% at 70% 120%,
+			#f74d04 0%,
+			#cb2602 24%,
+			#870f01 44%,
+			rgba(64, 9, 3, 0.75) 64%,
+			transparent 86%
+		),
+		radial-gradient(
+			60% 60% at 4% 108%,
+			rgba(1, 126, 153, 0.5) 0%,
+			rgba(1, 30, 45, 0.45) 45%,
+			transparent 75%
+		);
 }
 
 .glow-grain {
-  background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-color: transparent;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .hero-font {
-  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	font-family:
+		"Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+		"Helvetica Neue", Arial, sans-serif;
 }
 
-@keyframes profile-color-blink {
-  0%, 100% {
-    background-color: #4f46e5;
-    border-color: #a5b4fc;
-    color: #ffffff;
-    box-shadow: 0 0 0 0 rgb(99 102 241 / 55%), 0 8px 24px rgb(79 70 229 / 30%);
-  }
+/* Primary CTA that gently draws attention (e.g. "Set your profile"). */
+@keyframes profile-cta-pulse {
+	0%,
+	100% {
+		box-shadow:
+			0 0 0 0 rgb(var(--brand-600) / 45%),
+			0 10px 24px rgb(var(--brand-700) / 25%);
+	}
 
-  50% {
-    background-color: #facc15;
-    border-color: #fde047;
-    color: #422006;
-    box-shadow: 0 0 0 5px rgb(250 204 21 / 20%), 0 8px 24px rgb(250 204 21 / 35%);
-  }
+	50% {
+		box-shadow:
+			0 0 0 10px rgb(var(--brand-600) / 0%),
+			0 10px 24px rgb(var(--brand-700) / 25%);
+	}
 }
 
 .profile-color-blink {
-  animation: profile-color-blink 1s steps(1, end) infinite;
+	background-color: rgb(var(--brand-600));
+	border-color: rgb(var(--brand-600));
+	color: #ffffff;
+	animation: profile-cta-pulse 2s ease-out infinite;
 }
 
-.profile-color-blink > div {
-  animation: profile-color-blink-icon 1s steps(1, end) infinite;
-}
-
-.profile-color-blink > span {
-  animation: profile-color-blink-text 1s steps(1, end) infinite;
-}
-
-@keyframes profile-color-blink-icon {
-  0%, 100% {
-    background-color: #ffffff;
-    color: #4f46e5;
-  }
-
-  50% {
-    background-color: #422006;
-    color: #facc15;
-  }
-}
-
-@keyframes profile-color-blink-text {
-  0%, 100% {
-    color: #ffffff;
-  }
-
-  50% {
-    color: #422006;
-  }
+.profile-color-blink:hover {
+	background-color: rgb(var(--brand-700));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .profile-color-blink,
-  .profile-color-blink > div,
-  .profile-color-blink > span {
-    animation: none;
-  }
+	.profile-color-blink {
+		animation: none;
+	}
+}
+
+html {
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	font-family:
+		"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+		"Helvetica Neue", Arial, sans-serif;
+	background-color: var(--background);
+	color: var(--foreground);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular figures for balances, stats and tables. */
+.font-mono,
+.tabular-nums {
+	font-variant-numeric: tabular-nums;
+}
+
+@layer utilities {
+	/* Hide scrollbars on horizontally scrolling chip rows (mobile). */
+	.no-scrollbar {
+		scrollbar-width: none;
+	}
+
+	.no-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* Bottom padding so content clears the fixed mobile tab bar + iOS home bar. */
+	.pb-safe-tabbar {
+		padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+	}
+
+	.safe-bottom {
+		padding-bottom: env(safe-area-inset-bottom);
+	}
 }
 
 :root {
-  color-scheme: light;
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --radius: 0.5rem;
+	/* Light-only design system — see docs/design.md. */
+	color-scheme: light;
+	--background: #f5f7fb;
+	--foreground: #0f172a;
+	--card: #ffffff;
+	--card-foreground: #0f172a;
+	--muted: #f1f5f9;
+	--muted-foreground: #64748b;
+	--border: #e2e8f0;
+	/* Accent scale (RGB triplets) — blue by default. */
+	--brand-50: 239 246 255;
+	--brand-100: 219 234 254;
+	--brand-200: 191 219 254;
+	--brand-300: 147 197 253;
+	--brand-400: 96 165 250;
+	--brand-500: 59 130 246;
+	--brand-600: 37 99 235;
+	--brand-700: 29 78 216;
+	--brand-800: 30 64 175;
+	--brand-900: 30 58 138;
+	--brand-950: 23 37 84;
+	--radius: 0.75rem;
 }
 
-.dark {
-  color-scheme: dark;
-  --background: #020617;
-  --foreground: #f1f5f9;
-  --card: #0f172a;
-  --card-foreground: #f1f5f9;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --border: #1e293b;
+/* Customer app: green accent (rewards, coins, growth). */
+.theme-customer {
+	--background: #f6f8f7;
+	--foreground: #0f172a;
+	--brand-50: 236 253 245;
+	--brand-100: 209 250 229;
+	--brand-200: 167 243 208;
+	--brand-300: 110 231 183;
+	--brand-400: 52 211 153;
+	--brand-500: 16 185 129;
+	--brand-600: 5 150 105;
+	--brand-700: 4 120 87;
+	--brand-800: 6 95 70;
+	--brand-900: 6 78 59;
+	--brand-950: 2 44 34;
 }
 
-/* ── Dark-mode contrast remapping ─────────────────────────────
-   Most pages were built with light-only utilities (bg-white,
-   bg-slate-50, text-slate-900 …) and no `dark:` variants. Remap the
-   common cases centrally so text stays readable in dark mode.
-   The `:not([class*="dark:"])` guard leaves elements with explicit
-   `dark:` handling alone so those utilities keep winning. */
-
-.dark .bg-white:not([class*='dark:']) {
-  background-color: #0f172a;
+/* Marketing site: the logo's indigo, white canvas. */
+.theme-landing {
+	--background: #ffffff;
+	--foreground: #0f172a;
+	--brand-50: 238 242 255;
+	--brand-100: 224 231 255;
+	--brand-200: 199 210 254;
+	--brand-300: 165 180 252;
+	--brand-400: 129 140 248;
+	--brand-500: 99 102 241;
+	--brand-600: 79 70 229;
+	--brand-700: 67 56 202;
+	--brand-800: 55 48 163;
+	--brand-900: 49 46 129;
+	--brand-950: 30 27 75;
+	color: var(--foreground);
 }
 
-.dark .bg-slate-50:not([class*='dark:']) {
-  background-color: #1e293b;
-}
-
-.dark .bg-slate-100:not([class*='dark:']) {
-  background-color: #334155;
-}
-
-.dark .text-slate-900:not([class*='dark:']) {
-  color: #f1f5f9;
-}
-
-.dark .text-slate-800:not([class*='dark:']) {
-  color: #e2e8f0;
-}
-
-.dark .text-slate-700:not([class*='dark:']) {
-  color: #cbd5e1;
-}
-
-.dark .text-slate-600:not([class*='dark:']) {
-  color: #cbd5e1;
-}
-
-.dark .text-slate-500:not([class*='dark:']) {
-  color: #94a3b8;
-}
-
-/* Saturated accent text sitting on remapped dark surfaces. The
-   `:not([class*="bg-…"])` guards keep badges/pills with tinted
-   backgrounds (e.g. bg-amber-100) untouched so dark text on a light
-   badge stays readable. */
-.dark .text-amber-800:not([class*='dark:']):not([class*='bg-amber']):not([class*='bg-orange']):not([class*='bg-yellow']) {
-  color: #fcd34d;
-}
-
-.dark .text-amber-700:not([class*='dark:']):not([class*='bg-amber']):not([class*='bg-orange']):not([class*='bg-yellow']) {
-  color: #fbbf24;
-}
-
-.dark .text-indigo-600:not([class*='dark:']):not([class*='bg-indigo']) {
-  color: #a5b4fc;
-}
-
-.dark .text-indigo-700:not([class*='dark:']):not([class*='bg-indigo']) {
-  color: #a5b4fc;
-}
-
-.dark .text-emerald-600:not([class*='dark:']):not([class*='bg-emerald']):not([class*='bg-green']) {
-  color: #6ee7b7;
-}
-
-.dark .text-emerald-700:not([class*='dark:']):not([class*='bg-emerald']):not([class*='bg-green']) {
-  color: #6ee7b7;
-}
-
-.dark .text-emerald-800:not([class*='dark:']):not([class*='bg-emerald']):not([class*='bg-green']) {
-  color: #6ee7b7;
-}
-
-.dark .text-rose-600:not([class*='dark:']):not([class*='bg-rose']):not([class*='bg-red']):not([class*='bg-pink']) {
-  color: #fb7185;
-}
-
-.dark .text-blue-600:not([class*='dark:']):not([class*='bg-blue']) {
-  color: #60a5fa;
-}
-
-.dark .border-slate-100:not([class*='dark:']) {
-  border-color: #1e293b;
-}
-
-.dark .border-slate-200:not([class*='dark:']) {
-  border-color: #334155;
-}
-
-.dark .ring-slate-100:not([class*='dark:']) {
-  --tw-ring-color: #1e293b;
-}
-
-.dark .ring-slate-200:not([class*='dark:']) {
-  --tw-ring-color: #334155;
-}
-
-.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #1e293b;
-}
-
-.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #334155;
-}
-
-/* Hover states that flash light surfaces in dark mode. */
-.dark .hover\:bg-slate-50:hover {
-  background-color: #1e293b;
-}
-
-.dark .hover\:bg-slate-100:hover {
-  background-color: #334155;
-}
-
-.dark .hover\:text-slate-900:hover {
-  color: #f1f5f9;
-}
-
-.dark .hover\:text-slate-600:hover {
-  color: #cbd5e1;
-}
-
-/* Form fields keep a dark surface with light text. */
-.dark input,
-.dark textarea,
-.dark select {
-  background-color: #0f172a;
-  border-color: #334155;
-  color: #f1f5f9;
-}
-
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: #64748b;
+/* Business Owner workspace: indigo accent, neutral canvas, tighter geometry. */
+.theme-owner {
+	--background: #f8fafc;
+	--foreground: #172033;
+	--card: #ffffff;
+	--card-foreground: #172033;
+	--muted-foreground: #64748b;
+	--border: #e2e8f0;
+	--brand-50: 238 242 255;
+	--brand-100: 224 231 255;
+	--brand-200: 199 210 254;
+	--brand-300: 165 180 252;
+	--brand-400: 129 140 248;
+	--brand-500: 99 102 241;
+	--brand-600: 79 70 229;
+	--brand-700: 67 56 202;
+	--brand-800: 55 48 163;
+	--brand-900: 49 46 129;
+	--brand-950: 30 27 75;
+	--radius: 0.375rem;
+	color: var(--foreground);
 }

@@ -136,11 +136,11 @@ export const OnboardingPage = () => {
     <div className="max-w-3xl mx-auto py-8 px-4 sm:px-6">
       {/* ── Top Progress Header ────────────────────────────────────────────── */}
       <div className="text-center space-y-2 mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold">
           <Sparkles size={14} />
           <span>Quick 2-Minute Business Setup</span>
         </div>
-        <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
           Welcome to Eddy for Business
         </h1>
         <p className="text-sm text-slate-500 max-w-lg mx-auto">
@@ -152,7 +152,7 @@ export const OnboardingPage = () => {
           <div className="flex items-center gap-2">
             <span
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                currentStep >= 1 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+                currentStep >= 1 ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
               1
@@ -163,7 +163,7 @@ export const OnboardingPage = () => {
           <div className="flex items-center gap-2">
             <span
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                currentStep >= 2 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+                currentStep >= 2 ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
               2
@@ -174,7 +174,7 @@ export const OnboardingPage = () => {
           <div className="flex items-center gap-2">
             <span
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                currentStep >= 3 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+                currentStep >= 3 ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
               3
@@ -209,7 +209,7 @@ export const OnboardingPage = () => {
                 </label>
                 <select
                   {...register('category')}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                 >
                   <option value="Cafe & Bakery">Cafe & Bakery</option>
                   <option value="Restaurant & Fast Food">Restaurant & Fast Food</option>
@@ -262,7 +262,7 @@ export const OnboardingPage = () => {
               <Button
                 type="button"
                 onClick={() => setCurrentStep(2)}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl px-6 py-2.5 text-xs flex items-center gap-2"
+                className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-6 py-2.5 text-xs flex items-center gap-2"
               >
                 <span>Continue to Photos</span>
                 <ArrowRight size={15} />
@@ -347,7 +347,7 @@ export const OnboardingPage = () => {
               <Button
                 type="button"
                 onClick={() => setCurrentStep(3)}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl px-6 py-2.5 text-xs flex items-center gap-2"
+                className="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-6 py-2.5 text-xs flex items-center gap-2"
               >
                 <span>Continue to Automation</span>
                 <ArrowRight size={15} />
@@ -365,10 +365,10 @@ export const OnboardingPage = () => {
             </div>
 
             {/* Auto-Publish Pill & Explanation */}
-            <div className="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+            <div className="p-5 rounded-2xl bg-brand-50/70 border border-brand-200/80 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center">
                     <Clock size={16} />
                   </div>
                   <div>
@@ -383,7 +383,7 @@ export const OnboardingPage = () => {
                 <input
                   type="checkbox"
                   {...register('autoPublish')}
-                  className="w-5 h-5 rounded-md text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer"
+                  className="w-5 h-5 rounded-md text-brand-600 focus:ring-brand-500 accent-brand-600 cursor-pointer"
                 />
               </div>
             </div>
@@ -397,13 +397,13 @@ export const OnboardingPage = () => {
                 {['10', '15', '20'].map((disc) => (
                   <label
                     key={disc}
-                    className="p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 cursor-pointer flex items-center justify-center gap-2 text-xs font-bold text-slate-800"
+                    className="p-3 rounded-xl border border-slate-200 bg-white hover:border-brand-400 cursor-pointer flex items-center justify-center gap-2 text-xs font-bold text-slate-800"
                   >
                     <input
                       type="radio"
                       value={disc}
                       {...register('defaultDiscount')}
-                      className="accent-indigo-600"
+                      className="accent-brand-600"
                     />
                     <span>{disc}% OFF Deal</span>
                   </label>
@@ -415,7 +415,7 @@ export const OnboardingPage = () => {
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="text-xs font-bold text-slate-800 flex items-center gap-2">
                 <Instagram size={14} className="text-rose-500" />
-                <Facebook size={14} className="text-blue-600" />
+                <Facebook size={14} className="text-brand-600" />
                 <span>Meta Social Channels</span>
               </div>
               <p className="text-xs text-slate-500">

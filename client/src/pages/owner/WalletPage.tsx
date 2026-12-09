@@ -71,7 +71,7 @@ export const WalletPage = () => {
             <Wallet size={14} />
             <span>Owner finances</span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Eddy Wallet</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Eddy Wallet</h1>
           <p className="mt-1 text-sm text-slate-500">Rupees credited when you approve customer coin redemptions.</p>
         </div>
         <Button variant="outline" onClick={() => void loadWallet()} disabled={loading}>
@@ -96,7 +96,7 @@ export const WalletPage = () => {
               <IndianRupee size={15} />
               Eddy wallet balance
             </p>
-            <p className="text-4xl font-black tabular-nums">
+            <p className="text-4xl font-bold tabular-nums">
               {loading ? '…' : error ? '—' : `₹${formatRupees(wallet?.balancePaise ?? 0)}`}
             </p>
             <p className="text-xs text-emerald-100">
@@ -105,27 +105,27 @@ export const WalletPage = () => {
           </CardContent>
         </Card>
 
-        <Card className="group relative isolate overflow-hidden border-0 bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950 text-white shadow-xl shadow-indigo-950/15 ring-1 ring-white/10">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 -z-10 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl transition-colors duration-500 group-hover:bg-violet-400/25" />
+        <Card className="group relative isolate overflow-hidden border-0 bg-gradient-to-br from-brand-600 to-brand-700 text-white shadow-lg shadow-brand-600/20">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 -z-10 h-48 w-48 rounded-full bg-brand-500/20 blur-3xl transition-colors duration-500 group-hover:bg-brand-400/25" />
           <CardContent className="flex h-full flex-col justify-between gap-6 p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-indigo-200">
+                <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-200">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-300/20 bg-emerald-300/10 text-emerald-300">
                     <Check size={15} strokeWidth={3} />
                   </span>
                   Approved requests
                 </p>
-                <p className="mt-5 text-5xl font-black leading-none tracking-tight tabular-nums text-white drop-shadow-sm">
+                <p className="mt-5 text-5xl font-bold leading-none tracking-tight tabular-nums text-white drop-shadow-sm">
                   {loading ? '…' : error ? '—' : wallet?.approvedRedemptionsCount ?? 0}
                 </p>
                 <p className="mt-2 text-xs font-medium text-slate-300">Customer redemptions approved so far</p>
               </div>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-indigo-200 shadow-inner">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-brand-200 shadow-inner">
                 <Sparkles size={20} />
               </span>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-slate-950/35 p-3.5 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
               <Button
                 type="button"
                 disabled
@@ -148,7 +148,7 @@ export const WalletPage = () => {
       <Card>
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900">Wallet activity</h2>
+            <h2 className="text-base font-bold text-slate-900">Wallet activity</h2>
             <p className="text-sm text-slate-500">Approved customer redemptions credited to this wallet.</p>
           </div>
           {wallet?.transactions.length ? (
@@ -161,7 +161,7 @@ export const WalletPage = () => {
                       {transaction.reference} · {new Date(transaction.createdAt).toLocaleString('en-IN')}
                     </p>
                   </div>
-                  <p className="font-mono text-sm font-black text-emerald-700">
+                  <p className="font-mono text-sm font-bold text-emerald-700">
                     +₹{formatRupees(transaction.amountPaise)}
                   </p>
                 </div>
@@ -178,7 +178,7 @@ export const WalletPage = () => {
       <Card>
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900">
               Customer redemption requests
               {pendingRedemptions.length > 0 && (
                 <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">

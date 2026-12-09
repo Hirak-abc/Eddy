@@ -3,13 +3,14 @@ import {
   Coins,
   Flame,
 } from 'lucide-react';
+import { MAX_DAILY_SCANS, STREAK_MILESTONES } from '@/lib/constants';
 
 const PRIZES = [
   { label: '2 Eddy Coins', probability: 50, color: 'bg-amber-500 text-white' },
   { label: '3 Eddy Coins', probability: 30, color: 'bg-orange-400 text-white' },
-  { label: '4 Eddy Coins', probability: 10, color: 'bg-violet-500 text-white' },
+  { label: '4 Eddy Coins', probability: 10, color: 'bg-brand-500 text-white' },
   { label: '5 Eddy Coins', probability: 7, color: 'bg-rose-500 text-white' },
-  { label: '10 Eddy Coins', probability: 3, color: 'bg-indigo-500 text-white' },
+  { label: '10 Eddy Coins', probability: 3, color: 'bg-brand-500 text-white' },
 ];
 
 export const RewardsPage = () => {
@@ -25,7 +26,7 @@ export const RewardsPage = () => {
             <span className="text-slate-300">•</span>
             <span className="text-xs font-medium text-slate-500">Spin Wheel</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             Rewards & Spin Wheel
           </h1>
         </div>
@@ -37,22 +38,24 @@ export const RewardsPage = () => {
           <span className="text-xs font-bold text-amber-600 uppercase tracking-wider flex items-center gap-1">
             <Coins size={13} /> Coin Valuation
           </span>
-          <div className="text-2xl font-black text-slate-900 font-mono">1 Coin = ₹1.00</div>
+          <div className="text-2xl font-bold text-slate-900 font-mono">1 Coin = ₹1.00</div>
           <p className="text-[11px] text-slate-400">Direct ₹ discount at billing</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
           <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Redemption Thresholds</span>
-          <div className="text-2xl font-black text-emerald-600 font-mono">50 – 100 Coins</div>
+          <div className="text-2xl font-bold text-emerald-600 font-mono">50 – 100 Coins</div>
           <p className="text-[11px] text-slate-400">Min 50 to redeem, max 100 wallet cap</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
-          <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider flex items-center gap-1">
+          <span className="text-xs font-bold text-brand-600 uppercase tracking-wider flex items-center gap-1">
             <Flame size={13} /> Daily Scan & Streak
           </span>
-          <div className="text-2xl font-black text-indigo-600 font-mono">100 Scans / Day</div>
-          <p className="text-[11px] text-slate-400">3-day inactivity resets customer streak</p>
+          <div className="text-2xl font-bold text-brand-600 font-mono">{MAX_DAILY_SCANS} Scans / Day</div>
+          <p className="text-[11px] text-slate-400">
+            Per customer. Streak bonus: {STREAK_MILESTONES.map((m) => `day ${m.day} +${m.coins}`).join(', ')}. Missing one day resets it.
+          </p>
         </div>
       </div>
 

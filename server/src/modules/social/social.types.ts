@@ -17,6 +17,8 @@ export interface DataDeletionRequest {
 
 export type SocialPlatform = 'FACEBOOK_PAGE' | 'INSTAGRAM';
 export type SocialAccountStatus = 'ACTIVE' | 'DISCONNECTED';
+/** OWN = owner's own Meta connection; EDDY_OFFICIAL = Eddy's Page + Instagram, locked. */
+export type SocialMode = 'OWN' | 'EDDY_OFFICIAL';
 export type SocialPostMode = 'NOW' | 'SCHEDULED';
 export type SocialPostStatus =
   | 'PENDING'
@@ -52,6 +54,8 @@ export interface SocialAccountPublic {
   autoPublish: boolean;
   isSelected?: boolean;
   status: SocialAccountStatus;
+  /** True for Eddy's official accounts that the owner cannot change. */
+  managed?: boolean;
 }
 
 export interface SocialPostResult {

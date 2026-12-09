@@ -1,127 +1,113 @@
-import { Link, useLocation } from 'react-router-dom';
 import {
-  Home, Search, QrCode, Target, Wallet, History,
-  Ticket, UserCheck, Zap, Star, Settings, ScanLine, X,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { MAX_DAILY_SCANS } from '@/lib/constants';
+	History,
+	Home,
+	QrCode,
+	ScanLine,
+	Search,
+	Settings,
+	Star,
+	Target,
+	Ticket,
+	UserCheck,
+	Wallet,
+	Zap,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { MAX_DAILY_SCANS } from "@/lib/constants";
+import { AppSidebar } from "./navigation/AppSidebar";
+import { MobileTabBar } from "./navigation/MobileTabBar";
+import type { NavItem, NavSection } from "./navigation/types";
 
-const navItems: {
-  name: string;
-  path: string;
-  icon: React.ElementType;
-  badge?: string;
-}[] = [
-  { name: 'Home', path: '/customer/home', icon: Home },
-  { name: 'Discover', path: '/customer/discover', icon: Search, badge: 'Soon' },
-  { name: 'Scan QR', path: '/customer/scan', icon: QrCode },
-  { name: 'Spin Wheel', path: '/customer/spin-wheel', icon: Target },
-  { name: 'Wallet', path: '/customer/wallet', icon: Wallet },
-  { name: 'History', path: '/customer/history', icon: History },
-  { name: 'Coupons', path: '/customer/coupons', icon: Ticket },
-  { name: 'Following', path: '/customer/following', icon: UserCheck, badge: 'Soon' },
-  { name: 'Streak', path: '/customer/streak', icon: Zap, badge: 'Soon' },
-  { name: 'Reviews', path: '/customer/review-rating', icon: Star, badge: 'Soon' },
-  { name: 'Settings', path: '/customer/settings', icon: Settings },
+const items = {
+	home: { name: "Home", path: "/customer/home", icon: Home },
+	discover: {
+		name: "Discover",
+		path: "/customer/discover",
+		icon: Search,
+		badge: "Soon",
+	},
+	scan: {
+		name: "Scan QR",
+		shortName: "Scan",
+		path: "/customer/scan",
+		icon: QrCode,
+	},
+	spin: {
+		name: "Spin Wheel",
+		shortName: "Spin",
+		path: "/customer/spin-wheel",
+		icon: Target,
+	},
+	wallet: { name: "Wallet", path: "/customer/wallet", icon: Wallet },
+	history: { name: "History", path: "/customer/history", icon: History },
+	coupons: { name: "Coupons", path: "/customer/coupons", icon: Ticket },
+	following: {
+		name: "Following",
+		path: "/customer/following",
+		icon: UserCheck,
+		badge: "Soon",
+	},
+	streak: {
+		name: "Streak",
+		path: "/customer/streak",
+		icon: Zap,
+	},
+	reviews: {
+		name: "Reviews",
+		path: "/customer/review-rating",
+		icon: Star,
+		badge: "Soon",
+	},
+	settings: { name: "Settings", path: "/customer/settings", icon: Settings },
+} satisfies Record<string, NavItem>;
+
+const sections: NavSection[] = [
+	{
+		title: "Explore",
+		items: [items.home, items.discover, items.scan, items.following],
+	},
+	{
+		title: "Rewards",
+		items: [items.spin, items.coupons, items.streak, items.reviews],
+	},
+	{ title: "Money", items: [items.wallet, items.history] },
+	{ title: "Account", items: [items.settings] },
 ];
 
-interface CustomerSidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+const tabs: NavItem[] = [items.home, items.wallet, items.scan, items.coupons];
 
-export const CustomerSidebar = ({ isOpen, onClose }: CustomerSidebarProps) => {
-  const location = useLocation();
+const ScanCard = () => (
+	<div className="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 p-4 text-white">
+		<div className="flex items-center gap-2 text-sm font-semibold">
+			<ScanLine size={16} /> {MAX_DAILY_SCANS} scans a day
+		</div>
+		<p className="mt-1 text-xs leading-relaxed text-brand-100">
+			Scan shop QR codes to earn coins and unlock spins.
+		</p>
+		<Link
+			to="/customer/scan"
+			className="mt-3 block rounded-xl bg-white py-2 text-center text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+		>
+			Scan now
+		</Link>
+	</div>
+);
 
-  return (
-    <>
-      <div
-        aria-hidden
-        onClick={onClose}
-        className={cn(
-          'fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
-          isOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
-        )}
-      />
-      <aside
-        className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 transform flex-col overflow-y-auto bg-slate-950 text-white transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
-          isOpen ? 'translate-x-0' : '-translate-x-full',
-        )}
-      >
-        <Link to="/customer/home" className="flex items-center gap-2.5 px-5 pb-5 pt-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 shadow-lg shadow-amber-500/20">
-            <Zap size={18} className="text-white" />
-          </div>
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="text-lg font-black tracking-tight">Eddy</p>
-            <p className="text-[11px] font-medium text-slate-400">Rewards Club</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close menu"
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/5 hover:text-white lg:hidden"
-          >
-            <X size={18} />
-          </button>
-        </Link>
+/** Desktop sidebar for the Customer app. */
+export const CustomerSidebar = () => (
+	<AppSidebar
+		homePath="/customer/home"
+		sections={sections}
+		footer={<ScanCard />}
+	/>
+);
 
-      <nav className="flex-1 space-y-1 px-3">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive =
-            location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
-          return (
-            <Link
-              key={item.name}
-              to={item.path}
-              onClick={onClose}
-              className={cn(
-                'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all',
-                isActive
-                  ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/20'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
-              )}
-            >
-              <Icon size={19} />
-              <span className="flex-1">{item.name}</span>
-              {item.badge && (
-                <span
-                  className={cn(
-                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide',
-                    isActive
-                      ? 'border-white/20 bg-white/20 text-white'
-                      : 'border-amber-500/30 bg-amber-500/20 text-amber-300'
-                  )}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="p-4">
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-amber-300">
-            <ScanLine size={16} />
-            Up to {MAX_DAILY_SCANS} scans per day
-          </div>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">
-            Scan shop QR codes to earn coins & unlock spins.
-          </p>
-          <Link
-            to="/customer/scan"
-            onClick={onClose}
-            className="mt-3 block rounded-xl bg-white/10 py-2 text-center text-xs font-bold text-white transition-colors hover:bg-white/15"
-          >
-            Scan now
-          </Link>
-        </div>
-      </div>
-      </aside>
-    </>
-  );
-};
+/** Mobile bottom navigation for the Customer app. */
+export const CustomerMobileNav = () => (
+	<MobileTabBar
+		tabs={tabs}
+		primaryIndex={2}
+		sections={sections}
+		sheetTitle="Everything in Eddy"
+	/>
+);

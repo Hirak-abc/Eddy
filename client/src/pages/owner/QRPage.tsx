@@ -175,8 +175,8 @@ export const QRPage = () => {
   return (
     <div className="space-y-8 pb-12">
       <header className="text-center">
-        <p className="text-xs font-bold uppercase tracking-wider text-blue-600">In-store rewards</p>
-        <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-900">Shop QR & settlement</h1>
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-600">In-store rewards</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Shop QR & settlement</h1>
         <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-500">
           One permanent QR per shop. Scan eligibility, rewards, wallet changes, and settlement amounts are validated by Eddy.
         </p>
@@ -195,7 +195,7 @@ export const QRPage = () => {
         <Card>
           <CardContent className="space-y-4 p-6">
             <div>
-              <h2 className="text-lg font-extrabold text-slate-900">Create your shop profile</h2>
+              <h2 className="text-lg font-bold text-slate-900">Create your shop profile</h2>
               <p className="mt-1 text-sm text-slate-500">Use your actual shop details. The generated QR will stay bound to this profile.</p>
             </div>
             <form onSubmit={handleCreateShop} className="grid gap-3 sm:grid-cols-2">
@@ -209,12 +209,12 @@ export const QRPage = () => {
       ) : (
         <>
           <div className="mx-auto grid w-full max-w-2xl gap-6">
-            <Card className="overflow-hidden border-slate-200 shadow-xl shadow-indigo-950/5">
+            <Card className="overflow-hidden border-slate-200 shadow-xl shadow-brand-950/5">
               <CardContent className="space-y-6 p-5 sm:p-8">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-xl font-black text-slate-900">{business.name}</h2>
+                      <h2 className="text-xl font-bold text-slate-900">{business.name}</h2>
                       {business.qrEnabled && <ShieldCheck size={18} className="text-emerald-600" aria-label="Active shop QR" />}
                     </div>
                     <p className="text-sm text-slate-500">{business.category} · {business.address}</p>
@@ -230,11 +230,11 @@ export const QRPage = () => {
 
                 {shopUrl && qrPng ? (
                   <>
-                    <div id="eddy-standee" className="mx-auto flex max-w-sm flex-col items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 p-7 text-center text-white shadow-2xl shadow-indigo-950/25 ring-1 ring-indigo-950/5 print:border-0 print:bg-white print:text-black print:shadow-none print:ring-0">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-2xl font-black shadow-lg shadow-indigo-950/40 ring-1 ring-white/20">E</div>
+                    <div id="eddy-standee" className="mx-auto flex max-w-sm flex-col items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-br from-brand-600 to-brand-700 p-7 text-center text-white shadow-2xl shadow-brand-950/25 ring-1 ring-brand-950/5 print:border-0 print:bg-white print:text-black print:shadow-none print:ring-0">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-2xl font-bold shadow-lg shadow-brand-950/40 ring-1 ring-white/20">E</div>
                       <div>
-                        <p className="text-3xl font-black tracking-tight">Eddy</p>
-                        <h3 className="mt-2 text-lg font-extrabold">{business.name}</h3>
+                        <p className="text-3xl font-bold tracking-tight">Eddy</p>
+                        <h3 className="mt-2 text-lg font-bold">{business.name}</h3>
                         <p className="text-xs opacity-80">{business.address}</p>
                       </div>
                       <p className="rounded-full bg-amber-300/10 px-4 py-2 text-sm font-bold text-amber-300 ring-1 ring-amber-200/20 print:bg-transparent print:text-black print:ring-0">Scan & Spin to Win Eddy Coins</p>
@@ -267,7 +267,7 @@ export const QRPage = () => {
             <CardContent className="space-y-4 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-extrabold text-slate-900">Redemption requests</h2>
+                  <h2 className="text-lg font-bold text-slate-900">Redemption requests</h2>
                   <p className="text-sm text-slate-500">Approving spends the reserved customer Coins and credits the same rupee value to your Eddy wallet.</p>
                 </div>
               </div>
@@ -295,7 +295,7 @@ export const QRPage = () => {
             <CardContent className="space-y-4 p-6">
               <div className="flex items-center gap-2">
                 <CircleDollarSign className="text-emerald-600" size={20} />
-                <h2 className="text-lg font-extrabold text-slate-900">Two-week settlement tracking</h2>
+                <h2 className="text-lg font-bold text-slate-900">Two-week settlement tracking</h2>
               </div>
               {settlements ? (
                 <>
@@ -308,7 +308,7 @@ export const QRPage = () => {
                     ].map(([label, amount]) => (
                       <div key={label} className="rounded-xl bg-slate-50 p-4">
                         <p className="text-xs font-semibold uppercase text-slate-500">{label}</p>
-                        <p className="mt-1 text-lg font-black text-slate-900">₹{formatRupees(Number(amount))}</p>
+                        <p className="mt-1 text-lg font-bold text-slate-900">₹{formatRupees(Number(amount))}</p>
                       </div>
                     ))}
                   </div>

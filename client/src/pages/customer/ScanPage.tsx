@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { qrService } from '@/services/qr.service';
+import { notifyWalletUpdated } from '@/services/wallet.service';
+import { notifyStreakUpdated } from '@/hooks/useCustomerStreak';
 import { getQrTokenFromQr } from '@/lib/shopQr';
 import { MAX_DAILY_SCANS } from '@/lib/constants';
 
@@ -78,6 +80,18 @@ export const ScanPage = () => {
       setPhase('done');
       stopCamera();
       toast.success(response.data.message);
+      const streakUpdate = response.data.streak;
+      if (streakUpdate?.countedToday) {
+        if (streakUpdate.bonusCoinsCredited > 0) {
+          toast.success(`🔥 ${streakUpdate.currentStreak}-day streak! +${streakUpdate.bonusCoinsCredited} bonus coins added to your wallet.`);
+          notifyWalletUpdated();
+        } else {
+          toast(`🔥 Day ${streakUpdate.currentStreak} of your scan streak`, {
+            description: streakUpdate.reset ? 'Your previous streak had lapsed, so a new one has started.' : undefined,
+          });
+        }
+      }
+      notifyStreakUpdated();
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Could not verify this QR scan.';
       console.error('QR scan failed:', error);
@@ -165,7 +179,7 @@ export const ScanPage = () => {
   return (
     <div className="mx-auto max-w-md space-y-6">
       <div className="space-y-1 text-center">
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">Scan QR</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Scan QR</h1>
         <p className="text-sm text-slate-500">Scan shop QR standee to earn rewards & unlock discounts.</p>
       </div>
 
@@ -191,15 +205,15 @@ export const ScanPage = () => {
             <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/40 pointer-events-none" />
 
             {/* Corner brackets */}
-            <div className="absolute left-5 top-5 h-10 w-10 rounded-tl-xl border-l-4 border-t-4 border-amber-400 pointer-events-none" />
-            <div className="absolute right-5 top-5 h-10 w-10 rounded-tr-xl border-r-4 border-t-4 border-amber-400 pointer-events-none" />
-            <div className="absolute bottom-5 left-5 h-10 w-10 rounded-bl-xl border-b-4 border-l-4 border-amber-400 pointer-events-none" />
-            <div className="absolute bottom-5 right-5 h-10 w-10 rounded-br-xl border-b-4 border-r-4 border-amber-400 pointer-events-none" />
+            <div className="absolute left-5 top-5 h-10 w-10 rounded-tl-xl border-l-4 border-t-4 border-brand-400 pointer-events-none" />
+            <div className="absolute right-5 top-5 h-10 w-10 rounded-tr-xl border-r-4 border-t-4 border-brand-400 pointer-events-none" />
+            <div className="absolute bottom-5 left-5 h-10 w-10 rounded-bl-xl border-b-4 border-l-4 border-brand-400 pointer-events-none" />
+            <div className="absolute bottom-5 right-5 h-10 w-10 rounded-br-xl border-b-4 border-r-4 border-brand-400 pointer-events-none" />
 
             {/* Laser line if scanning */}
             {cameraActive && (
               <motion.div
-                className="absolute left-8 right-8 h-0.5 rounded bg-amber-400 shadow-[0_0_16px_rgba(251,191,36,0.9)] pointer-events-none"
+                className="absolute left-8 right-8 h-0.5 rounded bg-brand-400 shadow-[0_0_16px_rgba(251,191,36,0.9)] pointer-events-none"
                 animate={{ top: ['14%', '86%', '14%'] }}
                 transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
               />
@@ -208,7 +222,7 @@ export const ScanPage = () => {
             {/* Status */}
             <div className="absolute inset-x-0 bottom-8 flex justify-center z-10">
               {phase === 'scanning' ? (
-                <span className="inline-flex items-center gap-2 rounded-full bg-black/70 px-4 py-1.5 text-xs font-bold text-amber-300 backdrop-blur">
+                <span className="inline-flex items-center gap-2 rounded-full bg-black/70 px-4 py-1.5 text-xs font-bold text-brand-300 backdrop-blur">
                   <ScanLine size={14} className="animate-pulse" />
                   Looking for QR code…
                 </span>
@@ -234,13 +248,13 @@ export const ScanPage = () => {
 
           <div className="mt-5 flex items-center justify-between text-sm">
             <span className="font-semibold text-slate-300">Scans left today (Max {MAX_DAILY_SCANS}/day)</span>
-            <span className={cn('font-black tabular-nums', scansLeft > 0 ? 'text-amber-400' : 'text-rose-400')}>
+            <span className={cn('font-bold tabular-nums', scansLeft > 0 ? 'text-brand-400' : 'text-rose-400')}>
               {scansLeft}/{MAX_DAILY_SCANS}
             </span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-500 transition-all duration-500"
               style={{ width: `${(scansLeft / MAX_DAILY_SCANS) * 100}%` }}
             />
           </div>
@@ -249,7 +263,7 @@ export const ScanPage = () => {
             <div className="mt-5 grid grid-cols-2 gap-2.5">
               <Button
                 onClick={() => scanId && navigate(`/customer/spin-wheel?scanId=${encodeURIComponent(scanId)}`)}
-                className="inline-flex items-center justify-center rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-amber-600 w-full"
+                className="inline-flex items-center justify-center rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-600 w-full"
               >
                 Spin Now
               </Button>
@@ -278,7 +292,7 @@ export const ScanPage = () => {
             <Button
               onClick={startCamera}
               disabled={scansLeft <= 0}
-              className="mt-5 w-full bg-gradient-to-r from-amber-500 to-orange-500 py-3 text-base font-extrabold text-white shadow-xl shadow-amber-500/20 transition-transform hover:scale-[1.02] disabled:opacity-70 rounded-2xl flex items-center justify-center gap-2"
+              className="mt-5 w-full bg-gradient-to-r from-brand-500 to-brand-500 py-3 text-base font-bold text-white shadow-xl shadow-brand-500/20 transition-transform hover:scale-[1.02] disabled:opacity-70 rounded-2xl flex items-center justify-center gap-2"
             >
               <Camera size={20} />
               <span>Tap to Scan QR</span>
@@ -289,12 +303,12 @@ export const ScanPage = () => {
 
       {/* Result cards */}
       {phase === 'done' && (
-        <Card className="border-violet-200 bg-violet-50">
+        <Card className="border-brand-200 bg-brand-50">
           <CardContent className="space-y-1 p-4">
-            <div className="text-lg font-black text-violet-800">{shopName}</div>
-            <div className="text-sm font-semibold text-violet-700">{shopCategory}</div>
-            <div className="text-xs text-violet-600">{shopAddress}</div>
-            <p className="pt-2 text-xs font-semibold text-violet-700">
+            <div className="text-lg font-bold text-brand-800">{shopName}</div>
+            <div className="text-sm font-semibold text-brand-700">{shopCategory}</div>
+            <div className="text-xs text-brand-600">{shopAddress}</div>
+            <p className="pt-2 text-xs font-semibold text-brand-700">
               Shop identity verified. Spin to receive a server-selected reward.
             </p>
           </CardContent>
@@ -304,10 +318,10 @@ export const ScanPage = () => {
       {/* How it works */}
       <Card>
         <CardContent className="space-y-4 p-5">
-          <h2 className="text-base font-extrabold text-slate-900">How scanning works</h2>
+          <h2 className="text-base font-bold text-slate-900">How scanning works</h2>
           {STEPS.map((step, i) => (
             <div key={step.title} className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-black text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
                 {i + 1}
               </span>
               <div>
@@ -318,7 +332,7 @@ export const ScanPage = () => {
           ))}
           <a
             href="/customer/discover"
-            className="flex items-center justify-center gap-1 pt-1 text-sm font-bold text-amber-600 hover:text-amber-700"
+            className="flex items-center justify-center gap-1 pt-1 text-sm font-bold text-brand-600 hover:text-brand-700"
           >
             Find shops near you <ChevronRight size={16} />
           </a>

@@ -29,17 +29,17 @@ const TXNS: Txn[] = [
 ];
 
 const TYPE_META: Record<TxnType, { label: string; icon: typeof Sparkles; color: string }> = {
-  COIN_REWARD: { label: 'Coins earned', icon: Sparkles, color: 'bg-amber-100 text-amber-600' },
+  COIN_REWARD: { label: 'Coins earned', icon: Sparkles, color: 'bg-brand-100 text-brand-600' },
   COIN_REDEMPTION: { label: 'Coins redeemed', icon: ArrowUpDown, color: 'bg-rose-100 text-rose-600' },
-  COUPON_REDEMPTION: { label: 'Coupon redeemed', icon: Ticket, color: 'bg-violet-100 text-violet-600' },
-  STREAK_BONUS: { label: 'Streak bonus', icon: Zap, color: 'bg-orange-100 text-orange-600' },
-  FOLLOW_REWARD: { label: 'Follow reward', icon: UserCheck, color: 'bg-blue-100 text-blue-600' },
+  COUPON_REDEMPTION: { label: 'Coupon redeemed', icon: Ticket, color: 'bg-brand-100 text-brand-600' },
+  STREAK_BONUS: { label: 'Streak bonus', icon: Zap, color: 'bg-brand-100 text-brand-600' },
+  FOLLOW_REWARD: { label: 'Follow reward', icon: UserCheck, color: 'bg-brand-100 text-brand-600' },
 };
 
 const STATUS_STYLES: Record<Txn['status'], string> = {
   COMPLETED: 'bg-emerald-100 text-emerald-700',
-  APPROVED: 'bg-blue-100 text-blue-700',
-  PENDING: 'bg-amber-100 text-amber-700',
+  APPROVED: 'bg-brand-100 text-brand-700',
+  PENDING: 'bg-brand-100 text-brand-700',
   REJECTED: 'bg-red-100 text-red-700',
 };
 
@@ -70,11 +70,11 @@ export const TransactionHistoryPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-600">
           <ArrowUpDown size={20} />
         </div>
         <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Transaction History</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Transaction History</h1>
           <p className="text-sm text-slate-500">Every coin earned, redeemed & coupon used</p>
         </div>
       </div>
@@ -83,13 +83,13 @@ export const TransactionHistoryPage = () => {
       <div className="grid grid-cols-2 gap-4">
         <Card className="border-emerald-200 bg-emerald-50">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-black tabular-nums text-emerald-700">+{earned}</div>
+            <div className="text-2xl font-bold tabular-nums text-emerald-700">+{earned}</div>
             <div className="mt-0.5 text-xs font-semibold text-emerald-600">Coins earned</div>
           </CardContent>
         </Card>
         <Card className="border-rose-200 bg-rose-50">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-black tabular-nums text-rose-700">−{redeemed}</div>
+            <div className="text-2xl font-bold tabular-nums text-rose-700">−{redeemed}</div>
             <div className="mt-0.5 text-xs font-semibold text-rose-600">Coins redeemed</div>
           </CardContent>
         </Card>
@@ -126,22 +126,22 @@ export const TransactionHistoryPage = () => {
                     <meta.icon size={22} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-extrabold text-slate-900">{meta.label}</p>
+                    <p className="font-bold text-slate-900">{meta.label}</p>
                     <p className="truncate text-xs text-slate-500">
                       {t.businessName} ·{' '}
                       {new Date(t.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                     </p>
                     {t.coupon && (
-                      <span className="mt-1 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-700">
+                      <span className="mt-1 inline-block rounded-md bg-brand-100 px-2 py-0.5 text-[10px] font-bold tracking-wider text-brand-700">
                         {t.coupon}
                       </span>
                     )}
                   </div>
                   <div className="shrink-0 space-y-1 text-right">
-                    <div className={cn('text-lg font-extrabold tabular-nums', isEarn ? 'text-emerald-600' : 'text-slate-800')}>
+                    <div className={cn('text-lg font-bold tabular-nums', isEarn ? 'text-emerald-600' : 'text-slate-800')}>
                       {isEarn ? `+${t.coinAmount}` : t.type === 'COUPON_REDEMPTION' ? `−₹${t.rupeeAmount}` : `−${t.coinAmount}`}
                     </div>
-                    <span className={cn('inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold', STATUS_STYLES[t.status])}>
+                    <span className={cn('inline-block rounded-full px-2 py-0.5 text-[10px] font-bold', STATUS_STYLES[t.status])}>
                       {t.status}
                     </span>
                   </div>

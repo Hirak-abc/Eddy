@@ -62,11 +62,11 @@ export const CouponCodesPage = () => {
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
       <header className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-600">
           <Ticket size={21} />
         </div>
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             My Coupons
           </h1>
           <p className="text-sm text-slate-500">
@@ -77,7 +77,7 @@ export const CouponCodesPage = () => {
 
       <form
         onSubmit={handleClaim}
-        className="flex flex-col gap-3 rounded-2xl border border-violet-200 bg-violet-50/70 p-4 sm:flex-row"
+        className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50/70 p-4 sm:flex-row"
       >
         <label htmlFor="flyer-coupon-code" className="sr-only">
           Flyer coupon code
@@ -89,12 +89,12 @@ export const CouponCodesPage = () => {
           placeholder="Enter the 8-character code from a flyer"
           maxLength={32}
           autoComplete="off"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-violet-200 bg-white px-3 font-mono text-sm uppercase tracking-widest outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-brand-200 bg-white px-3 font-mono text-sm uppercase tracking-widest outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
         />
         <Button
           type="submit"
           disabled={isClaiming || !code.trim()}
-          className="h-11 rounded-xl bg-violet-700 px-5 text-white hover:bg-violet-800"
+          className="h-11 rounded-xl bg-brand-700 px-5 text-white hover:bg-brand-800"
         >
           {isClaiming ? "Checking..." : "Claim coupon"}
         </Button>
@@ -115,14 +115,14 @@ export const CouponCodesPage = () => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-violet-600">
+                    <p className="text-xs font-bold uppercase tracking-wide text-brand-600">
                       {coupon.businessName}
                     </p>
                     <h2 className="mt-1 font-bold text-slate-900">
                       {coupon.title}
                     </h2>
                   </div>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-700">
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
                     {coupon.discountPercent}% OFF
                   </span>
                 </div>
@@ -135,7 +135,7 @@ export const CouponCodesPage = () => {
                       : "soon"}
                   </p>
                   {requested ? (
-                    <span className="text-xs font-bold text-amber-700">
+                    <span className="text-xs font-bold text-brand-700">
                       Waiting for owner
                     </span>
                   ) : (

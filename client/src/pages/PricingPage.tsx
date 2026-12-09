@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 const planFeatures = [
   "AI-assisted promotional flyer drafts",
@@ -13,7 +13,7 @@ const planFeatures = [
 export const PricingPage = () => {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="shadow-sm" style={{ backgroundColor: '#F8E7C9' }}>
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex h-16 items-center">
             <Link
@@ -21,12 +21,7 @@ export const PricingPage = () => {
               className="flex items-center gap-3 rounded-lg px-2 py-1 transition-all hover:scale-105"
               aria-label="Eddy home"
             >
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-lg shadow-md"
-                style={{ backgroundColor: '#3A0CA3' }}
-              >
-                <Zap className="h-6 w-6 text-white" />
-              </div>
+              <img src="/logo-mark.png" alt="" className="h-10 w-10" />
               <span className="text-2xl font-black tracking-tight" style={{ color: '#23262F' }}>
                 Eddy
               </span>
@@ -44,7 +39,7 @@ export const PricingPage = () => {
             <ArrowLeft size={14} />
             Back to home
           </Link>
-          <p className="mt-6 inline-flex rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
+          <p className="mt-6 inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">
             Straightforward pricing
           </p>
           <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">
@@ -57,16 +52,16 @@ export const PricingPage = () => {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
-        <article className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-indigo-200 bg-white shadow-xl shadow-indigo-100/50">
-          <div className="bg-gradient-to-r from-indigo-600 to-violet-600 p-7 text-white sm:p-9">
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-100">Proposed plan</p>
+        <article className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-blue-200 bg-white shadow-xl shadow-blue-100/50">
+          <div className="bg-gradient-to-r from-blue-600 to-blue-600 p-7 text-white sm:p-9">
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-100">Proposed plan</p>
             <h2 className="mt-3 text-3xl font-bold">Eddy Starter</h2>
-            <p className="mt-3 max-w-lg leading-7 text-indigo-100">
+            <p className="mt-3 max-w-lg leading-7 text-blue-100">
               A starting point for local businesses that want help preparing promotions and engaging customers.
             </p>
             <div className="mt-7 flex flex-wrap items-end gap-x-2 gap-y-1">
               <span className="text-5xl font-black tracking-tight">₹299</span>
-              <span className="pb-1 text-indigo-100">/ month (proposed)</span>
+              <span className="pb-1 text-blue-100">/ month (proposed)</span>
             </div>
           </div>
 
@@ -80,7 +75,7 @@ export const PricingPage = () => {
                 </li>
               ))}
             </ul>
-            <Link to="/contact" className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-indigo-600 px-6 py-3.5 font-semibold text-white transition hover:bg-indigo-700">
+            <Link to="/contact" className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-blue-600 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-700">
               Ask about this plan
             </Link>
             <p className="mt-4 text-center text-xs leading-5 text-slate-500">
@@ -115,7 +110,7 @@ export const PricingPage = () => {
               <h2 className="text-2xl font-bold sm:text-3xl">Questions before choosing a plan?</h2>
               <p className="mt-3 max-w-2xl leading-7 text-slate-300">Talk to the Eddy team about availability, features, and pricing.</p>
             </div>
-            <Link to="/contact" className="inline-flex justify-center rounded-full bg-white px-6 py-3 font-semibold text-slate-900 transition hover:bg-indigo-50">
+            <Link to="/contact" className="inline-flex justify-center rounded-full bg-white px-6 py-3 font-semibold text-slate-900 transition hover:bg-blue-50">
               Contact Eddy
             </Link>
           </div>
@@ -129,7 +124,7 @@ export const PricingPage = () => {
               ["Features", "/features"], ["About", "/about"], ["Documentation", "/documentation"],
               ["Help Center", "/help-center"], ["Privacy", "/privacy"], ["Terms", "/terms"],
               ["Data Deletion", "/data-deletion"], ["Cookies", "/cookies"],
-            ].map(([label, href]) => <Link key={href} to={href} className="hover:text-indigo-700">{label}</Link>)}
+            ].map(([label, href]) => <Link key={href} to={href} className="hover:text-blue-700">{label}</Link>)}
           </div>
           <p className="text-xs leading-5 text-slate-500">
             © {new Date().getFullYear()} Eddy. Final plan details and availability should be confirmed before checkout.

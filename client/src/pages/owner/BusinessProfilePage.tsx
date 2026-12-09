@@ -229,7 +229,9 @@ export const BusinessProfilePage = () => {
           );
           if (flyerResponse.success) {
             toast.success(
-              'Automatic flyer queued. Only one flyer can be generated every 72 hours. Track generation in Flyer Studio; it will publish to Facebook and Instagram 72 hours after generation unless you change its schedule.',
+              business.autoPublish
+                ? 'Automatic flyer queued. Only one flyer can be generated every 72 hours. Track generation in Flyer Studio; it will publish to Facebook and Instagram 72 hours after generation unless you change its schedule.'
+                : 'Automatic flyer queued. Only one flyer can be generated every 72 hours. Auto-publish is paused, so publish or schedule it from Flyer Studio when it is ready.',
             );
           } else {
             toast.error(
@@ -291,11 +293,11 @@ export const BusinessProfilePage = () => {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="mb-1 flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Settings and Presence</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">Settings and Presence</span>
             <span className="text-slate-300">•</span>
             <span className="text-xs font-medium text-slate-500">Store Profile</span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Business Profile and Storefront
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">
@@ -349,7 +351,7 @@ export const BusinessProfilePage = () => {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Category</label>
-                    <select {...register('category')} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    <select {...register('category')} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
                       <option value="Cafe & Bakery">Cafe and Bakery</option>
                       <option value="Restaurant & Fast Food">Restaurant and Fast Food</option>
                       <option value="Salon & Spa">Salon and Spa</option>
@@ -389,11 +391,11 @@ export const BusinessProfilePage = () => {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Short Description / Story</label>
-                  <textarea {...register('description')} rows={3} placeholder="Tell customers what makes your shop special..." className="w-full resize-none rounded-xl border border-slate-200 p-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                  <textarea {...register('description')} rows={3} placeholder="Tell customers what makes your shop special..." className="w-full resize-none rounded-xl border border-slate-200 p-3 text-sm font-medium text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
                   {errors.description && <p className="mt-1 text-xs text-rose-500">{errors.description.message}</p>}
                 </div>
                 <div className="flex justify-end border-t border-slate-100 pt-3">
-                  <Button type="submit" disabled={isSubmitting} className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">
+                  <Button type="submit" disabled={isSubmitting} className="flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-700">
                     <Save size={15} /> {isSubmitting ? 'Saving...' : 'Save Store Details'}
                   </Button>
                 </div>
@@ -480,7 +482,7 @@ export const BusinessProfilePage = () => {
               </div>
 
               <div className="flex justify-end border-t border-slate-100 pt-3">
-                <Button type="button" onClick={handleSaveImages} disabled={isSavingImages} className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">
+                <Button type="button" onClick={handleSaveImages} disabled={isSavingImages} className="flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-700">
                   <Save size={15} /> {isSavingImages ? 'Saving Photos...' : 'Save Photo Suite'}
                 </Button>
               </div>
@@ -519,7 +521,7 @@ export const BusinessProfilePage = () => {
                 </div>
               </div>
               <div className="flex justify-end border-t border-slate-100 pt-3">
-                <Button type="button" onClick={() => toast.success(`Hours saved: ${hours.workingDays}, ${hours.openTime} - ${hours.closeTime}.`)} className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">
+                <Button type="button" onClick={() => toast.success(`Hours saved: ${hours.workingDays}, ${hours.openTime} - ${hours.closeTime}.`)} className="flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-700">
                   <Save size={15} /> Save Operating Timings
                 </Button>
               </div>
@@ -531,7 +533,7 @@ export const BusinessProfilePage = () => {
         <div className="space-y-4 lg:col-span-5">
           <div className="flex items-center justify-between px-1">
             <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-              <QrCode size={14} className="text-indigo-600" /> Customer Scan Mockup
+              <QrCode size={14} className="text-brand-600" /> Customer Scan Mockup
             </span>
             <span className="text-[11px] font-medium text-slate-500">Live Simulation</span>
           </div>
@@ -545,7 +547,7 @@ export const BusinessProfilePage = () => {
                 <div className="absolute right-3 top-3 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">Open Now</div>
                 <div className="absolute bottom-3 left-3 text-white">
                   <div className="flex items-center gap-1">
-                    <span className="text-sm font-extrabold tracking-tight">{business.name}</span>
+                    <span className="text-sm font-bold tracking-tight">{business.name}</span>
                     <CheckCircle2 size={13} className="shrink-0 text-emerald-400" />
                   </div>
                   <div className="text-[10px] text-slate-300">{business.category} | {hours.openTime} - {hours.closeTime}</div>
@@ -556,9 +558,9 @@ export const BusinessProfilePage = () => {
                 <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 p-3 font-bold text-slate-950 shadow-sm">
                   <div>
                     <div className="text-[11px] uppercase tracking-wide opacity-90">Daily Visit Bonus</div>
-                    <div className="text-sm font-black">+10 Eddy Coins</div>
+                    <div className="text-sm font-bold">+10 Eddy Coins</div>
                   </div>
-                  <button type="button" onClick={() => toast.success('Demo spin: customer would win 10 Eddy Coins. Configure odds in Rewards.')} className="rounded-lg bg-slate-950 px-2.5 py-1 text-[10px] font-extrabold text-amber-400 hover:bg-slate-800">
+                  <button type="button" onClick={() => toast.success('Demo spin: customer would win 10 Eddy Coins. Configure odds in Rewards.')} className="rounded-lg bg-slate-950 px-2.5 py-1 text-[10px] font-bold text-amber-400 hover:bg-slate-800">
                     Spin Wheel
                   </button>
                 </div>
@@ -566,7 +568,7 @@ export const BusinessProfilePage = () => {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-slate-800">
                     <span>Popular Specialties</span>
-                    <button type="button" onClick={() => { setPreviewMenu((v) => !v); toast.info(previewMenu ? 'Collapsed full menu preview.' : 'Expanded 6-item menu preview.'); }} className="text-[10px] text-indigo-600 hover:text-indigo-800">
+                    <button type="button" onClick={() => { setPreviewMenu((v) => !v); toast.info(previewMenu ? 'Collapsed full menu preview.' : 'Expanded 6-item menu preview.'); }} className="text-[10px] text-brand-600 hover:text-brand-800">
                       {previewMenu ? 'Hide Menu' : 'View Menu'}
                     </button>
                   </div>
@@ -593,7 +595,7 @@ export const BusinessProfilePage = () => {
 
                 <div className="space-y-1 rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-[11px]">
                   <div className="flex items-center gap-1.5 text-slate-700">
-                    <MapPin size={12} className="shrink-0 text-indigo-600" />
+                    <MapPin size={12} className="shrink-0 text-brand-600" />
                     <span className="truncate">{business.location}</span>
                   </div>
                   <button type="button" onClick={() => toast.info('128 verified reviews, 4.9 average. Detail view lives in Reviews.')} className="flex items-center gap-1.5 font-bold text-amber-600 hover:text-amber-700">

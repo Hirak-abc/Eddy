@@ -12,6 +12,8 @@ export interface SocialAccount {
   autoPublish: boolean;
   isSelected?: boolean;
   status: 'ACTIVE' | 'DISCONNECTED';
+  /** Eddy's official account, set up for the owner and not changeable. */
+  managed?: boolean;
 }
 
 export interface SocialPost {

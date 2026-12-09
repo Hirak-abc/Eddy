@@ -53,7 +53,6 @@ import { ShopEnvironmentPage } from './pages/customer/ShopEnvironmentPage';
 // Layouts
 import { OwnerLayout } from './layouts/OwnerLayout';
 import { CustomerLayout } from './layouts/CustomerLayout';
-import { FloatingThemeToggle } from './components/ThemeToggle';
 
 export const router = createBrowserRouter([
   // Public routes
@@ -239,10 +238,9 @@ export const router = createBrowserRouter([
   {
     path: '/shop/:businessId',
     element: (
-      <>
-        <FloatingThemeToggle />
+      <div className="theme-customer min-h-screen bg-background">
         <ShopEnvironmentPage />
-      </>
+      </div>
     ),
     errorElement: <NotFoundPage />,
   },
