@@ -365,6 +365,43 @@ export default defineSchema({
     .index("by_coupon_hash", ["couponCodeHash"])
     .index("by_claimed_customer", ["couponClaimedBy"]),
 
+  /**
+   * Owner subscription. Only the server writes it, after Razorpay verifies the
+   * payment or sends a webhook. Amounts are in paise.
+   */
+  subscriptions: defineTable({
+    ownerClerkId: v.string(),
+    planName: v.string(),
+    status: v.union(
+      v.literal("PENDING"),
+      v.literal("ACTIVE"),
+      v.literal("PAST_DUE"),
+      v.literal("CANCELLED"),
+      v.literal("EXPIRED"),
+    ),
+    amountPaise: v.number(),
+    currency: v.string(),
+    interval: v.union(v.literal("MONTHLY"), v.literal("YEARLY")),
+    currentPeriodEnd: v.optional(v.string()),
+    razorpaySubscriptionId: v.optional(v.string()),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+  }).index("by_owner", ["ownerClerkId"]),
+
+  /** One row per subscription charge, recorded from verified Razorpay payments. */
+  subscriptionInvoices: defineTable({
+    ownerClerkId: v.string(),
+    subscriptionId: v.id("subscriptions"),
+    amountPaise: v.number(),
+    currency: v.string(),
+    status: v.union(v.literal("PAID"), v.literal("FAILED"), v.literal("REFUNDED")),
+    periodStart: v.string(),
+    periodEnd: v.string(),
+    invoiceUrl: v.optional(v.string()),
+    razorpayPaymentId: v.optional(v.string()),
+    createdAt: v.string(),
+  }).index("by_owner_created", ["ownerClerkId", "createdAt"]),
+
   /** Owner flyer preferences. Missing row = defaults (auto-publish on). */
   flyerSettings: defineTable({
     ownerClerkId: v.string(),
