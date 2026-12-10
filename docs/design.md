@@ -54,12 +54,12 @@ Hero/banner panels inside the app use `bg-gradient-to-br from-blue-600 to-blue-7
 
 Feature areas no longer get their own "identity" colours; a module is identified by its icon and title, and the brand stays blue.
 
-### 2.4 Business Owner Workspace Theme (Indigo)
-The owner workspace is wrapped in `.theme-owner` (see `client/src/index.css`), which re-points the shared accent scale and neutrals. Auth screens keep the blue defaults; the landing page uses `.theme-landing` (2.7); customer screens use the green theme (2.5).
+### 2.4 Business Owner Workspace Theme (Ink navy)
+The owner workspace is wrapped in `.theme-owner` (see `client/src/index.css`), which re-points the shared accent scale and neutrals. Auth screens keep the blue defaults; the landing page uses `.theme-landing` (2.7); customer screens use the jade theme (2.5).
 
 | Token | Owner value |
 |---|---|
-| Accent (`brand-600` / `primary`) | Indigo `#4F46E5` (hover `#4338CA`, tint `#EEF2FF`) |
+| Accent (`brand-600` / `primary`) | Ink navy `#1F3A5F` (hover `#172C49`, tint `#EEF2F7`) |
 | Background | `#F8FAFC` |
 | Cards | `#FFFFFF` |
 | Primary text (`text-ink`) | `#172033` |
@@ -71,14 +71,16 @@ The owner workspace is wrapped in `.theme-owner` (see `client/src/index.css`), w
 
 Owner dashboards follow a Linear / Stripe / Shopify-admin restraint: 1px borders instead of shadows, no decorative gradients or glow blobs, small labels, `text-2xl font-semibold` metrics, dense but evenly spaced.
 
-### 2.5 Customer App Theme (Green)
-The customer app (`CustomerLayout` and the public `/shop/:businessId` page) is wrapped in `.theme-customer`, which re-points `brand-*` / `primary` to an emerald scale: accent `#059669` (`brand-600`), hover `#047857`, tint `#ECFDF5`. Yellow, amber and orange are not used as UI colours; the only exception is gold rating stars.
+### 2.5 Customer App Theme (Jade)
+The customer app (`CustomerLayout` and the public `/shop/:businessId` page) is wrapped in `.theme-customer`, which re-points `brand-*` / `primary` to a jade / teal-green scale: accent `#0F766E` (`brand-600`), hover `#0C5F59`, tint `#EEF8F6`, on a `#F5F8F8` canvas. The spin wheel uses the same jade shades. Amber is used only for rating stars.
 
-- Hero panels: solid `bg-brand-700` with white text, `text-brand-100` for secondary copy, and a **white** primary button with `text-brand-700` (never a mid-green button on a green panel).
+The owner and customer colours were chosen to avoid the generic indigo/emerald "AI template" look: muted, earthy accents and flat fills, with no decorative gradients, glow blobs or coloured shadows. Gradients are only used as dark overlays on photos to keep text readable.
+
+- Hero panels: solid `bg-brand-700` with white text, `text-brand-100` for secondary copy, and a **white** primary button with `text-brand-700` (never a mid-tone brand button on a brand panel).
 - Customer pages use `brand-*` classes only, so the theme applies automatically.
 
 ### 2.6 Customer Streak UI
-- **Streak rules banner** (`components/customer/StreakRulesBanner.tsx`) sits at the top of every customer page. It states the milestones (5 consecutive days = +10 coins, 20 = +15, 30 = +20), shows the current streak and links to `/customer/streak`.
+- The streak rules (5 consecutive days = +10 coins, 20 = +15, 30 = +20) are explained on `/customer/streak` only. There is no banner on every page, because it took too much space on mobile.
 - **Streak page** (`/customer/streak`) shows the current streak, whether today counted, progress through the 30-day cycle with milestone markers, milestone cards (reached / next / locked), bonus coins earned, last scan day and the rules.
 - All values come from `GET /api/rewards/streak` (`useCustomerStreak`). The client never calculates streaks or bonuses; it re-fetches after a scan through the `eddy-streak-updated` window event.
 

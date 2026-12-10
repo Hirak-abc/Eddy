@@ -4,9 +4,7 @@ import {
 	CustomerMobileNav,
 	CustomerSidebar,
 } from "../components/CustomerSidebar";
-import { StreakRulesBanner } from "../components/customer/StreakRulesBanner";
 import { BrandMark } from "../components/navigation/BrandMark";
-import { useCustomerStreak } from "../hooks/useCustomerStreak";
 import { useCustomerWallet } from "../hooks/useCustomerWallet";
 import { useProfilePhoto } from "../hooks/useProfilePhoto";
 import { ROUTES } from "../lib/constants";
@@ -14,7 +12,6 @@ import { ROUTES } from "../lib/constants";
 export const CustomerLayout = () => {
 	const { photoUrl } = useProfilePhoto();
 	const { wallet, isLoading } = useCustomerWallet();
-	const { streak } = useCustomerStreak();
 
 	return (
 		<div className="theme-customer flex min-h-screen bg-background">
@@ -64,10 +61,6 @@ export const CustomerLayout = () => {
 				</header>
 
 				<main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-safe-tabbar sm:p-6 sm:pb-safe-tabbar lg:pb-8">
-					<StreakRulesBanner
-						milestones={streak?.milestones}
-						currentStreak={streak?.currentStreak}
-					/>
 					<Outlet />
 				</main>
 

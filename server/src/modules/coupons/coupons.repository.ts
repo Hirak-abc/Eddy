@@ -4,8 +4,11 @@ import { convexClient } from "../../integrations/convex/client";
 import type {
   ClaimedCoupon,
   CouponBalanceTransaction,
+  CouponOffer,
   CouponUseRequest,
 } from "./coupons.types";
+
+type ApprovalResult = { id: string; discountAmount: number; offer: CouponOffer };
 
 const claimCode = makeFunctionReference<
   "mutation",
@@ -37,10 +40,10 @@ const approveRequest = makeFunctionReference<
   {
     id: string;
     ownerClerkId: string;
-    billAmount: number;
+    billAmount?: number;
     serverSecret: string;
   },
-  { id: string; discountAmount: number; discountPercent: number }
+  ApprovalResult
 >("coupons:approveRequest");
 const rejectRequest = makeFunctionReference<
   "mutation",
@@ -111,12 +114,12 @@ export const COUPONS_REPOSITORY = {
   approveRequest: async (
     id: string,
     ownerClerkId: string,
-    billAmount: number,
-  ): Promise<{ id: string; discountAmount: number; discountPercent: number }> =>
+    billAmount?: number,
+  ): Promise<ApprovalResult> =>
     requireConvex().mutation(approveRequest, {
       id,
       ownerClerkId,
-      billAmount,
+      ...(billAmount !== undefined ? { billAmount } : {}),
       serverSecret: serverSecret(),
     }),
 

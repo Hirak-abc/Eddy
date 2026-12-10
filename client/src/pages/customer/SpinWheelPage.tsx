@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Coins, RefreshCcw, Sparkles, Trophy } from 'lucide-react';
+import { ReviewPrompt } from '@/components/customer/ReviewPrompt';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { rewardsService, type SpinResponse } from '@/services/rewards.service';
@@ -8,11 +9,12 @@ import { notifyWalletUpdated } from '@/services/wallet.service';
 import { toast } from 'sonner';
 
 const REWARDS = [
-  { coins: 2, center: 36, color: '#D1FAE5', textColor: '#064E3B' },
-  { coins: 3, center: 108, color: '#6EE7B7', textColor: '#064E3B' },
-  { coins: 4, center: 180, color: '#10B981', textColor: '#ffffff' },
-  { coins: 5, center: 252, color: '#047857', textColor: '#ffffff' },
-  { coins: 10, center: 324, color: '#064E3B', textColor: '#ffffff' },
+  // Jade shades from the customer theme (light → dark).
+  { coins: 2, center: 36, color: '#D2EEEA', textColor: '#0A3F3C' },
+  { coins: 3, center: 108, color: '#6FC3B7', textColor: '#042523' },
+  { coins: 4, center: 180, color: '#178B7E', textColor: '#ffffff' },
+  { coins: 5, center: 252, color: '#0C5F59', textColor: '#ffffff' },
+  { coins: 10, center: 324, color: '#0A3F3C', textColor: '#ffffff' },
 ];
 
 const wheelGradient = `conic-gradient(${REWARDS.map((reward, index) =>
@@ -133,17 +135,15 @@ export const SpinWheelPage = () => {
             <Button
               onClick={() => void handleSpin()}
               disabled={spinning}
-              className="w-full bg-gradient-to-r from-brand-500 to-brand-500 py-4 text-lg font-bold text-white"
+              className="w-full bg-brand-600 hover:bg-brand-700 py-4 text-lg font-bold text-white"
             >
               <Sparkles size={19} className="mr-2" />
               {spinning ? 'Spinning…' : requestFailed ? 'Retry same spin' : 'SPIN NOW'}
             </Button>
           ) : (
-            <Card className="relative isolate overflow-hidden border-brand-200 bg-white shadow-xl shadow-brand-900/10">
-              <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-brand-200/40 blur-3xl" />
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-brand-200/40 blur-3xl" />
+            <Card className="relative isolate overflow-hidden border-brand-200 bg-white shadow-xl">
               <CardContent className="relative space-y-5 p-6 text-center sm:p-8" role="status" aria-live="polite">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-500 text-white shadow-lg shadow-brand-500/25 ring-4 ring-brand-100">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg ring-4 ring-brand-100">
                   <Trophy size={30} />
                 </div>
                 <div className="space-y-1">
@@ -181,6 +181,7 @@ export const SpinWheelPage = () => {
               </CardContent>
             </Card>
           )}
+          {result && <ReviewPrompt scanId={scanId} />}
         </>
       )}
     </div>

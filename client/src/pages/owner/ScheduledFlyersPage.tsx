@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { FlyerLightboxModal } from '@/components/FlyerLightboxModal';
 
 export const ScheduledFlyersPage = () => {
-  const { scheduledFlyers: flyers, publishFlyerNow, deleteFlyer } = useOwner();
+  const { scheduledFlyers: flyers, publishFlyerNow, deleteFlyer, business } = useOwner();
   const [selectedFlyer, setSelectedFlyer] = useState<ExtendedFlyer | null>(null);
 
   const scheduledFlyers = flyers.filter((f: ExtendedFlyer) => f.status === 'SCHEDULED');
@@ -167,6 +167,7 @@ export const ScheduledFlyersPage = () => {
         flyer={selectedFlyer}
         isOpen={!!selectedFlyer}
         onClose={() => setSelectedFlyer(null)}
+        accountName={business.name}
         onPublishNow={async (id) => {
           try {
             await publishFlyerNow(id);

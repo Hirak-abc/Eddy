@@ -90,23 +90,22 @@ export const WalletPage = () => {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="overflow-hidden border-0 bg-gradient-to-br from-emerald-700 to-teal-800 text-white shadow-lg">
+        <Card className="overflow-hidden border-0 bg-slate-900 text-white">
           <CardContent className="space-y-4 p-6">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-100">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-300">
               <IndianRupee size={15} />
               Eddy wallet balance
             </p>
             <p className="text-4xl font-bold tabular-nums">
               {loading ? '…' : error ? '—' : `₹${formatRupees(wallet?.balancePaise ?? 0)}`}
             </p>
-            <p className="text-xs text-emerald-100">
+            <p className="text-xs text-slate-300">
               Internal balance only. Bank/UPI payout is not made automatically.
             </p>
           </CardContent>
         </Card>
 
-        <Card className="group relative isolate overflow-hidden border-0 bg-gradient-to-br from-brand-600 to-brand-700 text-white shadow-lg shadow-brand-600/20">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 -z-10 h-48 w-48 rounded-full bg-brand-500/20 blur-3xl transition-colors duration-500 group-hover:bg-brand-400/25" />
+        <Card className="group relative isolate overflow-hidden border-0 bg-brand-600 text-white shadow-lg">
           <CardContent className="flex h-full flex-col justify-between gap-6 p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -215,7 +214,7 @@ export const WalletPage = () => {
                     <Button
                       onClick={() => void handleReview(redemption, 'APPROVED')}
                       disabled={reviewingId !== null}
-                      className="bg-emerald-600 text-white hover:bg-emerald-700"
+                      className=""
                     >
                       <Check size={15} className="mr-1" />
                       Approve

@@ -98,7 +98,7 @@ export const MobileTabBar = ({
 										aria-current={active ? "page" : undefined}
 										className="-mt-5 flex flex-col items-center gap-1"
 									>
-										<span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/30 ring-4 ring-white transition-transform active:scale-95">
+										<span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg ring-4 ring-white transition-transform active:scale-95">
 											<Icon size={24} />
 										</span>
 										<span
@@ -206,7 +206,7 @@ export const MobileTabBar = ({
 																className={cn(
 																	"relative flex h-12 w-12 items-center justify-center rounded-2xl transition-colors",
 																	active
-																		? "bg-brand-600 text-white shadow-md shadow-brand-600/25"
+																		? "bg-brand-600 text-white shadow-md"
 																		: "bg-brand-50 text-brand-600",
 																)}
 															>

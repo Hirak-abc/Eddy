@@ -87,7 +87,6 @@ export const useOwnerNav = () => {
 			name: "Reviews",
 			path: ROUTES.OWNER_REVIEWS,
 			icon: MessageSquare,
-			badge: "Soon",
 		},
 		wallet: {
 			name: "Wallet & Ledger",

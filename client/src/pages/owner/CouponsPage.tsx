@@ -6,6 +6,8 @@ import {
   couponService,
   type CouponBalanceTransaction,
   type CouponUseRequest,
+  describeOffer,
+  describeTransactionOffer,
 } from "@/services/coupon.service";
 
 const formatInr = (amount: number) =>
@@ -57,8 +59,10 @@ export const CouponsPage = () => {
     request: CouponUseRequest,
   ) => {
     event.preventDefault();
-    const billAmount = Number(billAmounts[request.id]);
-    if (!Number.isFinite(billAmount) || billAmount <= 0) {
+    // Percentage offers need the bill; free-item and custom offers are one tap.
+    const isPercent = request.offer?.type === "PERCENT";
+    const billAmount = isPercent ? Number(billAmounts[request.id]) : undefined;
+    if (isPercent && (!Number.isFinite(billAmount) || (billAmount ?? 0) <= 0)) {
       toast.error("Enter the total amount for the customer's purchase.");
       return;
     }
@@ -68,7 +72,9 @@ export const CouponsPage = () => {
       toast.error(response.error?.message || "Could not approve this request.");
     } else {
       toast.success(
-        `${formatInr(response.data.redemption.discountAmount)} discount approved and added to your coupon balance.`,
+        isPercent
+          ? `${formatInr(response.data.redemption.discountAmount)} discount approved and added to your coupon balance.`
+          : `${describeOffer(response.data.redemption.offer)} redeemed.`,
       );
       setBillAmounts((current) => {
         const next = { ...current };
@@ -107,11 +113,11 @@ export const CouponsPage = () => {
         </p>
       </header>
 
-      <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-        <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
+      <section className="rounded-2xl border border-brand-200 bg-brand-50 p-5">
+        <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
           Coupon balance credited from approved discounts
         </p>
-        <p className="mt-2 text-3xl font-bold text-emerald-900">
+        <p className="mt-2 text-3xl font-bold text-brand-900">
           {formatInr(balance)}
         </p>
       </section>
@@ -147,7 +153,10 @@ export const CouponsPage = () => {
                       {request.customerName || "Customer"}
                     </h3>
                     <p className="mt-0.5 text-sm text-slate-600">
-                      {request.discountPercent}% off · {request.title}
+                      <span className="font-semibold text-slate-800">
+                        {describeOffer(request.offer)}
+                      </span>{" "}
+                      · {request.title}
                     </p>
                     <p className="text-xs text-slate-500">
                       {request.businessName}
@@ -164,32 +173,40 @@ export const CouponsPage = () => {
                   onSubmit={(event) => void handleApprove(event, request)}
                   className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row"
                 >
-                  <label className="sr-only" htmlFor={`bill-${request.id}`}>
-                    Total bill amount in rupees
-                  </label>
-                  <input
-                    id={`bill-${request.id}`}
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    required
-                    value={billAmounts[request.id] || ""}
-                    onChange={(event) =>
-                      setBillAmounts((current) => ({
-                        ...current,
-                        [request.id]: event.target.value,
-                      }))
-                    }
-                    placeholder="Enter total purchase amount (₹)"
-                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-brand-500"
-                  />
+                  {request.offer?.type === "PERCENT" ? (
+                    <>
+                      <label className="sr-only" htmlFor={`bill-${request.id}`}>
+                        Total bill amount in rupees
+                      </label>
+                      <input
+                        id={`bill-${request.id}`}
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        required
+                        value={billAmounts[request.id] || ""}
+                        onChange={(event) =>
+                          setBillAmounts((current) => ({
+                            ...current,
+                            [request.id]: event.target.value,
+                          }))
+                        }
+                        placeholder="Enter total purchase amount (₹)"
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-brand-500"
+                      />
+                    </>
+                  ) : (
+                    <p className="flex min-w-0 flex-1 items-center text-sm text-slate-600">
+                      Give the customer their offer, then confirm.
+                    </p>
+                  )}
                   <Button
                     type="submit"
                     disabled={busyId === request.id}
-                    className="rounded-xl bg-emerald-700 text-white hover:bg-emerald-800"
+                    className="rounded-xl"
                   >
                     <CircleCheck size={15} className="mr-1.5" />
-                    Accept and apply
+                    {request.offer?.type === "PERCENT" ? "Accept and apply" : "Confirm redeemed"}
                   </Button>
                   <Button
                     type="button"
@@ -210,11 +227,11 @@ export const CouponsPage = () => {
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-slate-900">
-          Approved discount history
+          Redemption history
         </h2>
         {transactions.length === 0 ? (
           <p className="rounded-xl bg-white p-5 text-sm text-slate-500">
-            Approved flyer discounts will be recorded here.
+            Redeemed flyer coupons will be recorded here.
           </p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -222,8 +239,8 @@ export const CouponsPage = () => {
               <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Offer</th>
                   <th className="px-4 py-3">Bill total</th>
-                  <th className="px-4 py-3">Discount</th>
                   <th className="px-4 py-3">Balance credit</th>
                 </tr>
               </thead>
@@ -233,8 +250,12 @@ export const CouponsPage = () => {
                     <td className="px-4 py-3 text-slate-600">
                       {new Date(transaction.createdAt).toLocaleDateString("en-IN")}
                     </td>
-                    <td className="px-4 py-3">{formatInr(transaction.billAmount)}</td>
-                    <td className="px-4 py-3">{transaction.discountPercent}%</td>
+                    <td className="px-4 py-3">{describeTransactionOffer(transaction)}</td>
+                    <td className="px-4 py-3">
+                      {transaction.billAmount !== undefined
+                        ? formatInr(transaction.billAmount)
+                        : "—"}
+                    </td>
                     <td className="px-4 py-3 font-bold text-emerald-700">
                       {formatInr(transaction.discountAmount)}
                     </td>

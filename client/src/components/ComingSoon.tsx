@@ -52,7 +52,7 @@ export const ComingSoon = ({
 				{eyebrow}
 			</span>
 
-			<div className="mx-auto mt-7 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/25">
+			<div className="mx-auto mt-7 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg">
 				<Icon size={28} />
 			</div>
 
@@ -80,7 +80,7 @@ export const ComingSoon = ({
 			<div className="mt-10 flex justify-center">
 				<Link
 					to={secondaryTo}
-					className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition-colors hover:bg-brand-700"
+					className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
 				>
 					{secondaryLabel}
 				</Link>

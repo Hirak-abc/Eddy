@@ -6,7 +6,6 @@ import { SOCIAL_SERVICE } from "../modules/social/social.service";
 import {
   FLYER_SERVICE,
   generateCouponCode,
-  selectCouponDiscount,
 } from "../modules/flyer/flyer.service";
 import type { FlyerRecord } from "../modules/flyer/flyer.types";
 
@@ -14,17 +13,6 @@ describe("flyer generation rules", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(XAI_FLYER_CLIENT, "isConfigured").mockReturnValue(true);
-  });
-
-  it.each([
-    [0, 3],
-    [49, 3],
-    [50, 5],
-    [94, 5],
-    [95, 10],
-    [99, 10],
-  ])("maps probability roll %i to a %i%% flyer coupon", (roll, discount) => {
-    expect(selectCouponDiscount(roll)).toBe(discount);
   });
 
   it("creates an eight-character code without ambiguous characters", () => {

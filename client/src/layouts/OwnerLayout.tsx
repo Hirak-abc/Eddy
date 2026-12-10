@@ -155,15 +155,17 @@ const OwnerHeader = ({
 					</span>
 				</button>
 
+				{business.id ? (
 				<Link
-					to={`/shop/${business.id}`}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="hidden h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink xl:flex"
-					title="Preview customer shop page"
-				>
-					Live shop <ExternalLink size={12} />
-				</Link>
+						to={`/shop/${business.id}`}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="hidden h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink xl:flex"
+						title="Preview customer shop page"
+					>
+						Live shop <ExternalLink size={12} />
+					</Link>
+				) : null}
 
 				<Button
 					onClick={() => navigate(ROUTES.OWNER_CREATE_FLYER)}
@@ -191,6 +193,7 @@ const OwnerHeader = ({
 };
 
 const OwnerWorkspace = () => {
+	const { syncSavedBusiness } = useOwner();
 	const [savedBusiness, setSavedBusiness] = useState<OwnerBusiness | null>(
 		null,
 	);
@@ -209,9 +212,11 @@ const OwnerWorkspace = () => {
 			return;
 		}
 		setSavedBusiness(response.data);
+		// Every owner page reads the shop from context; keep it the saved one.
+		syncSavedBusiness(response.data);
 		setProfileError(null);
 		setProfileLoading(false);
-	}, []);
+	}, [syncSavedBusiness]);
 
 	useEffect(() => {
 		void loadSavedBusiness();

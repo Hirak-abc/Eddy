@@ -2,10 +2,12 @@ import type { LucideIcon } from "lucide-react";
 import {
 	AlertCircle,
 	BadgeCheck,
+	Check,
 	ChevronRight,
 	Facebook,
 	Gift,
 	Instagram,
+	Link2,
 	Plus,
 	QrCode,
 	Repeat,
@@ -13,8 +15,9 @@ import {
 	Sparkles,
 	Store,
 	Ticket,
+	Users,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { CampaignChart } from "@/components/owner/dashboard/CampaignChart";
 import { RecentActivity } from "@/components/owner/dashboard/RecentActivity";
@@ -26,6 +29,7 @@ import { periodComparison, useOwnerDashboard } from "@/hooks/useOwnerDashboard";
 import type { OwnerOutletContext } from "@/layouts/OwnerLayout";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { shopUrl } from "@/services/engagement.service";
 
 const greetingFor = (date: Date) => {
 	const h = date.getHours();
@@ -123,12 +127,25 @@ export const DashboardPage = () => {
 	const {
 		isLoading,
 		scansToday,
+		followers,
 		repeatRate,
 		couponTransactions,
 		couponRequests,
 		redemptions,
 		flyers,
 	} = useOwnerDashboard();
+	const [linkCopied, setLinkCopied] = useState(false);
+
+	const copyShopLink = async () => {
+		if (!savedBusiness?._id) return;
+		try {
+			await navigator.clipboard.writeText(shopUrl(savedBusiness._id));
+			setLinkCopied(true);
+			window.setTimeout(() => setLinkCopied(false), 2000);
+		} catch {
+			setLinkCopied(false);
+		}
+	};
 
 	const now = new Date();
 	const dateLabel = new Intl.DateTimeFormat("en-IN", {
@@ -204,7 +221,18 @@ export const DashboardPage = () => {
 						</p>
 					)}
 				</div>
-				<div className="flex shrink-0 gap-2">
+				<div className="flex shrink-0 flex-wrap gap-2">
+					{savedBusiness?._id && (
+						<Button
+							variant="outline"
+							size="sm"
+							className="h-9 bg-white"
+							onClick={copyShopLink}
+						>
+							{linkCopied ? <Check size={15} /> : <Link2 size={15} />}
+							{linkCopied ? "Link copied" : "Shop link"}
+						</Button>
+					)}
 					<Button
 						variant="outline"
 						size="sm"
@@ -264,7 +292,19 @@ export const DashboardPage = () => {
 			)}
 
 			{/* ── KPIs ────────────────────────────────────────────── */}
-			<div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+			<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
+				<StatCard
+					label="Followers"
+					icon={Users}
+					value={
+						followers.data === null
+							? null
+							: followers.data.toLocaleString("en-IN")
+					}
+					description="Customers following your shop"
+					error={followers.error}
+					loading={isLoading}
+				/>
 				<StatCard
 					label="QR scans today"
 					icon={QrCode}

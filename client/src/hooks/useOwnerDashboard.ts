@@ -4,6 +4,7 @@ import {
 	type CouponUseRequest,
 	couponService,
 } from "@/services/coupon.service";
+import { engagementService } from "@/services/engagement.service";
 import { type Flyer, flyerService } from "@/services/flyer.service";
 import { qrService } from "@/services/qr.service";
 import {
@@ -33,6 +34,7 @@ const empty = <T>(): Source<T> => ({ data: null, error: null });
 export interface OwnerDashboardData {
 	isLoading: boolean;
 	scansToday: Source<number>;
+	followers: Source<number>;
 	repeatRate: Source<RepeatRate>;
 	couponTransactions: Source<CouponBalanceTransaction[]>;
 	couponRequests: Source<CouponUseRequest[]>;
@@ -44,6 +46,7 @@ export interface OwnerDashboardData {
 export const useOwnerDashboard = (): OwnerDashboardData => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [scansToday, setScansToday] = useState<Source<number>>(empty);
+	const [followers, setFollowers] = useState<Source<number>>(empty);
 	const [repeatRate, setRepeatRate] = useState<Source<RepeatRate>>(empty);
 	const [couponTransactions, setCouponTransactions] =
 		useState<Source<CouponBalanceTransaction[]>>(empty);
@@ -60,6 +63,18 @@ export const useOwnerDashboard = (): OwnerDashboardData => {
 				: {
 						data: null,
 						error: res.error?.message || "Unable to load today’s scans.",
+					},
+		);
+	}, []);
+
+	const refreshFollowers = useCallback(async () => {
+		const res = await engagementService.getMyFollowerCount();
+		setFollowers(
+			res.success && res.data
+				? { data: res.data.followerCount, error: null }
+				: {
+						data: null,
+						error: res.error?.message || "Unable to load followers.",
 					},
 		);
 	}, []);
@@ -128,14 +143,22 @@ export const useOwnerDashboard = (): OwnerDashboardData => {
 	}, []);
 
 	const refresh = useCallback(async () => {
-		await Promise.all([refreshScans(), refreshRepeatRate(), refreshActivity()]);
+		await Promise.all([
+			refreshScans(),
+			refreshFollowers(),
+			refreshRepeatRate(),
+			refreshActivity(),
+		]);
 		setIsLoading(false);
-	}, [refreshActivity, refreshRepeatRate, refreshScans]);
+	}, [refreshActivity, refreshFollowers, refreshRepeatRate, refreshScans]);
 
 	useEffect(() => {
 		void refresh();
 		// Same polling cadence the dashboard used before the redesign.
-		const scansInterval = window.setInterval(() => void refreshScans(), 30_000);
+		const scansInterval = window.setInterval(() => {
+			void refreshScans();
+			void refreshFollowers();
+		}, 30_000);
 		const repeatInterval = window.setInterval(
 			() => void refreshRepeatRate(),
 			60_000,
@@ -147,11 +170,12 @@ export const useOwnerDashboard = (): OwnerDashboardData => {
 			window.clearInterval(repeatInterval);
 			window.removeEventListener("focus", onFocus);
 		};
-	}, [refresh, refreshRepeatRate, refreshScans]);
+	}, [refresh, refreshFollowers, refreshRepeatRate, refreshScans]);
 
 	return {
 		isLoading,
 		scansToday,
+		followers,
 		repeatRate,
 		couponTransactions,
 		couponRequests,

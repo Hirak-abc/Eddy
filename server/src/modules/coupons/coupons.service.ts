@@ -27,7 +27,7 @@ const knownCouponErrors: Record<string, { message: string; status: number }> = {
     status: 409,
   },
   INVALID_BILL_AMOUNT: {
-    message: "Enter a total purchase amount greater than zero.",
+    message: "Enter the customer's total bill to apply a percentage discount.",
     status: 400,
   },
 };
@@ -95,7 +95,7 @@ export const COUPONS_SERVICE = {
   approveRequest: async (
     id: string,
     ownerClerkId: string,
-    billAmount: number,
+    billAmount?: number,
   ) => {
     try {
       return await COUPONS_REPOSITORY.approveRequest(

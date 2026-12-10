@@ -77,7 +77,7 @@ const sections: NavSection[] = [
 const tabs: NavItem[] = [items.home, items.wallet, items.scan, items.coupons];
 
 const ScanCard = () => (
-	<div className="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 p-4 text-white">
+	<div className="rounded-2xl bg-brand-600 p-4 text-white">
 		<div className="flex items-center gap-2 text-sm font-semibold">
 			<ScanLine size={16} /> {MAX_DAILY_SCANS} scans a day
 		</div>

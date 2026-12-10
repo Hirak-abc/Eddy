@@ -94,6 +94,12 @@ export const createQueued = mutation({
     topic: v.string(),
     language: languageValidator,
     sourceImageUrl: v.string(),
+    // Coupon offer chosen by the owner; omitted = flyer without a coupon.
+    couponOfferType: v.optional(
+      v.union(v.literal("PERCENT"), v.literal("FREE_ITEM"), v.literal("CUSTOM")),
+    ),
+    couponDiscountPercent: v.optional(v.number()),
+    couponOfferText: v.optional(v.string()),
     serverSecret: v.string(),
   },
   handler: async (ctx, args) => {
@@ -285,9 +291,10 @@ export const markGenerated = mutation({
     imageUrl: v.string(),
     caption: v.string(),
     hashtags: v.array(v.string()),
-    couponCodeHash: v.string(),
-    couponDiscountPercent: v.number(),
-    couponExpiresAt: v.string(),
+    // Present only when the flyer carries a coupon.
+    couponCodeHash: v.optional(v.string()),
+    couponDiscountPercent: v.optional(v.number()),
+    couponExpiresAt: v.optional(v.string()),
     scheduledAt: v.optional(v.string()),
     serverSecret: v.string(),
   },
@@ -297,13 +304,14 @@ export const markGenerated = mutation({
     if (!flyer || flyer.status !== "GENERATING") {
       throw new Error("FLYER_NOT_GENERATING");
     }
-    const duplicate = await ctx.db
-      .query("flyers")
-      .withIndex("by_coupon_hash", (q) =>
-        q.eq("couponCodeHash", args.couponCodeHash),
-      )
-      .first();
-    if (duplicate) throw new Error("COUPON_CODE_COLLISION");
+    const codeHash = args.couponCodeHash;
+    if (codeHash) {
+      const duplicate = await ctx.db
+        .query("flyers")
+        .withIndex("by_coupon_hash", (q) => q.eq("couponCodeHash", codeHash))
+        .first();
+      if (duplicate) throw new Error("COUPON_CODE_COLLISION");
+    }
 
     await ctx.db.patch(args.id, {
       imageUrl: args.imageUrl,
@@ -311,9 +319,16 @@ export const markGenerated = mutation({
       topic: args.topic,
       caption: args.caption,
       hashtags: args.hashtags,
-      couponCodeHash: args.couponCodeHash,
-      couponDiscountPercent: args.couponDiscountPercent,
-      couponExpiresAt: args.couponExpiresAt,
+      ...(codeHash
+        ? {
+            couponCodeHash: codeHash,
+            couponExpiresAt: args.couponExpiresAt,
+          }
+        : {}),
+      // Only set by servers from before owner-chosen offers.
+      ...(args.couponDiscountPercent !== undefined
+        ? { couponDiscountPercent: args.couponDiscountPercent }
+        : {}),
       scheduledAt: args.scheduledAt,
       couponRequestStatus: undefined,
       status: "READY",

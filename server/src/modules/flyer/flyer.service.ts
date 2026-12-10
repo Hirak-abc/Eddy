@@ -6,7 +6,7 @@ import { XAI_FLYER_CLIENT } from "../../integrations/xai/xai.flyer";
 import { BUSINESS_PROFILE_REPOSITORY } from "../business-profile/business-profile.repository";
 import { SOCIAL_SERVICE } from "../social/social.service";
 import { FLYER_REPOSITORY } from "./flyer.repository";
-import { SOCIAL_CAPTION_MAX_LENGTH } from "./flyer.schema";
+import { type FlyerCouponInput, SOCIAL_CAPTION_MAX_LENGTH } from "./flyer.schema";
 import type {
   CreateFlyerInput,
   FlyerLanguage,
@@ -22,13 +22,19 @@ export const generateCouponCode = (): string =>
     () => couponAlphabet[randomInt(couponAlphabet.length)],
   ).join("");
 
-export const selectCouponDiscount = (roll = randomInt(100)): number => {
-  if (!Number.isInteger(roll) || roll < 0 || roll >= 100) {
-    throw new RangeError("Coupon probability roll must be an integer from 0 to 99.");
+/** Maps the owner's coupon choice onto the stored flyer fields. */
+export const couponFieldsFor = (
+  coupon: FlyerCouponInput,
+): Pick<CreateFlyerInput, "couponOfferType" | "couponDiscountPercent" | "couponOfferText"> => {
+  if (!coupon.enabled) return {};
+  const { offer } = coupon;
+  if (offer.type === "PERCENT") {
+    return { couponOfferType: "PERCENT", couponDiscountPercent: offer.percent };
   }
-  if (roll < 50) return 3;
-  if (roll < 95) return 5;
-  return 10;
+  if (offer.type === "FREE_ITEM") {
+    return { couponOfferType: "FREE_ITEM", ...(offer.item ? { couponOfferText: offer.item } : {}) };
+  }
+  return { couponOfferType: "CUSTOM", couponOfferText: offer.text };
 };
 
 const couponHash = (code: string): string =>
@@ -152,6 +158,7 @@ export const FLYER_SERVICE = {
       topic: string;
       language: FlyerLanguage;
       imageUrl: string;
+      coupon?: FlyerCouponInput;
     },
   ): Promise<{ id: string }> => {
     requireXaiConfigured();
@@ -167,6 +174,7 @@ export const FLYER_SERVICE = {
         topic: input.topic,
         language: input.language,
         sourceImageUrl: input.imageUrl,
+        ...couponFieldsFor(input.coupon ?? { enabled: false }),
       });
       return { id };
     } catch (error) {
@@ -219,10 +227,11 @@ export const FLYER_SERVICE = {
   },
 
   generateQueuedFlyer: async (flyer: FlyerRecord): Promise<void> => {
-    const couponDiscountPercent = selectCouponDiscount();
+    // Coupons only on flyers where the owner chose an offer (never automatic ones).
+    const hasCoupon = Boolean(flyer.couponOfferType);
     const { autoPublish } = await FLYER_REPOSITORY.getSettings(flyer.ownerClerkId);
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      const couponCode = generateCouponCode();
+      const couponCode = hasCoupon ? generateCouponCode() : undefined;
       const generated = await XAI_FLYER_CLIENT.generate({
         kind: flyer.kind,
         topic: flyer.topic,
@@ -232,7 +241,6 @@ export const FLYER_SERVICE = {
         businessLocation: flyer.businessLocation,
         sourceImageUrl: flyer.sourceImageUrl,
         couponCode,
-        couponDiscountPercent,
       });
       const imageUrl = await FLYER_REPOSITORY.uploadImage(generated.image, "image/jpeg");
       const generatedAt = Date.now();
@@ -251,11 +259,15 @@ export const FLYER_SERVICE = {
           imageUrl,
           caption: generated.caption,
           hashtags: generated.hashtags,
-          couponCodeHash: couponHash(couponCode),
-          couponDiscountPercent,
-          couponExpiresAt: new Date(
-            generatedAt + FLYER_RULES.COUPON_VALIDITY_HOURS * 60 * 60 * 1000,
-          ).toISOString(),
+          ...(couponCode
+            ? {
+                couponCodeHash: couponHash(couponCode),
+                couponExpiresAt: new Date(
+                  generatedAt +
+                    FLYER_RULES.COUPON_VALIDITY_HOURS * 60 * 60 * 1000,
+                ).toISOString(),
+              }
+            : {}),
           scheduledAt,
         });
         if (scheduledAt) {

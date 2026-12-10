@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ImagePlus, LoaderCircle, Sparkles, Upload } from "lucide-react";
 import { toast } from "sonner";
+import {
+  type CouponDraft,
+  couponChoiceFromDraft,
+  DEFAULT_COUPON_DRAFT,
+  FlyerCouponPicker,
+} from "@/components/owner/flyers/FlyerCouponPicker";
 import { Button } from "@/components/ui/Button";
 import { useOwner } from "@/context/OwnerContext";
 import { ROUTES } from "@/lib/constants";
@@ -29,6 +35,7 @@ export const FlyerBuilderPage = () => {
   );
   const [newImage, setNewImage] = useState<File | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [coupon, setCoupon] = useState<CouponDraft>(DEFAULT_COUPON_DRAFT);
   const previewUrl = newImage ? URL.createObjectURL(newImage) : selectedImageUrl;
 
   useEffect(
@@ -46,6 +53,11 @@ export const FlyerBuilderPage = () => {
     }
     if (!newImage && !selectedImageUrl) {
       toast.error("Choose one of your saved photos or upload a new picture.");
+      return;
+    }
+    const couponResult = couponChoiceFromDraft(coupon);
+    if ("error" in couponResult) {
+      toast.error(couponResult.error);
       return;
     }
 
@@ -67,6 +79,7 @@ export const FlyerBuilderPage = () => {
         topic: topic.trim(),
         language,
         imageUrl,
+        coupon: couponResult.choice,
       });
       if (!response.success || !response.data) {
         throw new Error(response.error?.message || "Could not queue flyer generation.");
@@ -89,12 +102,6 @@ export const FlyerBuilderPage = () => {
         <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
           Create a custom flyer
         </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          xAI researches your topic, combines it with your photo, and writes a
-          caption. Only one flyer total can be generated every 72 hours. It will
-          publish to Facebook and Instagram 72 hours after generation unless you
-          change its schedule in Flyer Studio.
-        </p>
       </header>
 
       <form
@@ -229,6 +236,8 @@ export const FlyerBuilderPage = () => {
             ))}
           </select>
         </div>
+
+        <FlyerCouponPicker value={coupon} onChange={setCoupon} />
 
         <div className="flex flex-col-reverse justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
           <Button

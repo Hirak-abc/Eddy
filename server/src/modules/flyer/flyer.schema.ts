@@ -15,6 +15,34 @@ export const automaticFlyerBodySchema = z.object({
   language: languageSchema,
 });
 
+/** Percentages the owner may offer on a flyer coupon. */
+export const COUPON_PERCENT_OPTIONS = [3, 5, 10] as const;
+
+const couponOfferSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("PERCENT"),
+    percent: z.union([z.literal(3), z.literal(5), z.literal(10)]),
+  }),
+  z.object({
+    type: z.literal("FREE_ITEM"),
+    item: z.string().trim().max(60).optional(),
+  }),
+  z.object({
+    type: z.literal("CUSTOM"),
+    text: z.string().trim().min(2, "Describe the offer.").max(80),
+  }),
+]);
+
+/** Omitted or disabled = the flyer is generated without a coupon code. */
+export const flyerCouponSchema = z
+  .discriminatedUnion("enabled", [
+    z.object({ enabled: z.literal(false) }),
+    z.object({ enabled: z.literal(true), offer: couponOfferSchema }),
+  ])
+  .default({ enabled: false });
+
+export type FlyerCouponInput = z.infer<typeof flyerCouponSchema>;
+
 export const customFlyerBodySchema = z.object({
   businessName: z.string().trim().min(1).max(120),
   businessCategory: z.string().trim().min(1).max(100),
@@ -22,6 +50,7 @@ export const customFlyerBodySchema = z.object({
   topic: z.string().trim().min(2).max(160),
   language: languageSchema,
   imageUrl: publicHttpsUrl,
+  coupon: flyerCouponSchema,
 });
 
 export const flyerIdParamsSchema = z.object({

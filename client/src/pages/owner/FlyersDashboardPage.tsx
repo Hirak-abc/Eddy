@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { FlyerCaptionEditor } from "@/components/owner/flyers/FlyerCaptionEditor";
 import { Button } from "@/components/ui/Button";
 import { ROUTES } from "@/lib/constants";
+import { describeTransactionOffer } from "@/services/coupon.service";
 import {
   type Flyer,
   flyerService,
@@ -220,9 +221,14 @@ export const FlyersDashboardPage = () => {
                 <span className="absolute left-3 top-3 rounded-full bg-slate-950/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
                   {flyer.status}
                 </span>
-                {flyer.couponDiscountPercent && (
-                  <span className="absolute bottom-3 right-3 rounded-lg bg-amber-300 px-2.5 py-1 text-xs font-bold text-slate-950">
-                    {flyer.couponDiscountPercent}% OFF · one claim
+                {(flyer.couponOfferType || flyer.couponDiscountPercent) && (
+                  <span className="absolute bottom-3 right-3 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-900 shadow">
+                    {describeTransactionOffer({
+                      offerType: flyer.couponOfferType,
+                      offerText: flyer.couponOfferText,
+                      discountPercent: flyer.couponDiscountPercent,
+                    })}{" "}
+                    · one claim
                   </span>
                 )}
               </div>

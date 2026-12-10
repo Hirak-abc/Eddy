@@ -164,9 +164,13 @@ Request body:
   "businessLocation": "Lucknow",
   "topic": "Diwali Festival",
   "language": "HINDI",
-  "imageUrl": "https://storage.example/source.jpg"
+  "imageUrl": "https://storage.example/source.jpg",
+  "coupon": {"enabled": true, "offer": {"type": "PERCENT", "percent": 5}}
 }
 ```
+
+`coupon` is optional. If it is missing or `{"enabled":false}`, the flyer has no
+coupon code. See Flyer Coupons for the offer types.
 
 `imageUrl` must be HTTPS and publicly accessible to xAI. The topic can be
 typed by the owner or selected from the frontend suggestions. The server enforces a single generation per owner in any rolling 72-hour
@@ -212,24 +216,33 @@ selected time on both connected platforms.
 
 ## Flyer Coupons
 
-Every successfully generated flyer receives one server-generated, unique
-eight-character code and one discount chosen with these probabilities:
+Coupons are optional and chosen by the owner when creating a custom flyer.
+Automatic flyers never carry a coupon. When the owner turns the coupon on, they
+pick one offer:
 
-- 3% discount: 50%
-- 5% discount: 45%
-- 10% discount: 5%
+- `{"type":"PERCENT","percent":3|5|10}`
+- `{"type":"FREE_ITEM","item":"Masala chai"}` (`item` is optional, up to 60 characters)
+- `{"type":"CUSTOM","text":"Buy 1 get 1 on samosas"}` (2–80 characters)
 
-The flyer image shows the code in a CAPTCHA-style overlay. The plaintext code
-is not stored in Convex; only its hash is stored. Flyer codes are one-time and
-expire 96 hours after generation.
+The server then generates one unique eight-character code. The flyer image
+shows only the code and "MYSTERY OFFER · REDEEM ON EDDY", so the offer stays a
+surprise until the customer claims the code. The plaintext code is not stored
+in Convex; only its hash is. Codes are one-time and expire 96 hours after
+generation.
+
+Responses describe the offer as `offer`:
+`{"type":"PERCENT","percent":5}`, `{"type":"FREE_ITEM","text":"Masala chai"}` or
+`{"type":"CUSTOM","text":"…"}`. Older coupons, which only stored a percentage,
+are returned as `PERCENT`.
 
 ### Claim a flyer code
 
 `POST /api/coupons/claim` (customer)
 
 Request body: `{"code":"AB12CD34"}`. An atomic claim assigns the code to the
-first customer to redeem it and returns the coupon in `data.coupon`. Invalid,
-expired, or already-claimed codes are rejected.
+first customer to redeem it and returns the coupon, including its `offer`, in
+`data.coupon`. The customer app reveals the offer with a gift-box animation.
+Invalid, expired, or already-claimed codes are rejected.
 
 ### List the customer's available coupons
 
@@ -255,10 +268,17 @@ Returns only pending requests for coupons issued by the authenticated owner.
 
 `PATCH /api/coupons/owner/requests/{id}/approve` (owner)
 
-Request body: `{"billAmount":100}`. The owner supplies the purchase total;
-Convex atomically applies the percentage discount, marks the coupon used, and
-records the discount amount in the owner's coupon-balance ledger. The approved
-coupon is removed from the customer's available coupons.
+For a `PERCENT` offer, the request body is `{"billAmount":100}`. Convex
+atomically applies the percentage, marks the coupon used, and records the
+discount amount in the owner's coupon-balance ledger. A `PERCENT` offer without
+a bill amount fails with `400 INVALID_BILL_AMOUNT`.
+
+For a `FREE_ITEM` or `CUSTOM` offer, send an empty body. The coupon is marked
+used and a ledger entry is recorded with `offerType`, `offerText` and a
+discount amount of 0.
+
+The approved coupon is removed from the customer's available coupons. The
+response is `{ redemption: { id, discountAmount, offer } }`.
 
 ### Reject a request
 
@@ -303,6 +323,72 @@ Rules, enforced only on the server:
 - Only unbroken daily streaks count: missing a single day resets the streak.
 - Milestones repeat every 30 days: day 5 = +10, day 20 = +15, day 30 = +20 (then day 35, 50, 60…).
 - Each customer account can record at most 3 QR scans per Asia/Kolkata calendar day; a fourth scan fails with error code `DAILY_SCAN_LIMIT_REACHED`.
+
+## Reviews
+
+After a customer scans a shop's QR standee and spins, the app asks "Want to
+leave a review?". Reviews are optional.
+
+### Leave a review
+
+`POST /api/reviews` (customer)
+
+```json
+{"scanId":"…","rating":5,"comment":"Great chai!"}
+```
+
+- `rating` is a whole number from 1 to 5. `comment` is optional, up to 500 characters, and trimmed.
+- The scan must belong to the signed-in customer. The shop and owner are taken from the scan, never from the request.
+- Each scan can be reviewed once. A second review fails with `409 REVIEW_ALREADY_SUBMITTED`.
+- An unknown scan, or someone else's scan, fails with `404 REVIEW_SCAN_NOT_FOUND`.
+- The customer's display name comes from Clerk and is stored with the review.
+
+### Check whether a scan was reviewed
+
+`GET /api/reviews/scan/{scanId}` (customer) returns `{ review: { id, rating } | null }`.
+
+### Read the shop's reviews
+
+`GET /api/reviews/owner` (owner) returns
+`{ reviews: [{ id, customerId, customerName, rating, comment, createdAt }] }`,
+newest first (the 200 most recent).
+
+## Follows, Feed and Shop Pages
+
+Every shop has its own public page at `/shop/{businessId}`, where
+`businessId` is the business record's id. Customers can follow a shop from
+that page (source `LINK`) or straight after scanning its QR standee
+(source `QR`). Flyers appear inside Eddy as soon as they are generated
+(status `READY`, `SCHEDULED` or `PUBLISHED`), whether or not they have been
+posted to Instagram or Facebook yet.
+
+### Read a shop's public page
+
+`GET /api/shops/{businessId}` (public, no sign-in) returns
+`{ shop: { id, name, category, address, photoUrl, followerCount, following, flyers } }`.
+`flyers` holds up to 6 recent flyers: `{ id, businessId, businessName, title, imageUrl, caption, hashtags, createdAt }`.
+`following` is always `false` here. An unknown id fails with `404 SHOP_NOT_FOUND`.
+
+### Follow state, follow and unfollow
+
+```text
+GET    /api/follows/{businessId}   (customer)  -> { following, followerCount }
+PUT    /api/follows/{businessId}   (customer)  body {"source":"QR"|"LINK"}  -> { following: true, followerCount }
+DELETE /api/follows/{businessId}   (customer)  -> { following: false, followerCount }
+```
+
+- Following is idempotent: following twice keeps one record. `source` defaults to `LINK`.
+- The customer comes from the Clerk session; the shop's owner is looked up server-side.
+- An owner cannot follow their own shop (`400 CANNOT_FOLLOW_OWN_SHOP`).
+
+### Read the customer's feed
+
+`GET /api/feed` (customer) returns `{ shops: [{ id, name, category }], flyers: [...] }`:
+the shops they follow (by name) and up to 50 flyers from those shops, newest first.
+
+### Read the owner's follower count
+
+`GET /api/followers/me` (owner) returns `{ followerCount }` (0 before the shop exists).
 
 ## Subscription and Billing
 

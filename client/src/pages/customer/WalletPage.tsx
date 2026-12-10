@@ -135,7 +135,7 @@ export const CustomerWalletPage = () => {
         </div>
       </div>
 
-      <Card className="overflow-hidden border-transparent bg-gradient-to-br from-brand-600 to-brand-700 shadow-lg shadow-brand-600/20">
+      <Card className="overflow-hidden border-transparent bg-brand-600 shadow-lg">
         <CardContent className="space-y-5 p-6 sm:p-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Available balance</p>
@@ -156,7 +156,7 @@ export const CustomerWalletPage = () => {
             </div>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-500" style={{ width: `${Math.min(100, (balance / MAX_WALLET_COINS) * 100)}%` }} />
+            <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.min(100, (balance / MAX_WALLET_COINS) * 100)}%` }} />
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" className="border-white/15 text-white hover:bg-white/10">

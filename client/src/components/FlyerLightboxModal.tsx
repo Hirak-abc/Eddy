@@ -19,14 +19,22 @@ interface FlyerLightboxModalProps {
   isOpen: boolean;
   onClose: () => void;
   onPublishNow?: (flyerId: string) => void | Promise<void>;
+  /** Shop name shown as the post's account in the preview. */
+  accountName?: string;
 }
+
+/** "Meri Dukaan" → "meridukaan" for an Instagram-style handle. */
+const toHandle = (name?: string) =>
+  name?.toLowerCase().replace(/[^a-z0-9._]/g, '') || 'yourshop';
 
 export const FlyerLightboxModal = ({
   flyer,
   isOpen,
   onClose,
   onPublishNow,
+  accountName,
 }: FlyerLightboxModalProps) => {
+  const handle = toHandle(accountName);
   const [activePlatform, setActivePlatform] = useState<'instagram' | 'facebook'>('instagram');
   const [activeVersionIndex, setActiveVersionIndex] = useState(0);
 
@@ -111,7 +119,7 @@ export const FlyerLightboxModal = ({
                     E
                   </div>
                   <div>
-                    <div className="text-xs font-bold">theroyalchaicafe</div>
+                    <div className="text-xs font-bold">{handle}</div>
                     <div className="text-[10px] text-slate-400">Sponsored • Lucknow</div>
                   </div>
                 </div>
@@ -156,7 +164,7 @@ export const FlyerLightboxModal = ({
                 </div>
 
                 <div className="text-xs text-slate-800 leading-snug">
-                  <span className="font-bold mr-1.5">theroyalchaicafe</span>
+                  <span className="font-bold mr-1.5">{handle}</span>
                   {currentVersion.caption}
                 </div>
 
