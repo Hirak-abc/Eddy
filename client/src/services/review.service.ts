@@ -11,6 +11,15 @@ export interface OwnerReview {
 	createdAt: string;
 }
 
+export interface CustomerReview {
+	id: string;
+	businessId: string;
+	businessName: string;
+	rating: number;
+	comment: string | null;
+	createdAt: string;
+}
+
 export const reviewService = {
 	/** Customer: review the shop from a verified scan (one review per scan). */
 	create: (body: { scanId: string; rating: number; comment?: string }) =>
@@ -24,6 +33,9 @@ export const reviewService = {
 		api.get<{ review: { id: string; rating: number } | null }>(
 			`/reviews/scan/${encodeURIComponent(scanId)}`,
 		),
+
+	/** Customer: their own reviews, newest first. */
+	listMine: () => api.get<{ reviews: CustomerReview[] }>("/reviews/mine"),
 
 	/** Owner: reviews of their shop, newest first. */
 	listForOwner: () => api.get<{ reviews: OwnerReview[] }>("/reviews/owner"),

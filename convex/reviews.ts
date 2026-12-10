@@ -98,3 +98,31 @@ export const listForOwner = query({
     }));
   },
 });
+
+/** The customer's own reviews, newest first, with the shop's current name. */
+export const listForCustomer = query({
+  args: { customerId: v.string(), serverSecret: v.string() },
+  handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
+    const reviews = await ctx.db
+      .query("reviews")
+      .withIndex("by_customer_created", (q) => q.eq("customerId", args.customerId))
+      .order("desc")
+      .take(200);
+    const names = new Map<string, string>();
+    for (const review of reviews) {
+      if (names.has(review.businessId)) continue;
+      const id = ctx.db.normalizeId("businesses", review.businessId);
+      const business = id ? await ctx.db.get(id) : null;
+      names.set(review.businessId, business?.name ?? "Shop");
+    }
+    return reviews.map((review) => ({
+      id: String(review._id),
+      businessId: review.businessId,
+      businessName: names.get(review.businessId) ?? "Shop",
+      rating: review.rating,
+      comment: review.comment ?? null,
+      createdAt: review.createdAt,
+    }));
+  },
+});

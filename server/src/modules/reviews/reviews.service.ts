@@ -62,4 +62,6 @@ export const REVIEWS_SERVICE = {
     REVIEWS_REPOSITORY.getForScan(scanId, customerId),
 
   listForOwner: (ownerId: string) => REVIEWS_REPOSITORY.listForOwner(ownerId),
+
+  listForCustomer: (customerId: string) => REVIEWS_REPOSITORY.listForCustomer(customerId),
 };

@@ -347,6 +347,12 @@ leave a review?". Reviews are optional.
 
 `GET /api/reviews/scan/{scanId}` (customer) returns `{ review: { id, rating } | null }`.
 
+### Read the customer's own reviews
+
+`GET /api/reviews/mine` (customer) returns
+`{ reviews: [{ id, businessId, businessName, rating, comment, createdAt }] }`,
+newest first (the 200 most recent). `businessName` is the shop's current name.
+
 ### Read the shop's reviews
 
 `GET /api/reviews/owner` (owner) returns

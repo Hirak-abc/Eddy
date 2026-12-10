@@ -46,15 +46,8 @@ export const HomePage = () => {
   return (
   <div className="space-y-6">
     {/* Hero */}
-    <div className="relative overflow-hidden rounded-3xl bg-brand-700 p-8 text-white shadow-2xl sm:p-10">
-      <img
-        src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=1200&q=80"
-        alt=""
-        aria-hidden
-        className="absolute inset-0 h-full w-full object-cover opacity-30"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-brand-800 via-brand-700/75 to-transparent" />
-      <div className="relative z-10 max-w-xl space-y-4">
+    <div className="rounded-3xl bg-brand-700 p-8 text-white sm:p-10">
+      <div className="max-w-xl space-y-4">
         <Link
           to="/customer/streak"
           className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/25"

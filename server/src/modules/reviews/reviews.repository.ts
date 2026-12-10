@@ -1,7 +1,12 @@
 import { makeFunctionReference } from "convex/server";
 import { config } from "../../config/env";
 import { convexClient } from "../../integrations/convex/client";
-import type { CreatedReview, OwnerReview, ScanReviewStatus } from "./reviews.types";
+import type {
+  CreatedReview,
+  CustomerReview,
+  OwnerReview,
+  ScanReviewStatus,
+} from "./reviews.types";
 
 const createForScan = makeFunctionReference<
   "mutation",
@@ -25,6 +30,11 @@ const listForOwner = makeFunctionReference<
   { ownerId: string; serverSecret: string },
   OwnerReview[]
 >("reviews:listForOwner");
+const listForCustomer = makeFunctionReference<
+  "query",
+  { customerId: string; serverSecret: string },
+  CustomerReview[]
+>("reviews:listForCustomer");
 
 const requireConvex = () => {
   if (!convexClient) {
@@ -60,5 +70,10 @@ export const REVIEWS_REPOSITORY = {
   listForOwner: (ownerId: string): Promise<OwnerReview[]> => {
     const { client, serverSecret } = requireConvex();
     return client.query(listForOwner, { ownerId, serverSecret });
+  },
+
+  listForCustomer: (customerId: string): Promise<CustomerReview[]> => {
+    const { client, serverSecret } = requireConvex();
+    return client.query(listForCustomer, { customerId, serverSecret });
   },
 };
