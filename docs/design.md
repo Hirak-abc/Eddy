@@ -55,7 +55,7 @@ Hero/banner panels inside the app use `bg-gradient-to-br from-blue-600 to-blue-7
 Feature areas no longer get their own "identity" colours; a module is identified by its icon and title, and the brand stays blue.
 
 ### 2.4 Business Owner Workspace Theme (Ink navy)
-The owner workspace is wrapped in `.theme-owner` (see `client/src/index.css`), which re-points the shared accent scale and neutrals. Auth screens keep the blue defaults; the landing page uses `.theme-landing` (2.7); customer screens use the jade theme (2.5).
+The owner workspace is wrapped in `.theme-owner` (see `client/src/index.css`), which re-points the shared accent scale and neutrals. Auth screens keep the blue defaults; the landing page uses `.theme-landing` (2.7); customer screens use the same navy accent (2.5).
 
 | Token | Owner value |
 |---|---|
@@ -71,8 +71,8 @@ The owner workspace is wrapped in `.theme-owner` (see `client/src/index.css`), w
 
 Owner dashboards follow a Linear / Stripe / Shopify-admin restraint: 1px borders instead of shadows, no decorative gradients or glow blobs, small labels, `text-2xl font-semibold` metrics, dense but evenly spaced.
 
-### 2.5 Customer App Theme (Jade)
-The customer app (`CustomerLayout` and the public `/shop/:businessId` page) is wrapped in `.theme-customer`, which re-points `brand-*` / `primary` to a jade / teal-green scale: accent `#0F766E` (`brand-600`), hover `#0C5F59`, tint `#EEF8F6`, on a `#F5F8F8` canvas. The spin wheel uses the same jade shades. Amber is used only for rating stars.
+### 2.5 Customer App Theme (Navy)
+The customer app (`CustomerLayout` and the public `/shop/:businessId` page) is wrapped in `.theme-customer`, which uses the same ink navy scale as the owner workspace: accent `#1F3A5F` (`brand-600`), hover `#172C49`, tint `#EEF2F7`, on a `#F8FAFC` canvas. Customer screens keep their own rounder geometry; only the colours are shared. The spin wheel uses the same navy shades. Amber is used only for rating stars.
 
 The owner and customer colours were chosen to avoid the generic indigo/emerald "AI template" look: muted, earthy accents and flat fills, with no decorative gradients, glow blobs or coloured shadows. Gradients are only used as dark overlays on photos to keep text readable.
 
@@ -89,7 +89,7 @@ The landing page is wrapped in `.theme-landing`: white canvas with the logo's in
 
 Section order: Hero → How it works (3 steps) → Features (grid of 7 tiles) → For owners / For customers → Flyer gallery → Testimonials → Pricing + FAQ → closing call to action → light footer. Shared heading block: `components/landing/SectionHeading.tsx`.
 
-- **Hero:** text on the left; on the right, an illustration made from a sample flyer, a customer-wallet phone mock-up (rendered in `.theme-customer` green) and a small stats card.
+- **Hero:** text on the left; on the right, an illustration made from a sample flyer, a customer-wallet phone mock-up (rendered in `.theme-customer` navy) and a small stats card.
 - **Audience cards:** the owner card uses `.theme-owner`; the customer card uses `.theme-customer`, so each matches its app.
 - **Sample flyers:** `client/public/flyers/*.webp` (864×1080, 4:5), listed in `components/landing/sampleFlyers.ts`. They are designed examples with made-up shop names, and the gallery says so.
 - **Claims:** only state what the product does. No free-trial, no-credit-card or cancel-anytime promises unless those features exist.
