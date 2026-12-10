@@ -22,16 +22,17 @@ Eddy connects online social promotions with offline in-store customer visits. Bu
 
 ## 2. Color Palette & Token System
 
-### 2.1 Brand (Primary) — Trust Blue
+### 2.1 Brand (Primary): Ink Navy, everywhere
+One accent colour across the whole product: landing page, sign-in, owner app, customer app, logo and favicon.
+
 | Token / Tailwind | Hex | Usage |
 |---|---|---|
-| `primary` / `blue-600` | `#2563EB` | Primary buttons, active nav, links, focus rings, brand tile |
-| `primary-hover` / `blue-700` | `#1D4ED8` | Hover/pressed primary, text on light-blue tint |
-| `primary-soft` / `blue-50` | `#EFF6FF` | Active nav background, icon tiles, chips |
-| `blue-100` | `#DBEAFE` | Rings/borders around blue tints |
-| Navy ink | `#0B1B3F` | Legacy; no longer used on the landing page |
+| `primary` / `brand-600` | `#1F3A5F` | Primary buttons, active nav, links, focus rings, logo tile |
+| `primary-hover` / `brand-700` | `#172C49` | Hover/pressed primary, text on navy tints |
+| `primary-soft` / `brand-50` | `#EEF2F7` | Active nav background, icon tiles, chips |
+| `brand-100` | `#DCE4EE` | Rings/borders around navy tints |
 
-Hero/banner panels inside the app use `bg-gradient-to-br from-blue-600 to-blue-700` with white text. Indigo is reserved for the owner workspace and the landing page (see 2.4 and 2.7); do **not** use violet, purple or fuchsia.
+The logo images in `client/public/` (`logo-mark.png`, favicons, app icons) use the same navy `#1F3A5F` behind the white bolt, and `<meta name="theme-color">` is `#1F3A5F`. Do **not** use indigo, violet, purple or fuchsia.
 
 ### 2.2 Neutral Base System
 | Token | Hex | Usage |
@@ -93,7 +94,7 @@ The owner and customer colours were chosen to avoid the generic indigo/emerald "
 - For something that must stay white in both modes (e.g. a switch knob), use `bg-[#fff]`; arbitrary values are not remapped. The shared `components/ui/Switch.tsx` already does this.
 
 ### 2.7 Marketing Site (Landing Page)
-The landing page is wrapped in `.theme-landing`: white canvas with the logo's indigo accent (same scale as the owner theme). Sections alternate white and `slate-50` only; no dark bands, glows or tilted cards.
+The landing page is wrapped in `.theme-landing`: white canvas with the same ink navy accent as the apps and the logo. Sections alternate white and `slate-50` only; no dark bands, glows or tilted cards.
 
 Section order: Hero → How it works (3 steps) → Features (grid of 7 tiles) → For owners / For customers → Flyer gallery → Testimonials → Pricing + FAQ → closing call to action → light footer. Shared heading block: `components/landing/SectionHeading.tsx`.
 

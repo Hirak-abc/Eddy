@@ -3,7 +3,7 @@ export const AUTH_BG_IMAGE =
 
 export const authAppearance = {
   variables: {
-    colorPrimary: '#2563EB',
+    colorPrimary: '#1F3A5F',
     colorBackground: 'rgba(255, 255, 255, 0.58)',
     colorInputBackground: 'rgba(255, 255, 255, 0.76)',
     colorInputText: '#111827',
@@ -23,16 +23,16 @@ export const authAppearance = {
     dividerText: 'text-slate-500',
     formFieldLabel: 'text-slate-700 font-medium',
     formFieldInput:
-      'border-slate-300 bg-white text-slate-950 placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-[#2563EB]',
+      'border-slate-300 bg-white text-slate-950 placeholder:text-slate-400 focus:border-[#1F3A5F] focus:ring-[#1F3A5F]',
     formFieldInputShowPasswordButton: 'text-slate-500 hover:text-slate-900',
     formFieldHintText: 'text-slate-500',
     formFieldErrorText: 'text-red-600',
     formButtonPrimary:
-      'bg-[#2563EB] text-white shadow-lg shadow-blue-950/25 hover:bg-[#1D4ED8]',
+      'bg-[#1F3A5F] text-white shadow-lg shadow-slate-950/25 hover:bg-[#172C49]',
     footerActionText: 'text-slate-600',
-    footerActionLink: 'text-[#2563EB] font-semibold hover:text-[#1D4ED8]',
+    footerActionLink: 'text-[#1F3A5F] font-semibold hover:text-[#172C49]',
     identityPreviewText: 'text-slate-900',
-    identityPreviewEditButton: 'text-[#2563EB] font-semibold',
+    identityPreviewEditButton: 'text-[#1F3A5F] font-semibold',
     alternativeMethodsBlockButton:
       'border-slate-200 bg-white text-slate-800 hover:bg-slate-50',
     alternativeMethodsBlockButtonText: 'text-slate-800',
