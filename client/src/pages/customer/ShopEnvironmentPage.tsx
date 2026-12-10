@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Link2, Loader2, MapPin, QrCode, Store, Users } from '
 import { FeedFlyerCard } from '@/components/customer/FeedFlyerCard';
 import { FollowButton } from '@/components/customer/FollowButton';
 import { useAuth } from '@/hooks/useAuth';
+import { useApplyColorMode } from '@/hooks/useColorMode';
 import { MAX_DAILY_SCANS } from '@/lib/constants';
 import { engagementService, shopUrl, type PublicShop } from '@/services/engagement.service';
 
@@ -19,6 +20,7 @@ const followerLabel = (count: number) => `${count} ${count === 1 ? 'follower' : 
 export const ShopEnvironmentPage = () => {
   const { businessId } = useParams<{ businessId?: string }>();
   const { isSignedIn, userRole } = useAuth();
+  useApplyColorMode();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [copied, setCopied] = useState(false);
   const backTo = isSignedIn && userRole === 'CUSTOMER' ? '/customer/home' : '/';
@@ -56,7 +58,7 @@ export const ShopEnvironmentPage = () => {
   };
 
   return (
-    <div className="theme-customer min-h-full bg-slate-50">
+    <div className="theme-customer min-h-screen bg-background">
       <div className="mx-auto max-w-2xl space-y-5 p-4 sm:p-6">
         <Link
           to={backTo}

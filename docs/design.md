@@ -13,7 +13,7 @@ Eddy connects online social promotions with offline in-store customer visits. Bu
 
 ### Core Principles
 1. **Blue = Trust.** A single trust-blue primary (`#2563EB`) carries brand, navigation and primary actions. Other colours are used sparingly and only to carry meaning (success, warning, error, coins).
-2. **Light-only, clean surfaces.** White cards on a soft cool-grey canvas, thin slate borders, soft shadows. **There is no dark mode** — one well-tuned theme is better than two half-finished ones.
+2. **Clean surfaces.** White cards on a soft cool-grey canvas, thin slate borders, soft shadows. Light is the default; the owner and customer apps also have an opt-in dark mode (2.8).
 3. **Effortless for owners.** Persistent desktop sidebar, one obvious primary action per screen ("Create AI Flyer"), no visual noise (no blinking, glow blobs or rainbow gradients).
 4. **App-like on mobile.** Below `lg` the sidebar is replaced by a Paytm / Google Pay style bottom tab bar with a raised centre action and a "More" sheet showing every section as a small icon grid.
 5. **Accessible & responsive.** WCAG AA contrast, tabular numbers for money, visible focus rings, touch targets ≥ 44px.
@@ -83,6 +83,14 @@ The owner and customer colours were chosen to avoid the generic indigo/emerald "
 - The streak rules (5 consecutive days = +10 coins, 20 = +15, 30 = +20) are explained on `/customer/streak` only. There is no banner on every page, because it took too much space on mobile.
 - **Streak page** (`/customer/streak`) shows the current streak, whether today counted, progress through the 30-day cycle with milestone markers, milestone cards (reached / next / locked), bonus coins earned, last scan day and the rules.
 - All values come from `GET /api/rewards/streak` (`useCustomerStreak`). The client never calculates streaks or bonuses; it re-fetches after a scan through the `eddy-streak-updated` window event.
+
+### 2.8 Dark Mode (owner and customer apps)
+- Owners and customers switch it on in **Settings → Dark mode**. The choice is saved on the device (`localStorage` key `eddy_color_mode`).
+- `useApplyColorMode()` (in `OwnerLayout`, `CustomerLayout` and the public shop page) adds the `dark` class to `<html>` while those screens are open. The landing, sign-in and legal pages are always light.
+- Palette: deep navy canvas `#0B1120`, cards `#111A2B`, inner panels `#162033`, borders `#26344D`, text `#E7ECF4` / muted `#8C99AE`. Solid brand fills are one step brighter (`brand-600` → `#3E6394`) so buttons stand out; brand tints become translucent navy and brand text becomes light navy. Status tints (emerald, amber, rose…) become translucent, with light status text.
+- How it works: components keep their light classes. `client/src/styles/dark.css` remaps each light colour class used in `src/` (e.g. `bg-white`, `text-slate-900`, `border-slate-200`, `bg-brand-50`) under `html.dark`. Text on coloured fills (`text-white`) and translucent overlays (`bg-white/10`, `bg-black/60`) are not changed.
+- `dark.css` is generated: after using a new colour class, run `npm run dark-css` in `client/` and commit the result. Don't edit it by hand.
+- For something that must stay white in both modes (e.g. a switch knob), use `bg-[#fff]`; arbitrary values are not remapped. The shared `components/ui/Switch.tsx` already does this.
 
 ### 2.7 Marketing Site (Landing Page)
 The landing page is wrapped in `.theme-landing`: white canvas with the logo's indigo accent (same scale as the owner theme). Sections alternate white and `slate-50` only; no dark bands, glows or tilted cards.
@@ -631,7 +639,7 @@ All text must meet 4.5:1 contrast ratio for normal text, 3:1 for large text (≥
 | **Neutral Colors** | Canvas `#F5F7FB`, cards `#FFFFFF`, borders `#E2E8F0`, ink `#0F172A` |
 | **Semantic Accents** | Emerald (success), Amber (coins/pending), Rose (errors), Sky (charts) — meaning only |
 | **Typography** | Inter (Google Fonts) with Tabular Figures (`tnum`) |
-| **Theme Engine** | Light only — dark mode removed |
+| **Theme Engine** | Light by default; opt-in dark mode in owner/customer Settings (2.8) |
 | **Desktop Layout** | Persistent white left sidebar (256px) + sticky white top header |
 | **Mobile Layout** | Paytm/GPay-style bottom tab bar (raised centre action) + "More" icon-grid sheet |
 | **Card Geometry** | `rounded-2xl` corners, `border-slate-200/80`, soft `shadow-card` |

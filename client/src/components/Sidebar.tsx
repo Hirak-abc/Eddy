@@ -1,6 +1,5 @@
 import {
 	BadgeCheck,
-	BarChart3,
 	Gift,
 	LayoutDashboard,
 	MessageSquare,
@@ -36,12 +35,6 @@ export const useOwnerNav = () => {
 			shortName: "Home",
 			path: ROUTES.OWNER_DASHBOARD,
 			icon: LayoutDashboard,
-		},
-		analytics: {
-			name: "Analytics",
-			path: ROUTES.OWNER_ANALYTICS,
-			icon: BarChart3,
-			badge: "Soon",
 		},
 		flyers: {
 			name: "Flyer Studio",
@@ -111,7 +104,7 @@ export const useOwnerNav = () => {
 	} satisfies Record<string, NavItem>;
 
 	const sections: NavSection[] = [
-		{ title: "Overview", items: [items.dashboard, items.analytics] },
+		{ title: "Overview", items: [items.dashboard] },
 		{
 			title: "Marketing",
 			items: [items.flyers, items.coupons, items.social, items.trends],

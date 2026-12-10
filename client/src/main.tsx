@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import { ClerkProvider } from '@clerk/clerk-react';
 import App from './App';
 import './index.css';
+import './styles/dark.css';
 import { CLERK_PUBLISHABLE_KEY } from './lib/constants';
 
 const root = ReactDOM.createRoot(document.getElementById('root')!);

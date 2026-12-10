@@ -109,7 +109,7 @@ body {
 }
 
 :root {
-	/* Light-only design system — see docs/design.md. */
+	/* Light by default; dark mode lives in styles/dark.css — see docs/design.md. */
 	color-scheme: light;
 	--background: #f5f7fb;
 	--foreground: #0f172a;

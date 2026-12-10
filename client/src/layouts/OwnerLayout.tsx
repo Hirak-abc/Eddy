@@ -8,6 +8,7 @@ import { isNavItemActive } from "../components/navigation/types";
 import { OwnerMobileNav, Sidebar, useOwnerNav } from "../components/Sidebar";
 import { Button } from "../components/ui/Button";
 import { OwnerProvider, useOwner } from "../context/OwnerContext";
+import { useApplyColorMode } from "../hooks/useColorMode";
 import { ROUTES } from "../lib/constants";
 import { cn } from "../lib/utils";
 import {
@@ -193,6 +194,7 @@ const OwnerHeader = ({
 };
 
 const OwnerWorkspace = () => {
+	useApplyColorMode();
 	const { syncSavedBusiness } = useOwner();
 	const [savedBusiness, setSavedBusiness] = useState<OwnerBusiness | null>(
 		null,

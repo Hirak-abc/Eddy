@@ -5,6 +5,7 @@ import {
   CalendarClock,
   ChevronRight,
   LogOut,
+  Moon,
   QrCode,
   Save,
 } from 'lucide-react';
@@ -13,6 +14,8 @@ import { BillingSection } from '@/components/owner/settings/BillingSection';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Panel } from '@/components/ui/Panel';
+import { Switch } from '@/components/ui/Switch';
+import { useColorMode } from '@/hooks/useColorMode';
 import { useOwner } from '@/context/OwnerContext';
 import { clearAuthFlowState } from '@/lib/authRedirect';
 import { ROUTES } from '@/lib/constants';
@@ -49,6 +52,7 @@ export const SettingsPage = () => {
   const [operatingHours, setOperatingHours] = useState(business?.hours || '');
   const [profileSaving, setProfileSaving] = useState(false);
   const [autoPublishSaving, setAutoPublishSaving] = useState(false);
+  const { mode, setMode } = useColorMode();
 
   // The saved shop can load after this page opens; show it once it arrives.
   useEffect(() => {
@@ -215,7 +219,7 @@ export const SettingsPage = () => {
               >
                 <span
                   className={cn(
-                    'absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow transition-transform',
+                    'absolute left-1 top-1 h-4 w-4 rounded-full bg-[#fff] shadow transition-transform',
                     business.autoPublish ? 'translate-x-5' : 'translate-x-0',
                   )}
                 />
@@ -227,6 +231,25 @@ export const SettingsPage = () => {
         {/* Side column */}
         <div className="space-y-6">
           <BillingSection />
+
+          <Panel title="Appearance">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                  <Moon size={18} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink">Dark mode</p>
+                  <p className="mt-0.5 text-xs text-slate-500">Saved on this device</p>
+                </div>
+              </div>
+              <Switch
+                checked={mode === 'dark'}
+                onChange={(on) => setMode(on ? 'dark' : 'light')}
+                label="Dark mode"
+              />
+            </div>
+          </Panel>
 
           <Panel title="Account" bodyClassName="space-y-2">
             <Link

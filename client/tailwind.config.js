@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// Light-only design system. See docs/design.md.
+// Light-first design system; dark mode is applied by src/styles/dark.css. See docs/design.md.
 export default {
   content: [
     './index.html',

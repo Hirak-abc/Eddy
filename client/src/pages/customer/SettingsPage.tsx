@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Settings, Bell, Shield, LogOut } from 'lucide-react';
+import { Settings, Bell, Shield, LogOut, Moon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
+import { Switch } from '@/components/ui/Switch';
+import { useColorMode } from '@/hooks/useColorMode';
 import { useClerk } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -11,6 +13,7 @@ export const SettingsPage = () => {
   const { signOut } = useClerk();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState(true);
+  const { mode, setMode } = useColorMode();
 
   const handleSignOut = async () => {
     try {
@@ -47,6 +50,23 @@ export const SettingsPage = () => {
         <Card className="transition-shadow hover:shadow-md">
           <CardContent className="flex items-center gap-4 p-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+              <Moon size={22} />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-bold text-slate-900">Dark mode</h3>
+              <p className="text-xs text-slate-500">Easier on the eyes at night</p>
+            </div>
+            <Switch
+              checked={mode === 'dark'}
+              onChange={(on) => setMode(on ? 'dark' : 'light')}
+              label="Dark mode"
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="transition-shadow hover:shadow-md">
+          <CardContent className="flex items-center gap-4 p-5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
               <Bell size={22} />
             </div>
             <div className="flex-1">
@@ -65,7 +85,7 @@ export const SettingsPage = () => {
             >
               <span
                 className={cn(
-                  'absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all',
+                  'absolute top-1 h-5 w-5 rounded-full bg-[#fff] shadow transition-all',
                   notifications ? 'left-6' : 'left-1'
                 )}
               />
