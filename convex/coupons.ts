@@ -42,6 +42,8 @@ export const claimCode = mutation({
     if (Date.parse(flyer.couponExpiresAt) <= Date.now()) {
       throw new Error("COUPON_EXPIRED");
     }
+    // One-time code: the first customer to enter it owns it.
+    if (flyer.couponClaimedBy === args.customerClerkId) throw new Error("COUPON_ALREADY_YOURS");
     if (flyer.couponClaimedBy) throw new Error("COUPON_ALREADY_CLAIMED");
 
     const now = new Date().toISOString();

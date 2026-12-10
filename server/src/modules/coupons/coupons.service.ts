@@ -7,7 +7,11 @@ const knownCouponErrors: Record<string, { message: string; status: number }> = {
   COUPON_CODE_INVALID: { message: "That flyer code is invalid.", status: 404 },
   COUPON_EXPIRED: { message: "This flyer coupon has expired.", status: 410 },
   COUPON_ALREADY_CLAIMED: {
-    message: "This flyer code has already been claimed.",
+    message: "This code has already been used.",
+    status: 409,
+  },
+  COUPON_ALREADY_YOURS: {
+    message: "You've already added this coupon. Find it in your coupons below.",
     status: 409,
   },
   CUSTOMER_COUPON_NOT_FOUND: {

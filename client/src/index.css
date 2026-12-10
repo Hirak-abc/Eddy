@@ -118,18 +118,18 @@ body {
 	--muted: #f1f5f9;
 	--muted-foreground: #64748b;
 	--border: #e2e8f0;
-	/* Accent scale (RGB triplets) — blue by default. */
-	--brand-50: 239 246 255;
-	--brand-100: 219 234 254;
-	--brand-200: 191 219 254;
-	--brand-300: 147 197 253;
-	--brand-400: 96 165 250;
-	--brand-500: 59 130 246;
-	--brand-600: 37 99 235;
-	--brand-700: 29 78 216;
-	--brand-800: 30 64 175;
-	--brand-900: 30 58 138;
-	--brand-950: 23 37 84;
+	/* Accent scale (RGB triplets): ink navy, shared by every part of the site. */
+	--brand-50: 238 242 247;
+	--brand-100: 220 228 238;
+	--brand-200: 188 202 220;
+	--brand-300: 143 166 194;
+	--brand-400: 95 125 163;
+	--brand-500: 59 91 133;
+	--brand-600: 31 58 95;
+	--brand-700: 23 44 73;
+	--brand-800: 18 35 58;
+	--brand-900: 14 27 45;
+	--brand-950: 9 18 31;
 	--radius: 0.75rem;
 }
 
@@ -150,21 +150,21 @@ body {
 	--brand-950: 9 18 31;
 }
 
-/* Marketing site: the logo's indigo, white canvas. */
+/* Marketing site: the same ink navy as the apps, white canvas. */
 .theme-landing {
 	--background: #ffffff;
 	--foreground: #0f172a;
-	--brand-50: 238 242 255;
-	--brand-100: 224 231 255;
-	--brand-200: 199 210 254;
-	--brand-300: 165 180 252;
-	--brand-400: 129 140 248;
-	--brand-500: 99 102 241;
-	--brand-600: 79 70 229;
-	--brand-700: 67 56 202;
-	--brand-800: 55 48 163;
-	--brand-900: 49 46 129;
-	--brand-950: 30 27 75;
+	--brand-50: 238 242 247;
+	--brand-100: 220 228 238;
+	--brand-200: 188 202 220;
+	--brand-300: 143 166 194;
+	--brand-400: 95 125 163;
+	--brand-500: 59 91 133;
+	--brand-600: 31 58 95;
+	--brand-700: 23 44 73;
+	--brand-800: 18 35 58;
+	--brand-900: 14 27 45;
+	--brand-950: 9 18 31;
 	color: var(--foreground);
 }
 

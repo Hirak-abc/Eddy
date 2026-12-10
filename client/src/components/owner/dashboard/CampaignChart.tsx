@@ -21,13 +21,13 @@ const SERIES = [
 		key: "couponRedemptions",
 		label: "Coupon redemptions",
 		short: "Coupons",
-		color: "#4F46E5",
+		color: "#1F3A5F",
 	},
 	{
 		key: "coinRedemptions",
 		label: "Coin redemptions",
 		short: "Coins",
-		color: "#A5B4FC",
+		color: "#8FA6C2",
 	},
 	{
 		key: "flyersCreated",
