@@ -1,10 +1,12 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Clock, Ticket, SearchX } from "lucide-react";
 import { toast } from "sonner";
+import { GiftReveal } from "@/components/customer/GiftReveal";
 import { Button } from "@/components/ui/Button";
 import {
   couponService,
   type CustomerCoupon,
+  describeOffer,
 } from "@/services/coupon.service";
 
 export const CouponCodesPage = () => {
@@ -13,6 +15,8 @@ export const CouponCodesPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isClaiming, setIsClaiming] = useState(false);
   const [requestingId, setRequestingId] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState<CustomerCoupon | null>(null);
+  const closeReveal = useCallback(() => setRevealed(null), []);
 
   const loadCoupons = useCallback(async () => {
     const response = await couponService.listMine();
@@ -39,9 +43,7 @@ export const CouponCodesPage = () => {
       setIsClaiming(false);
       return;
     }
-    toast.success(
-      `${response.data.coupon.discountPercent}% coupon added for ${response.data.coupon.businessName}.`,
-    );
+    setRevealed(response.data.coupon);
     setCode("");
     await loadCoupons();
     setIsClaiming(false);
@@ -61,6 +63,13 @@ export const CouponCodesPage = () => {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
+      {revealed && (
+        <GiftReveal
+          offer={revealed.offer}
+          businessName={revealed.businessName}
+          onClose={closeReveal}
+        />
+      )}
       <header className="flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-600">
           <Ticket size={21} />
@@ -122,8 +131,8 @@ export const CouponCodesPage = () => {
                       {coupon.title}
                     </h2>
                   </div>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                    {coupon.discountPercent}% OFF
+                  <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700">
+                    {describeOffer(coupon.offer)}
                   </span>
                 </div>
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-dashed border-slate-200 pt-4">

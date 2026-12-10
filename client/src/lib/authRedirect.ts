@@ -56,7 +56,9 @@ export const consumeAuthRedirect = (role: UserRole): string | null => {
     sessionStorage.removeItem(AUTH_REDIRECT_KEY);
     if (!path || !path.startsWith('/') || path.startsWith('//')) return null;
     if ((role === 'OWNER' || role === 'ADMIN') && path.startsWith('/owner/')) return path;
-    if (role === 'CUSTOMER' && path.startsWith('/customer/')) return path;
+    if (role === 'CUSTOMER' && (path.startsWith('/customer/') || path.startsWith('/shop/'))) {
+      return path;
+    }
   } catch {
     return null;
   }

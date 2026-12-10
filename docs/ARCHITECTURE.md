@@ -556,6 +556,32 @@ Actual available metrics depend on what the connected Meta APIs expose.
 
 ---
 
+# Engagement: follows, feed and shop pages
+
+The engagement module (`server/src/modules/engagement`) owns shop follows,
+the customer feed and each shop's public page.
+
+```text
+Customer scans QR ──► Follow (source QR) ─┐
+Shop link /shop/:businessId ─► Follow (LINK) ┤
+                                          ▼
+                              Convex follows table
+                                          │
+          ┌───────────────────────────────┼──────────────────────┐
+          ▼                               ▼                      ▼
+Customer feed (GET /api/feed)   Public shop page        Owner dashboard
+flyers of followed shops        (GET /api/shops/:id)    follower count
+```
+
+- A follow stores `customerId`, `businessId` (the business record id),
+  `ownerId` and `source`. One record per customer and shop.
+- Flyers are stored by owner, so the feed joins `follows.businessId` →
+  `businesses.ownerId` → `flyers.by_owner_created`. Generated flyers are
+  shown inside Eddy as soon as they are `READY`; Meta publishing is separate.
+- The shop page is public and read-only; following needs a signed-in customer.
+
+---
+
 # 12. Wallet Architecture
 
 Wallet operations are security-sensitive and must be server-controlled.
@@ -1188,6 +1214,17 @@ POST   /api/social/posts/:id/publish
 GET    /api/analytics/overview
 GET    /api/analytics/flyers/:id
 GET    /api/analytics/timeline
+```
+
+### Engagement
+
+```text
+GET    /api/shops/:businessId
+GET    /api/follows/:businessId
+PUT    /api/follows/:businessId
+DELETE /api/follows/:businessId
+GET    /api/feed
+GET    /api/followers/me
 ```
 
 ### Payments

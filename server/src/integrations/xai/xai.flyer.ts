@@ -24,8 +24,8 @@ export interface FlyerGenerationInput {
   businessCategory: string;
   businessLocation: string;
   sourceImageUrl: string;
-  couponCode: string;
-  couponDiscountPercent: number;
+  /** Present only when the owner chose a coupon for this flyer. */
+  couponCode?: string;
 }
 
 export interface GeneratedFlyerContent {
@@ -195,11 +195,8 @@ const escapeXml = (value: string): string =>
     return entities[char];
   });
 
-const addCouponCode = async (
-  image: Buffer,
-  code: string,
-  discountPercent: number,
-): Promise<Buffer> => {
+/** The offer stays a surprise: the band shows only the code, revealed on redeem. */
+const addCouponCode = async (image: Buffer, code: string): Promise<Buffer> => {
   const metadata = await sharp(image).metadata();
   if (!metadata.width || !metadata.height) {
     throw new AppError("XAI_INVALID_RESPONSE", "Could not read the generated flyer image.", 502);
@@ -220,7 +217,7 @@ const addCouponCode = async (
   const overlay = Buffer.from(
     `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <rect x="0" y="${height - bandHeight}" width="${width}" height="${bandHeight}" fill="#111827" fill-opacity="0.86"/>
-      <text x="${width / 2}" y="${height - bandHeight + 28}" text-anchor="middle" fill="#fde68a" font-family="Arial,sans-serif" font-size="${Math.max(14, Math.round(fontSize * 0.3))}" font-weight="700" letter-spacing="2">${discountPercent}% OFF · ONE-TIME FLYER CODE</text>
+      <text x="${width / 2}" y="${height - bandHeight + 28}" text-anchor="middle" fill="#fde68a" font-family="Arial,sans-serif" font-size="${Math.max(14, Math.round(fontSize * 0.3))}" font-weight="700" letter-spacing="2">MYSTERY OFFER · REDEEM ON EDDY</text>
       <g fill="none" stroke="#f8fafc" stroke-opacity="0.34" stroke-width="2">${interference}</g>
       <text x="${width / 2}" y="${height - Math.round(bandHeight * 0.25)}" text-anchor="middle" fill="#fff" font-family="monospace" font-size="${fontSize}" font-weight="800" letter-spacing="${letterSpacing}" transform="rotate(-1 ${width / 2} ${height - Math.round(bandHeight * 0.25)})">${codeText}</text>
     </svg>`,
@@ -235,7 +232,7 @@ export const XAI_FLYER_CLIENT = {
     const brief = await generateBrief(input);
     const imageResponse = await requestXai<unknown>("/images/edits", {
       model: imageModel,
-      prompt: `Edit the supplied business photo into a polished social-media advertisement for ${input.businessName}. Preserve the real product/store shown in the source photo. Incorporate this original meme-inspired visual direction based on the live Indian trend: ${brief.visualPrompt}. Use a clean, photorealistic Indian small-business campaign style. Do not generate any words, letters, numbers, coupon labels, or logos; a verified offer code will be added as an overlay separately.`,
+      prompt: `Edit the supplied business photo into a polished social-media advertisement for ${input.businessName}. Preserve the real product/store shown in the source photo. Incorporate this original meme-inspired visual direction based on the live Indian trend: ${brief.visualPrompt}. Use a clean, photorealistic Indian small-business campaign style. Do not generate any words, letters, numbers, coupon labels, or logos; a verified offer code may be added as an overlay separately.`,
       image: { url: input.sourceImageUrl, type: "image_url" },
     });
     const parsedImageResponse = imageResponseSchema.safeParse(imageResponse);
@@ -243,11 +240,9 @@ export const XAI_FLYER_CLIENT = {
       throw new AppError("XAI_INVALID_RESPONSE", "xAI returned an invalid flyer image response.", 502);
     }
     const sourceImage = await decodeImage(parsedImageResponse.data.data[0]);
-    const image = await addCouponCode(
-      sourceImage,
-      input.couponCode,
-      input.couponDiscountPercent,
-    );
+    const image = input.couponCode
+      ? await addCouponCode(sourceImage, input.couponCode)
+      : await sharp(sourceImage).jpeg({ quality: 90 }).toBuffer();
     return {
       topic: brief.topic,
       title: brief.title,

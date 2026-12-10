@@ -6,6 +6,7 @@ import type { IScannerControls } from '@zxing/browser';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
+import { FollowButton } from '@/components/customer/FollowButton';
 import { cn } from '@/lib/utils';
 import { qrService } from '@/services/qr.service';
 import { notifyWalletUpdated } from '@/services/wallet.service';
@@ -26,6 +27,7 @@ export const ScanPage = () => {
   const [scansLeft, setScansLeft] = useState(MAX_DAILY_SCANS);
   const [scanId, setScanId] = useState<string | null>(null);
   const [shopName, setShopName] = useState<string | null>(null);
+  const [shopId, setShopId] = useState<string | null>(null);
   const [shopAddress, setShopAddress] = useState<string | null>(null);
   const [shopCategory, setShopCategory] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -75,6 +77,7 @@ export const ScanPage = () => {
       setScansLeft(response.data.scansLeft);
       setScanId(response.data.scanId);
       setShopName(response.data.businessName);
+      setShopId(response.data.businessId);
       setShopAddress(response.data.address);
       setShopCategory(response.data.category);
       setPhase('done');
@@ -169,6 +172,7 @@ export const ScanPage = () => {
   const handleReset = () => {
     setScanId(null);
     setShopName(null);
+    setShopId(null);
     setShopAddress(null);
     setShopCategory(null);
     scanPendingRef.current = false;
@@ -254,7 +258,7 @@ export const ScanPage = () => {
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-500 transition-all duration-500"
+              className="h-full rounded-full bg-brand-500 transition-all duration-500"
               style={{ width: `${(scansLeft / MAX_DAILY_SCANS) * 100}%` }}
             />
           </div>
@@ -292,7 +296,7 @@ export const ScanPage = () => {
             <Button
               onClick={startCamera}
               disabled={scansLeft <= 0}
-              className="mt-5 w-full bg-gradient-to-r from-brand-500 to-brand-500 py-3 text-base font-bold text-white shadow-xl shadow-brand-500/20 transition-transform hover:scale-[1.02] disabled:opacity-70 rounded-2xl flex items-center justify-center gap-2"
+              className="mt-5 w-full bg-brand-600 hover:bg-brand-700 py-3 text-base font-bold text-white shadow-xl transition-transform hover:scale-[1.02] disabled:opacity-70 rounded-2xl flex items-center justify-center gap-2"
             >
               <Camera size={20} />
               <span>Tap to Scan QR</span>
@@ -311,6 +315,11 @@ export const ScanPage = () => {
             <p className="pt-2 text-xs font-semibold text-brand-700">
               Shop identity verified. Spin to receive a server-selected reward.
             </p>
+            {shopId && shopName && (
+              <div className="pt-3">
+                <FollowButton businessId={shopId} shopName={shopName} source="QR" className="w-full" />
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

@@ -11,6 +11,8 @@ import businessProfileRoutes from './business-profile/business-profile.routes';
 import flyerRoutes from './flyer/flyer.routes';
 import couponRoutes from './coupons/coupons.routes';
 import subscriptionRoutes from './payments/payments.routes';
+import reviewRoutes from './reviews/reviews.routes';
+import engagementRoutes from './engagement/engagement.routes';
 
 const apiRoutes = Router();
 
@@ -31,5 +33,8 @@ apiRoutes.use('/business-profile', businessProfileRoutes);
 apiRoutes.use('/flyers', flyerRoutes);
 apiRoutes.use('/coupons', couponRoutes);
 apiRoutes.use('/subscription', subscriptionRoutes);
+apiRoutes.use('/reviews', reviewRoutes);
+// Follows, the customer feed and public shop pages: /shops, /follows, /feed, /followers.
+apiRoutes.use(engagementRoutes);
 
 export default apiRoutes;

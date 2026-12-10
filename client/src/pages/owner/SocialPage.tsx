@@ -17,9 +17,10 @@ import { toast } from 'sonner';
 import { useOwner } from '@/context/OwnerContext';
 import { Button } from '@/components/ui/Button';
 
-const SAMPLE_HASHTAGS = '#LucknowEats #HazratganjCafe #NavratriSpecial #ChaiLovers #EddyDeals';
-const SAMPLE_CAPTION =
-  'Celebrate this festive season at The Royal Chai and Cafe, Hazratganj. Flat 20% OFF festive combos with code NAVRATRI20. Valid 96 hours.';
+const SAMPLE_HASHTAGS = '#ShopLocal #FestiveOffers #EddyDeals';
+/** Example caption for the preview, using the owner's own shop name. */
+const sampleCaption = (shopName: string) =>
+  `Celebrate this festive season at ${shopName || 'our shop'}. Redeem the flyer code in Eddy to unlock a surprise offer. Valid 96 hours.`;
 
 export const SocialPage = () => {
   const {
@@ -29,7 +30,9 @@ export const SocialPage = () => {
     selectFacebookPage,
     updateSocialAutoPublish,
     refreshSocialAccounts,
+    business,
   } = useOwner();
+  const SAMPLE_CAPTION = sampleCaption(business.name);
 
   const [isConnecting, setIsConnecting] = useState<string | null>(null);
   const [autoHashtags, setAutoHashtags] = useState(true);
@@ -170,7 +173,7 @@ export const SocialPage = () => {
       )}
 
       {/* ── Meta status ── */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-md sm:flex-row sm:items-center sm:p-6">
+      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-brand-600 p-5 text-white shadow-md sm:flex-row sm:items-center sm:p-6">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-brand-300">
@@ -304,7 +307,7 @@ export const SocialPage = () => {
                   ? 'border border-slate-200 bg-slate-100 text-slate-600'
                   : socialAccounts.instagram.connected
                   ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                  : 'bg-gradient-to-r from-brand-600 to-rose-600 text-white shadow-sm hover:from-brand-700 hover:to-rose-700'
+                  : 'bg-brand-600 text-white shadow-sm hover:bg-brand-700'
               }`}
             >
               {isConnecting === 'instagram'
@@ -525,7 +528,7 @@ export const SocialPage = () => {
               </button>
             </div>
             <p className="rounded-2xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
-              {SAMPLE_CAPTION} {couponSticker ? 'Code NAVRATRI20 auto-stamped on artwork. ' : ''}
+              {SAMPLE_CAPTION} {couponSticker ? 'Coupon code stamped on the artwork. ' : ''}
               {autoHashtags ? SAMPLE_HASHTAGS : ''}
             </p>
             <div className="flex justify-end gap-2">

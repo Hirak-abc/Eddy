@@ -67,7 +67,6 @@ describe("xAI flyer generation integration", () => {
       businessLocation: "Lucknow",
       sourceImageUrl: "https://images.example.test/shop.jpg",
       couponCode: "ABCD2345",
-      couponDiscountPercent: 5,
     });
 
     expect(result).toMatchObject({
@@ -129,7 +128,6 @@ describe("xAI flyer generation integration", () => {
           businessLocation: "Lucknow",
           sourceImageUrl: "https://images.example.test/shop.jpg",
           couponCode: "ABCD2345",
-          couponDiscountPercent: 3,
         }),
       ).rejects.toMatchObject({ code: "XAI_NOT_CONFIGURED", statusCode: 503 });
     } finally {

@@ -43,8 +43,8 @@ export const RewardsPage = () => {
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
-          <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Redemption Thresholds</span>
-          <div className="text-2xl font-bold text-emerald-600 font-mono">50 – 100 Coins</div>
+          <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Redemption Thresholds</span>
+          <div className="text-2xl font-bold text-brand-600 font-mono">50 – 100 Coins</div>
           <p className="text-[11px] text-slate-400">Min 50 to redeem, max 100 wallet cap</p>
         </div>
 

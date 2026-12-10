@@ -92,6 +92,11 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(body),
     }),
+  put: <T>(endpoint: string, body?: unknown) =>
+    request<T>(endpoint, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
   delete: <T>(endpoint: string) => request<T>(endpoint, { method: 'DELETE' }),
   upload: <T>(endpoint: string, file: File) =>
     request<T>(endpoint, {

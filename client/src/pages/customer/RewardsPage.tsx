@@ -41,7 +41,7 @@ export const CustomerRewardsPage = () => (
         </div>
         <Link
           to="/customer/spin-wheel"
-          className="inline-flex items-center gap-2 rounded-2xl bg-brand-500 px-5 py-2.5 font-bold text-white shadow-lg shadow-brand-500/25 transition-transform hover:scale-105"
+          className="inline-flex items-center gap-2 rounded-2xl bg-brand-500 px-5 py-2.5 font-bold text-white shadow-lg transition-transform hover:scale-105"
         >
           <Sparkles size={18} /> Win more
         </Link>

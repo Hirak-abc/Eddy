@@ -60,7 +60,7 @@ export const SettingsPage = () => {
               onClick={toggleNotifications}
               className={cn(
                 'relative h-7 w-12 shrink-0 rounded-full transition-colors',
-                notifications ? 'bg-emerald-500' : 'bg-slate-300'
+                notifications ? 'bg-brand-600' : 'bg-slate-300'
               )}
             >
               <span
@@ -86,7 +86,7 @@ export const SettingsPage = () => {
           </CardContent>
         </Card>
 
-        <Card className="border-red-200 bg-gradient-to-r from-red-50 to-white transition-shadow hover:shadow-md">
+        <Card className="border-red-200 bg-red-50 transition-shadow hover:shadow-md">
           <CardContent className="flex items-center gap-4 p-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-100 text-red-600">
               <LogOut size={22} />

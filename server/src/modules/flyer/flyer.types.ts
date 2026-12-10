@@ -1,3 +1,5 @@
+import type { CouponOfferType } from "../coupons/coupons.types";
+
 export type FlyerKind = "AUTOMATIC" | "CUSTOM";
 
 /** Owner flyer preferences. autoPublish: schedule new flyers 72h after generation. */
@@ -35,6 +37,8 @@ export interface FlyerRecord {
   caption?: string;
   hashtags: string[];
   couponDiscountPercent?: number;
+  couponOfferType?: CouponOfferType;
+  couponOfferText?: string;
   couponExpiresAt?: string;
   couponClaimedBy?: string;
   couponClaimedByName?: string;
@@ -61,4 +65,8 @@ export interface CreateFlyerInput {
   topic: string;
   language: FlyerLanguage;
   sourceImageUrl: string;
+  /** Owner-chosen coupon; all three omitted = no coupon on this flyer. */
+  couponOfferType?: CouponOfferType;
+  couponDiscountPercent?: number;
+  couponOfferText?: string;
 }

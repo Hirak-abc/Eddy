@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { FlyerLightboxModal } from '@/components/FlyerLightboxModal';
 
 export const PublishedFlyersPage = () => {
-  const { publishedFlyers: flyers } = useOwner();
+  const { publishedFlyers: flyers, business } = useOwner();
   const [selectedFlyer, setSelectedFlyer] = useState<ExtendedFlyer | null>(null);
 
   const publishedFlyers = flyers.filter((f: ExtendedFlyer) => f.status === 'PUBLISHED');
@@ -170,6 +170,7 @@ export const PublishedFlyersPage = () => {
         flyer={selectedFlyer}
         isOpen={!!selectedFlyer}
         onClose={() => setSelectedFlyer(null)}
+        accountName={business.name}
       />
     </div>
   );

@@ -6,6 +6,7 @@ import type { WalletTransaction } from '../types/wallet';
 import { socialService, tokenDaysRemaining, type SocialAccount } from '../services/social.service';
 import { buildSocialCaption, isPublicHttpsImage } from '../lib/social-publish';
 import { flyerService } from '../services/flyer.service';
+import type { OwnerBusiness } from '../services/business.service';
 
 export interface CouponItem {
   id: string;
@@ -66,6 +67,8 @@ export interface OwnerContextType {
   // Business Profile
   business: Business;
   updateBusiness: (updates: Partial<Business>) => void;
+  /** Copies the owner's saved shop (server) over the local copy; the server wins. */
+  syncSavedBusiness: (saved: OwnerBusiness | null) => void;
   updateBusinessImages: (images: BusinessImages) => void;
   /** Saves the 72h auto-publish preference on the server; resolves false on failure. */
   toggleAutoPublish: (enabled?: boolean) => Promise<boolean>;
@@ -146,38 +149,24 @@ export interface OwnerContextType {
 const STORAGE_KEY = 'eddy_owner_state_v1';
 
 // ── Default Mock State ──────────────────────────────────────────────────────────
+// Placeholder until the owner's saved shop loads from the server
+// (syncSavedBusiness). No demo shop data: name, contact and photos start empty.
 const defaultBusiness: Business = {
-  id: 'b_lucknow_cafe',
-  ownerId: 'u_owner_1',
-  name: 'The Royal Chai & Cafe',
-  category: 'Food & Beverages (Cafe & Bakery)',
-  location: 'Hazratganj, Lucknow, Uttar Pradesh',
-  phone: '+91 98765 43210',
-  email: 'contact@royalchaicafe.com',
-  description: 'Artisanal teas, fresh bakery items, and royal Awadhi snacks in the heart of Lucknow.',
-  images: {
-    shop: {
-      url: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
-      storageKey: 'shop_img_1',
-      uploadedAt: '2026-09-01T10:00:00Z',
-    },
-    product: {
-      url: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80',
-      storageKey: 'prod_img_1',
-      uploadedAt: '2026-09-01T10:00:00Z',
-    },
-    item: {
-      url: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80',
-      storageKey: 'item_img_1',
-      uploadedAt: '2026-09-01T10:00:00Z',
-    },
-  },
-  verificationStatus: 'VERIFIED',
+  id: '',
+  ownerId: '',
+  name: '',
+  category: '',
+  location: '',
+  images: {},
+  verificationStatus: 'PENDING',
   autoPublish: true,
   isActive: true,
-  createdAt: '2026-08-15T00:00:00Z',
-  updatedAt: '2026-10-05T00:00:00Z',
+  createdAt: '',
+  updatedAt: '',
 };
+
+// v2: the v1 key held the old demo shop ("The Royal Chai & Cafe"); it is ignored.
+const BUSINESS_STORAGE_KEY = 'eddy_owner_business_v2';
 
 const defaultTrendFlyer: ExtendedFlyer = {
   id: 'flyer_trend_navratri',
@@ -233,7 +222,7 @@ const defaultScheduledFlyers: ExtendedFlyer[] = [
         id: 'v_sched_1',
         flyerId: 'flyer_sched_weekend',
         imageUrl: 'https://images.unsplash.com/photo-1561047029-3000c68339ca?auto=format&fit=crop&w=800&q=80',
-        caption: 'Weekend unwinding starts at The Royal Chai! Special combo @ ₹149 this Saturday & Sunday. ☕🥟',
+        caption: 'Weekend unwinding starts here! Special combo @ ₹149 this Saturday & Sunday. ☕🥟',
         hashtags: ['#WeekendChai', '#LucknowWeekend', '#ChaiTime'],
         createdAt: '2026-10-04T10:00:00Z',
       },
@@ -540,7 +529,7 @@ const OwnerContext = createContext<OwnerContextType | undefined>(undefined);
 export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [business, setBusiness] = useState<Business>(() => {
     try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_business`);
+      const saved = localStorage.getItem(BUSINESS_STORAGE_KEY);
       return saved ? JSON.parse(saved) : defaultBusiness;
     } catch {
       return defaultBusiness;
@@ -652,7 +641,7 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Sync to LocalStorage on state changes
   useEffect(() => {
     try {
-      localStorage.setItem(`${STORAGE_KEY}_business`, JSON.stringify(business));
+      localStorage.setItem(BUSINESS_STORAGE_KEY, JSON.stringify(business));
       localStorage.setItem(`${STORAGE_KEY}_trendFlyer`, JSON.stringify(trendFlyer));
       localStorage.setItem(`${STORAGE_KEY}_scheduledFlyers`, JSON.stringify(scheduledFlyers));
       localStorage.setItem(`${STORAGE_KEY}_publishedFlyers`, JSON.stringify(publishedFlyers));
@@ -681,6 +670,19 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     .reduce((sum, t) => sum + t.amount, 0);
 
   // Business Actions
+  const syncSavedBusiness = useCallback((saved: OwnerBusiness | null) => {
+    setBusiness((prev) => ({
+      ...prev,
+      id: saved?._id ?? '',
+      ownerId: saved?.ownerId ?? '',
+      name: saved?.name ?? '',
+      category: saved?.category ?? '',
+      location: saved?.address ?? '',
+      address: saved?.address ?? '',
+      verificationStatus: saved?.verificationStatus ?? 'PENDING',
+    }));
+  }, []);
+
   const updateBusiness = (updates: Partial<Business>) => {
     setBusiness((prev) => ({ ...prev, ...updates, updatedAt: new Date().toISOString() }));
   };
@@ -1056,6 +1058,7 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       value={{
         business,
         updateBusiness,
+        syncSavedBusiness,
         updateBusinessImages,
         toggleAutoPublish,
         trendFlyer,

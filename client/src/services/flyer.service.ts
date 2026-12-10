@@ -1,5 +1,15 @@
 import { api } from "./api";
 
+/** What the owner picks for a flyer's coupon (server validates it again). */
+export type FlyerCouponOffer =
+  | { type: "PERCENT"; percent: 3 | 5 | 10 }
+  | { type: "FREE_ITEM"; item?: string }
+  | { type: "CUSTOM"; text: string };
+
+export type FlyerCouponChoice =
+  | { enabled: false }
+  | { enabled: true; offer: FlyerCouponOffer };
+
 export type FlyerLanguage = "HINDI" | "ENGLISH" | "HINGLISH";
 export type FlyerStatus =
   | "QUEUED"
@@ -22,6 +32,8 @@ export interface Flyer {
   caption?: string;
   hashtags: string[];
   couponDiscountPercent?: number;
+  couponOfferType?: "PERCENT" | "FREE_ITEM" | "CUSTOM";
+  couponOfferText?: string;
   couponExpiresAt?: string;
   scheduledAt?: string;
   socialPostId?: string;
@@ -57,6 +69,7 @@ export const flyerService = {
     topic: string;
     language: FlyerLanguage;
     imageUrl: string;
+    coupon: FlyerCouponChoice;
   }) => api.post<{ flyer: { id: string } }>("/flyers/generate", body),
 
   schedule: (id: string, scheduledAt: string) =>

@@ -9,9 +9,9 @@ export const ShopDiscoveryPage = () => {
       highlight="Coming Soon"
       description="We're curating a smarter way to find nearby shops — personalised picks, live offers and Eddy Coin deals tuned to your taste. Hang tight!"
       icon={Search}
-      accentFrom="from-teal-600"
-      accentTo="to-emerald-500"
-      glowColor="bg-emerald-500/20"
+      accentFrom="from-brand-600"
+      accentTo="to-brand-500"
+      glowColor="bg-brand-500/20"
       features={['Personalised Picks', 'Live Offers', 'Coin Deals', 'Shop Categories']}
       backTo="/customer/home"
       backLabel="Back to Home"

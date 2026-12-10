@@ -14,9 +14,10 @@ import { Link } from "react-router-dom";
 import { Panel } from "@/components/ui/Panel";
 import { ROUTES } from "@/lib/constants";
 import { cn, formatCurrency, formatRelativeTime } from "@/lib/utils";
-import type {
-	CouponBalanceTransaction,
-	CouponUseRequest,
+import {
+	type CouponBalanceTransaction,
+	type CouponUseRequest,
+	describeTransactionOffer,
 } from "@/services/coupon.service";
 import type { Flyer } from "@/services/flyer.service";
 import type { Redemption } from "@/services/redemption.service";
@@ -142,7 +143,10 @@ export const RecentActivity = ({
 				id: `coupon-tx-${t.id}`,
 				at: t.createdAt,
 				title: "Coupon redeemed",
-				detail: `${t.discountPercent}% off · bill ${formatCurrency(t.billAmount)}`,
+				detail:
+					t.billAmount !== undefined
+						? `${describeTransactionOffer(t)} · bill ${formatCurrency(t.billAmount)}`
+						: describeTransactionOffer(t),
 				href: ROUTES.OWNER_COUPONS,
 				icon: Ticket,
 				tone: "success" as const,

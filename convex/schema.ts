@@ -339,6 +339,14 @@ export default defineSchema({
     hashtags: v.array(v.string()),
     couponCodeHash: v.optional(v.string()),
     couponDiscountPercent: v.optional(v.number()),
+    /**
+     * Owner-chosen offer, set when the flyer is queued. Missing on flyers
+     * without a coupon; older coupon flyers have only couponDiscountPercent.
+     */
+    couponOfferType: v.optional(
+      v.union(v.literal("PERCENT"), v.literal("FREE_ITEM"), v.literal("CUSTOM")),
+    ),
+    couponOfferText: v.optional(v.string()),
     couponExpiresAt: v.optional(v.string()),
     couponClaimedBy: v.optional(v.string()),
     couponClaimedByName: v.optional(v.string()),
@@ -364,6 +372,35 @@ export default defineSchema({
     .index("by_status_created", ["status", "createdAt"])
     .index("by_coupon_hash", ["couponCodeHash"])
     .index("by_claimed_customer", ["couponClaimedBy"]),
+
+  /** A customer following a shop (from a QR scan or the shop's link). */
+  follows: defineTable({
+    customerId: v.string(),
+    businessId: v.string(),
+    ownerId: v.string(),
+    source: v.union(v.literal("QR"), v.literal("LINK")),
+    createdAt: v.string(),
+  })
+    .index("by_customer_business", ["customerId", "businessId"])
+    .index("by_customer", ["customerId"])
+    .index("by_business", ["businessId"]),
+
+  /**
+   * Customer reviews, one per verified QR scan. The shop and owner come from
+   * the scan, never from the client.
+   */
+  reviews: defineTable({
+    scanId: v.id("qrScans"),
+    businessId: v.string(),
+    ownerId: v.string(),
+    customerId: v.string(),
+    customerName: v.string(),
+    rating: v.number(), // 1–5
+    comment: v.optional(v.string()),
+    createdAt: v.string(),
+  })
+    .index("by_scan", ["scanId"])
+    .index("by_owner_created", ["ownerId", "createdAt"]),
 
   /**
    * Owner subscription. Only the server writes it, after Razorpay verifies the
@@ -413,9 +450,14 @@ export default defineSchema({
     ownerClerkId: v.string(),
     customerClerkId: v.string(),
     flyerId: v.id("flyers"),
-    billAmount: v.number(),
-    discountPercent: v.number(),
+    // Percentage offers record the bill; free-item/custom offers do not.
+    billAmount: v.optional(v.number()),
+    discountPercent: v.optional(v.number()),
     discountAmount: v.number(),
+    offerType: v.optional(
+      v.union(v.literal("PERCENT"), v.literal("FREE_ITEM"), v.literal("CUSTOM")),
+    ),
+    offerText: v.optional(v.string()),
     createdAt: v.string(),
   })
     .index("by_owner", ["ownerClerkId"])

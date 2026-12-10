@@ -98,14 +98,7 @@ export const BusinessProfilePage = () => {
     };
   }, [business.id, updateBusinessImages]);
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors, isSubmitting },
-  } = useForm<BusinessProfileFormData>({
-    resolver: zodResolver(businessProfileSchema),
-    defaultValues: {
+  const formDefaults = (): BusinessProfileFormData => ({
       name: business.name,
       category: [
         'Cafe & Bakery',
@@ -126,11 +119,26 @@ export const BusinessProfilePage = () => {
         'Medical and Health',
       ].includes(business.category) ? '' : business.category,
       location: business.location,
-      phone: business.phone || '9876543210',
-      email: business.email || 'owner@royalchaicafe.com',
-      description: business.description || 'Authentic Masala Chai, artisanal samosas and premium bakery treats crafted with fresh local ingredients.',
-    },
+      phone: business.phone || '',
+      email: business.email || '',
+      description: business.description || '',
   });
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm<BusinessProfileFormData>({
+    resolver: zodResolver(businessProfileSchema),
+    defaultValues: formDefaults(),
+  });
+
+  // The saved shop can arrive after this page opens; fill the form once it does.
+  useEffect(() => {
+    if (business.id && !isDirty) reset(formDefaults());
+  }, [business.id]);
 
   const handleSaveDetails = async (data: BusinessProfileFormData) => {
     const details = {
@@ -345,7 +353,7 @@ export const BusinessProfilePage = () => {
               <form onSubmit={handleSubmit(handleSaveDetails)} className="space-y-5">
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Business Name</label>
-                  <Input {...register('name')} placeholder="e.g. The Royal Chai and Cafe" className="text-sm font-medium" />
+                  <Input {...register('name')} placeholder="Your shop's name" className="text-sm font-medium" />
                   {errors.name && <p className="mt-1 text-xs text-rose-500">{errors.name.message}</p>}
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -555,7 +563,7 @@ export const BusinessProfilePage = () => {
               </div>
 
               <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-xs">
-                <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 p-3 font-bold text-slate-950 shadow-sm">
+                <div className="flex items-center justify-between rounded-xl bg-brand-600 p-3 font-bold text-white">
                   <div>
                     <div className="text-[11px] uppercase tracking-wide opacity-90">Daily Visit Bonus</div>
                     <div className="text-sm font-bold">+10 Eddy Coins</div>

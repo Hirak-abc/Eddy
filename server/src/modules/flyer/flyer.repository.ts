@@ -30,6 +30,9 @@ const createQueued = makeFunctionReference<
     topic: string;
     language: "HINDI" | "ENGLISH" | "HINGLISH";
     sourceImageUrl: string;
+    couponOfferType?: "PERCENT" | "FREE_ITEM" | "CUSTOM";
+    couponDiscountPercent?: number;
+    couponOfferText?: string;
     serverSecret: string;
   },
   string
@@ -48,9 +51,8 @@ const markGenerated = makeFunctionReference<
     imageUrl: string;
     caption: string;
     hashtags: string[];
-    couponCodeHash: string;
-    couponDiscountPercent: number;
-    couponExpiresAt: string;
+    couponCodeHash?: string;
+    couponExpiresAt?: string;
     scheduledAt?: string;
     serverSecret: string;
   },
@@ -195,9 +197,8 @@ export const FLYER_REPOSITORY = {
     imageUrl: string;
     caption: string;
     hashtags: string[];
-    couponCodeHash: string;
-    couponDiscountPercent: number;
-    couponExpiresAt: string;
+    couponCodeHash?: string;
+    couponExpiresAt?: string;
     scheduledAt?: string;
   }): Promise<void> => {
     await requireConvex().mutation(markGenerated, {

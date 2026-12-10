@@ -209,7 +209,7 @@ export const QRPage = () => {
       ) : (
         <>
           <div className="mx-auto grid w-full max-w-2xl gap-6">
-            <Card className="overflow-hidden border-slate-200 shadow-xl shadow-brand-950/5">
+            <Card className="overflow-hidden border-slate-200 shadow-xl">
               <CardContent className="space-y-6 p-5 sm:p-8">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -230,8 +230,8 @@ export const QRPage = () => {
 
                 {shopUrl && qrPng ? (
                   <>
-                    <div id="eddy-standee" className="mx-auto flex max-w-sm flex-col items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-br from-brand-600 to-brand-700 p-7 text-center text-white shadow-2xl shadow-brand-950/25 ring-1 ring-brand-950/5 print:border-0 print:bg-white print:text-black print:shadow-none print:ring-0">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-2xl font-bold shadow-lg shadow-brand-950/40 ring-1 ring-white/20">E</div>
+                    <div id="eddy-standee" className="mx-auto flex max-w-sm flex-col items-center gap-4 rounded-3xl border border-white/10 bg-brand-600 p-7 text-center text-white shadow-2xl ring-1 ring-brand-950/5 print:border-0 print:bg-white print:text-black print:shadow-none print:ring-0">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-2xl font-bold shadow-lg ring-1 ring-white/20">E</div>
                       <div>
                         <p className="text-3xl font-bold tracking-tight">Eddy</p>
                         <h3 className="mt-2 text-lg font-bold">{business.name}</h3>

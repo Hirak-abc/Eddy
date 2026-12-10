@@ -133,21 +133,21 @@ body {
 	--radius: 0.75rem;
 }
 
-/* Customer app: green accent (rewards, coins, growth). */
+/* Customer app: jade / teal-green accent. Primary = 600 #0F766E. */
 .theme-customer {
-	--background: #f6f8f7;
+	--background: #f5f8f8;
 	--foreground: #0f172a;
-	--brand-50: 236 253 245;
-	--brand-100: 209 250 229;
-	--brand-200: 167 243 208;
-	--brand-300: 110 231 183;
-	--brand-400: 52 211 153;
-	--brand-500: 16 185 129;
-	--brand-600: 5 150 105;
-	--brand-700: 4 120 87;
-	--brand-800: 6 95 70;
-	--brand-900: 6 78 59;
-	--brand-950: 2 44 34;
+	--brand-50: 238 248 246;
+	--brand-100: 210 238 234;
+	--brand-200: 166 220 212;
+	--brand-300: 111 195 183;
+	--brand-400: 59 165 151;
+	--brand-500: 23 139 126;
+	--brand-600: 15 118 110;
+	--brand-700: 12 95 89;
+	--brand-800: 11 76 72;
+	--brand-900: 10 63 60;
+	--brand-950: 4 37 35;
 }
 
 /* Marketing site: the logo's indigo, white canvas. */
@@ -168,7 +168,7 @@ body {
 	color: var(--foreground);
 }
 
-/* Business Owner workspace: indigo accent, neutral canvas, tighter geometry. */
+/* Business Owner workspace: ink navy accent, neutral canvas, tighter geometry. Primary = 600 #1F3A5F. */
 .theme-owner {
 	--background: #f8fafc;
 	--foreground: #172033;
@@ -176,17 +176,65 @@ body {
 	--card-foreground: #172033;
 	--muted-foreground: #64748b;
 	--border: #e2e8f0;
-	--brand-50: 238 242 255;
-	--brand-100: 224 231 255;
-	--brand-200: 199 210 254;
-	--brand-300: 165 180 252;
-	--brand-400: 129 140 248;
-	--brand-500: 99 102 241;
-	--brand-600: 79 70 229;
-	--brand-700: 67 56 202;
-	--brand-800: 55 48 163;
-	--brand-900: 49 46 129;
-	--brand-950: 30 27 75;
+	--brand-50: 238 242 247;
+	--brand-100: 220 228 238;
+	--brand-200: 188 202 220;
+	--brand-300: 143 166 194;
+	--brand-400: 95 125 163;
+	--brand-500: 59 91 133;
+	--brand-600: 31 58 95;
+	--brand-700: 23 44 73;
+	--brand-800: 18 35 58;
+	--brand-900: 14 27 45;
+	--brand-950: 9 18 31;
 	--radius: 0.375rem;
 	color: var(--foreground);
+}
+
+/* ── Coupon gift reveal ─────────────────────────────────────────────────────── */
+@keyframes gift-pop {
+	0% { transform: scale(0.4); opacity: 0; }
+	70% { transform: scale(1.08); opacity: 1; }
+	100% { transform: scale(1); opacity: 1; }
+}
+@keyframes gift-shake {
+	0%, 100% { transform: rotate(0deg); }
+	10% { transform: rotate(-7deg); }
+	20% { transform: rotate(7deg); }
+	30% { transform: rotate(-10deg) scale(1.03); }
+	40% { transform: rotate(10deg) scale(1.03); }
+	50% { transform: rotate(-8deg); }
+	60% { transform: rotate(8deg); }
+	70% { transform: rotate(-4deg); }
+	80% { transform: rotate(4deg); }
+}
+@keyframes gift-lid-off {
+	0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+	100% { transform: translate(48px, -150px) rotate(38deg); opacity: 0; }
+}
+@keyframes gift-box-away {
+	0% { transform: translateY(0) scale(1); opacity: 1; }
+	100% { transform: translateY(48px) scale(0.85); opacity: 0; }
+}
+@keyframes gift-offer-in {
+	0% { transform: translateY(40px) scale(0.6); opacity: 0; }
+	60% { transform: translateY(-6px) scale(1.05); opacity: 1; }
+	100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes gift-confetti {
+	0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+	100% { transform: translate(var(--confetti-x), var(--confetti-y)) rotate(var(--confetti-r)); opacity: 0; }
+}
+.gift-pop { animation: gift-pop 0.35s ease-out both; }
+.gift-shake { animation: gift-shake 0.6s ease-in-out 0.35s 2 both; transform-origin: 50% 90%; }
+.gift-lid-off { animation: gift-lid-off 0.55s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.gift-box-away { animation: gift-box-away 0.45s ease-in 0.2s both; }
+.gift-offer-in { animation: gift-offer-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.15s both; }
+.gift-confetti { animation: gift-confetti 1.3s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+	.gift-pop, .gift-shake, .gift-lid-off, .gift-box-away, .gift-offer-in, .gift-confetti {
+		animation: none !important;
+	}
+	.gift-confetti { display: none; }
 }

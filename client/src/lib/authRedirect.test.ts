@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveAuthFlowRole } from './authRedirect';
+import { consumeAuthRedirect, rememberAuthRedirect, resolveAuthFlowRole } from './authRedirect';
 
 describe('resolveAuthFlowRole', () => {
   it('prefers the explicitly requested role to stale session data', () => {
@@ -14,5 +14,24 @@ describe('resolveAuthFlowRole', () => {
 
   it('defaults invalid or missing role values to owner', () => {
     expect(resolveAuthFlowRole('ADMIN', 'ADMIN', true)).toBe('OWNER');
+  });
+});
+
+describe('consumeAuthRedirect', () => {
+  const store = new Map<string, string>();
+  globalThis.sessionStorage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+    removeItem: (key: string) => void store.delete(key),
+  } as Storage;
+
+  it('returns a customer to the shop page they tried to follow', () => {
+    rememberAuthRedirect('/shop/abc123');
+    expect(consumeAuthRedirect('CUSTOMER')).toBe('/shop/abc123');
+  });
+
+  it('does not send an owner to a customer or shop page', () => {
+    rememberAuthRedirect('/shop/abc123');
+    expect(consumeAuthRedirect('OWNER')).toBeNull();
   });
 });

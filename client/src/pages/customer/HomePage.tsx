@@ -1,11 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { QrCode, Sparkles, Search, Wallet, ChevronRight, Flame, MapPin, Star } from 'lucide-react';
+import { QrCode, Sparkles, Search, Wallet, ChevronRight, Flame, Loader2, MapPin, Store } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
-import { SHOPS } from '@/data/shops';
 import { useCustomerStreak } from '@/hooks/useCustomerStreak';
 import { useCustomerWallet } from '@/hooks/useCustomerWallet';
-
-const NEARBY = SHOPS.slice(0, 3);
+import { businessService, type ShopSummary } from '@/services/business.service';
 
 const greeting = () => {
   const hour = new Date().getHours();
@@ -17,6 +16,17 @@ const greeting = () => {
 export const HomePage = () => {
   const { wallet, isLoading, error } = useCustomerWallet();
   const { streak } = useCustomerStreak();
+  const [shops, setShops] = useState<ShopSummary[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    businessService.getActiveShops().then((response) => {
+      if (!cancelled) setShops(response.success && response.data ? response.data : []);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const streakDays = streak?.currentStreak ?? 0;
   const streakLabel = !streak
     ? 'Daily scan streak'
@@ -63,7 +73,7 @@ export const HomePage = () => {
         <div className="flex flex-wrap gap-3 pt-1">
           <Link
             to="/customer/scan"
-            className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 font-bold text-brand-700 shadow-lg shadow-brand-900/20 transition-colors hover:bg-brand-50"
+            className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 font-bold text-brand-700 shadow-lg transition-colors hover:bg-brand-50"
           >
             <QrCode size={18} /> Scan QR
           </Link>
@@ -99,42 +109,45 @@ export const HomePage = () => {
     {/* Nearby shops */}
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-slate-900">Shops near you</h2>
+        <h2 className="text-lg font-bold text-slate-900">Shops on Eddy</h2>
         <Link
-          to="/customer/discover"
+          to="/customer/following"
           className="inline-flex items-center gap-1 text-sm font-bold text-brand-600 hover:text-brand-700"
         >
-          View all <ChevronRight size={16} />
+          Your feed <ChevronRight size={16} />
         </Link>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {NEARBY.map((shop) => (
-          <Link key={shop.id} to={`/shop/${shop.id}`}>
-            <Card className="group overflow-hidden transition-all hover:-translate-y-1 hover:shadow-xl">
-              <div className="relative h-32 overflow-hidden">
-                <img
-                  src={shop.image}
-                  alt={shop.name}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
-                <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
-                  <Star size={11} className="fill-amber-400 text-amber-400" />
-                  {shop.rating.toFixed(1)}
-                </span>
-              </div>
-              <CardContent className="p-4">
-                <p className="truncate text-sm font-bold text-slate-900">{shop.name}</p>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
-                  <MapPin size={12} />
-                  {shop.area} · {shop.distanceKm.toFixed(1)} km
-                </p>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
+      {shops === null ? (
+        <div className="flex justify-center py-8 text-slate-400">
+          <Loader2 size={22} className="animate-spin" />
+        </div>
+      ) : shops.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+          No shops on Eddy yet. Scan a shop's QR to get started.
+        </p>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {shops.slice(0, 3).map((shop) => (
+            <Link key={shop.businessId} to={`/shop/${encodeURIComponent(shop.businessId)}`}>
+              <Card className="h-full transition-colors hover:border-brand-200">
+                <CardContent className="flex items-center gap-3 p-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                    <Store size={20} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-slate-900">{shop.name}</p>
+                    <p className="truncate text-xs text-slate-500">{shop.category}</p>
+                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-400">
+                      <MapPin size={11} className="shrink-0" />
+                      <span className="truncate">{shop.address}</span>
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   </div>
   );

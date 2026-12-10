@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
 import {
@@ -49,6 +49,13 @@ export const SettingsPage = () => {
   const [operatingHours, setOperatingHours] = useState(business?.hours || '');
   const [profileSaving, setProfileSaving] = useState(false);
   const [autoPublishSaving, setAutoPublishSaving] = useState(false);
+
+  // The saved shop can load after this page opens; show it once it arrives.
+  useEffect(() => {
+    if (!business.id) return;
+    setBusinessName(business.name);
+    setAddress(business.address || business.location || '');
+  }, [business.id]);
 
   const handleProfileSave = async () => {
     if (!businessName.trim()) {

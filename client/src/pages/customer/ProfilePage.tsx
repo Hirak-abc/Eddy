@@ -79,7 +79,7 @@ export const ProfilePage = () => {
         <CardContent className="space-y-5 p-6">
           <div className="-mt-14 flex items-end gap-4">
             <div className="relative shrink-0">
-              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-gradient-to-br from-brand-400 to-brand-600 text-3xl font-bold text-white shadow-lg">
+              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-brand-600 text-3xl font-bold text-white shadow-lg">
                 {photoUrl ? (
                   <img src={photoUrl} alt="Customer profile photo" className="h-full w-full object-cover" />
                 ) : (
