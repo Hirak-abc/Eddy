@@ -9,12 +9,12 @@ import { notifyWalletUpdated } from '@/services/wallet.service';
 import { toast } from 'sonner';
 
 const REWARDS = [
-  // Jade shades from the customer theme (light → dark).
-  { coins: 2, center: 36, color: '#D2EEEA', textColor: '#0A3F3C' },
-  { coins: 3, center: 108, color: '#6FC3B7', textColor: '#042523' },
-  { coins: 4, center: 180, color: '#178B7E', textColor: '#ffffff' },
-  { coins: 5, center: 252, color: '#0C5F59', textColor: '#ffffff' },
-  { coins: 10, center: 324, color: '#0A3F3C', textColor: '#ffffff' },
+  // Navy shades from the customer theme (light → dark).
+  { coins: 2, center: 36, color: '#DCE4EE', textColor: '#0E1B2D' },
+  { coins: 3, center: 108, color: '#8FA6C2', textColor: '#09121F' },
+  { coins: 4, center: 180, color: '#3B5B85', textColor: '#ffffff' },
+  { coins: 5, center: 252, color: '#172C49', textColor: '#ffffff' },
+  { coins: 10, center: 324, color: '#0E1B2D', textColor: '#ffffff' },
 ];
 
 const wheelGradient = `conic-gradient(${REWARDS.map((reward, index) =>

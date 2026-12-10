@@ -133,21 +133,21 @@ body {
 	--radius: 0.75rem;
 }
 
-/* Customer app: jade / teal-green accent. Primary = 600 #0F766E. */
+/* Customer app: same ink navy accent as the owner workspace. Primary = 600 #1F3A5F. */
 .theme-customer {
-	--background: #f5f8f8;
-	--foreground: #0f172a;
-	--brand-50: 238 248 246;
-	--brand-100: 210 238 234;
-	--brand-200: 166 220 212;
-	--brand-300: 111 195 183;
-	--brand-400: 59 165 151;
-	--brand-500: 23 139 126;
-	--brand-600: 15 118 110;
-	--brand-700: 12 95 89;
-	--brand-800: 11 76 72;
-	--brand-900: 10 63 60;
-	--brand-950: 4 37 35;
+	--background: #f8fafc;
+	--foreground: #172033;
+	--brand-50: 238 242 247;
+	--brand-100: 220 228 238;
+	--brand-200: 188 202 220;
+	--brand-300: 143 166 194;
+	--brand-400: 95 125 163;
+	--brand-500: 59 91 133;
+	--brand-600: 31 58 95;
+	--brand-700: 23 44 73;
+	--brand-800: 18 35 58;
+	--brand-900: 14 27 45;
+	--brand-950: 9 18 31;
 }
 
 /* Marketing site: the logo's indigo, white canvas. */
