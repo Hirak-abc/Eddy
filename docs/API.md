@@ -242,7 +242,10 @@ are returned as `PERCENT`.
 Request body: `{"code":"AB12CD34"}`. An atomic claim assigns the code to the
 first customer to redeem it and returns the coupon, including its `offer`, in
 `data.coupon`. The customer app reveals the offer with a gift-box animation.
-Invalid, expired, or already-claimed codes are rejected.
+Each code works once. Invalid or expired codes are rejected. If another
+customer already claimed the code, the claim fails with
+`409 COUPON_ALREADY_CLAIMED` ("This code has already been used."). If the same
+customer enters it again, it fails with `409 COUPON_ALREADY_YOURS`.
 
 ### List the customer's available coupons
 
