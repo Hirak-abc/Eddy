@@ -50,11 +50,12 @@ export const CompleteSignupPage = () => {
         }
         const redirectTo = consumeAuthRedirect(resolvedRole);
         clearAuthFlowState();
+        // A new owner has no shop yet, so they always start by filling in the business profile.
         navigate(
-          redirectTo
-            ?? (resolvedRole === 'OWNER' || resolvedRole === 'ADMIN'
-              ? ROUTES.OWNER_DASHBOARD
-              : ROUTES.CUSTOMER_HOME),
+          resolvedRole === 'OWNER'
+            ? ROUTES.OWNER_PROFILE
+            : redirectTo
+              ?? (resolvedRole === 'ADMIN' ? ROUTES.OWNER_DASHBOARD : ROUTES.CUSTOMER_HOME),
           {
             replace: true,
           },

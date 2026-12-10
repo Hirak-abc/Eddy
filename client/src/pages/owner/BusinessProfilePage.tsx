@@ -301,9 +301,7 @@ export const BusinessProfilePage = () => {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="mb-1 flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">Settings and Presence</span>
-            <span className="text-slate-300">•</span>
-            <span className="text-xs font-medium text-slate-500">Store Profile</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">Business Profile</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Business Profile and Storefront
