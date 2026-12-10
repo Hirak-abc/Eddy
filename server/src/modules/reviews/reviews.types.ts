@@ -15,6 +15,15 @@ export interface OwnerReview {
   createdAt: string;
 }
 
+export interface CustomerReview {
+  id: string;
+  businessId: string;
+  businessName: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+}
+
 export interface ScanReviewStatus {
   id: string;
   rating: number;

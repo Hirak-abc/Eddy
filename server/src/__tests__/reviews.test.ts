@@ -68,3 +68,11 @@ describe("owner reviews", () => {
     expect(list).toHaveBeenCalledWith("owner-1");
   });
 });
+
+describe("customer reviews", () => {
+  it("lists only the signed-in customer's own reviews", async () => {
+    const list = vi.spyOn(REVIEWS_REPOSITORY, "listForCustomer").mockResolvedValue([]);
+    await REVIEWS_SERVICE.listForCustomer("user_1");
+    expect(list).toHaveBeenCalledWith("user_1");
+  });
+});

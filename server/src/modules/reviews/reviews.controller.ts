@@ -23,6 +23,15 @@ export const REVIEWS_CONTROLLER = {
     }
   },
 
+  listMine: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const reviews = await REVIEWS_SERVICE.listForCustomer(req.user!.id);
+      return res.status(200).json({ success: true, data: { reviews }, error: null });
+    } catch (error) {
+      return next(error);
+    }
+  },
+
   listForOwner: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const reviews = await REVIEWS_SERVICE.listForOwner(req.user!.id);

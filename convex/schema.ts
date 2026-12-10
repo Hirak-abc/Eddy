@@ -400,7 +400,8 @@ export default defineSchema({
     createdAt: v.string(),
   })
     .index("by_scan", ["scanId"])
-    .index("by_owner_created", ["ownerId", "createdAt"]),
+    .index("by_owner_created", ["ownerId", "createdAt"])
+    .index("by_customer_created", ["customerId", "createdAt"]),
 
   /**
    * Owner subscription. Only the server writes it, after Razorpay verifies the

@@ -2,7 +2,6 @@ import {
 	History,
 	Home,
 	QrCode,
-	ScanLine,
 	Search,
 	Settings,
 	Star,
@@ -12,8 +11,6 @@ import {
 	Wallet,
 	Zap,
 } from "lucide-react";
-import { Link } from "react-router-dom";
-import { MAX_DAILY_SCANS } from "@/lib/constants";
 import { AppSidebar } from "./navigation/AppSidebar";
 import { MobileTabBar } from "./navigation/MobileTabBar";
 import type { NavItem, NavSection } from "./navigation/types";
@@ -45,7 +42,6 @@ const items = {
 		name: "Following",
 		path: "/customer/following",
 		icon: UserCheck,
-		badge: "Soon",
 	},
 	streak: {
 		name: "Streak",
@@ -56,7 +52,6 @@ const items = {
 		name: "Reviews",
 		path: "/customer/review-rating",
 		icon: Star,
-		badge: "Soon",
 	},
 	settings: { name: "Settings", path: "/customer/settings", icon: Settings },
 } satisfies Record<string, NavItem>;
@@ -76,29 +71,11 @@ const sections: NavSection[] = [
 
 const tabs: NavItem[] = [items.home, items.wallet, items.scan, items.coupons];
 
-const ScanCard = () => (
-	<div className="rounded-2xl bg-brand-600 p-4 text-white">
-		<div className="flex items-center gap-2 text-sm font-semibold">
-			<ScanLine size={16} /> {MAX_DAILY_SCANS} scans a day
-		</div>
-		<p className="mt-1 text-xs leading-relaxed text-brand-100">
-			Scan shop QR codes to earn coins and unlock spins.
-		</p>
-		<Link
-			to="/customer/scan"
-			className="mt-3 block rounded-xl bg-white py-2 text-center text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50"
-		>
-			Scan now
-		</Link>
-	</div>
-);
-
 /** Desktop sidebar for the Customer app. */
 export const CustomerSidebar = () => (
 	<AppSidebar
 		homePath="/customer/home"
 		sections={sections}
-		footer={<ScanCard />}
 	/>
 );
 
