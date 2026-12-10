@@ -5,11 +5,13 @@ import {
 	CustomerSidebar,
 } from "../components/CustomerSidebar";
 import { BrandMark } from "../components/navigation/BrandMark";
+import { useApplyColorMode } from "../hooks/useColorMode";
 import { useCustomerWallet } from "../hooks/useCustomerWallet";
 import { useProfilePhoto } from "../hooks/useProfilePhoto";
 import { ROUTES } from "../lib/constants";
 
 export const CustomerLayout = () => {
+	useApplyColorMode();
 	const { photoUrl } = useProfilePhoto();
 	const { wallet, isLoading } = useCustomerWallet();
 
