@@ -1,6 +1,7 @@
 import { AppError } from "../../utils/errors";
+import { isOpenAt } from "../business/business.hours";
 import { ENGAGEMENT_REPOSITORY } from "./engagement.repository";
-import type { FollowSource } from "./engagement.types";
+import type { FollowSource, PublicShopView } from "./engagement.types";
 
 const knownErrors: Record<string, { message: string; status: number }> = {
   SHOP_NOT_FOUND: { message: "This shop could not be found.", status: 404 },
@@ -18,10 +19,13 @@ const shopNotFound = () =>
   new AppError("SHOP_NOT_FOUND", knownErrors.SHOP_NOT_FOUND.message, 404);
 
 export const ENGAGEMENT_SERVICE = {
-  getPublicShop: async (businessId: string) => {
+  getPublicShop: async (businessId: string, now: Date = new Date()): Promise<PublicShopView> => {
     const shop = await ENGAGEMENT_REPOSITORY.getPublicShop(businessId);
     if (!shop) throw shopNotFound();
-    return shop;
+    return {
+      ...shop,
+      openNow: shop.openingHours ? isOpenAt(shop.openingHours, now) : null,
+    };
   },
 
   getFollowState: async (customerId: string, businessId: string) => {

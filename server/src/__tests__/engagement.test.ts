@@ -13,6 +13,7 @@ const shop: PublicShop = {
   name: "Corner Bakery",
   category: "Bakery",
   address: "MG Road",
+  openingHours: null,
   photoUrl: null,
   followerCount: 3,
   following: true,

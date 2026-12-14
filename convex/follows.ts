@@ -85,6 +85,7 @@ export const getPublicShop = query({
       name: business.name,
       category: business.category,
       address: business.address,
+      openingHours: business.openingHours ?? null,
       photoUrl: await shopPhotoUrl(ctx, business.ownerId),
       followerCount: await countFollowers(ctx, businessId),
       following,

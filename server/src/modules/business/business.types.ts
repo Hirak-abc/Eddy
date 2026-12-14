@@ -1,3 +1,5 @@
+import type { OpeningHours } from './business.hours';
+
 export interface Business {
   _id: string;
   ownerId: string;
@@ -7,6 +9,8 @@ export interface Business {
   qrToken: string;
   qrEnabled: boolean;
   verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED';
+  /** Missing until the owner saves their timings. */
+  openingHours?: OpeningHours;
   createdAt: string;
   updatedAt: string;
 }

@@ -11,9 +11,9 @@ import {
   Save,
   Eye,
   QrCode,
-  Star,
   Copy,
   RotateCcw,
+  Store,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -22,6 +22,14 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { businessService, notifyBusinessProfileUpdated } from '@/services/business.service';
 import { api } from '@/services/api';
+import {
+  type OpeningHours,
+  WEEK_ORDER,
+  dayLabel,
+  describeHours,
+  formatShopTime,
+  isOpenNowPreview,
+} from '@/lib/openingHours';
 import type { BusinessImages, StoredImage } from '@/types';
 
 const businessProfileSchema = z.object({
@@ -47,6 +55,17 @@ type ImageSlot = keyof BusinessImages;
 
 const imageSlots: ImageSlot[] = ['shop', 'product', 'item'];
 
+/** Starting point for owners who have not saved timings yet. */
+const DEFAULT_HOURS: OpeningHours = { days: [0, 1, 2, 3, 4, 5, 6], openTime: '10:00', closeTime: '20:00' };
+
+/** Empty slot: shown instead of a stock photo so owners can see what is missing. */
+const PhotoPlaceholder = ({ label }: { label?: string }) => (
+  <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-brand-700 text-brand-200">
+    <Store size={22} />
+    {label && <span className="text-[10px] font-semibold">{label}</span>}
+  </div>
+);
+
 export const BusinessProfilePage = () => {
   const { business, updateBusiness, updateBusinessImages } = useOwner();
   const [activeTab, setActiveTab] = useState<'details' | 'images' | 'hours'>('details');
@@ -58,13 +77,15 @@ export const BusinessProfilePage = () => {
   >('HINGLISH');
 
   const [images, setImages] = useState({
-    shop: business.images?.shop?.url || 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&auto=format&fit=crop&q=80',
-    product: business.images?.product?.url || 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=800&auto=format&fit=crop&q=80',
-    item: business.images?.item?.url || 'https://images.unsplash.com/photo-1561047029-3000c68339ca?w=800&auto=format&fit=crop&q=80',
+    shop: business.images?.shop?.url || '',
+    product: business.images?.product?.url || '',
+    item: business.images?.item?.url || '',
   });
 
-  const [hours, setHours] = useState({ openTime: '10:00 AM', closeTime: '11:00 PM', workingDays: 'Monday - Sunday' });
-  const [previewMenu, setPreviewMenu] = useState(false);
+  const [hours, setHours] = useState<OpeningHours>(DEFAULT_HOURS);
+  const [savedHours, setSavedHours] = useState<OpeningHours | null>(null);
+  const [isSavingHours, setIsSavingHours] = useState(false);
+  const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     let active = true;
@@ -97,6 +118,63 @@ export const BusinessProfilePage = () => {
       active = false;
     };
   }, [business.id, updateBusinessImages]);
+
+  // Load saved timings so the form and Open/Closed status reflect reality.
+  useEffect(() => {
+    let active = true;
+    void businessService.getMine().then((response) => {
+      const saved = response.success ? response.data?.openingHours : undefined;
+      if (active && saved) {
+        setSavedHours(saved);
+        setHours(saved);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [business.id]);
+
+  // Keep the Open/Closed preview current while the page stays open.
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const toggleDay = (day: number) =>
+    setHours((current) => ({
+      ...current,
+      days: current.days.includes(day)
+        ? current.days.filter((item) => item !== day)
+        : [...current.days, day],
+    }));
+
+  const hoursProblem =
+    hours.days.length === 0
+      ? 'Choose at least one day the shop is open.'
+      : !hours.openTime || !hours.closeTime
+        ? 'Set both an opening and a closing time.'
+        : hours.openTime === hours.closeTime
+          ? 'Opening and closing time cannot be the same.'
+          : null;
+  const hoursChanged = JSON.stringify(savedHours) !== JSON.stringify(hours);
+  const previewOpen = hoursProblem ? null : isOpenNowPreview(hours, now);
+
+  const handleSaveHours = async () => {
+    if (hoursProblem) {
+      toast.error(hoursProblem);
+      return;
+    }
+    setIsSavingHours(true);
+    const response = await businessService.setOpeningHours(hours);
+    setIsSavingHours(false);
+    if (!response.success || !response.data?.openingHours) {
+      toast.error(response.error?.message || 'Could not save your opening hours.');
+      return;
+    }
+    setSavedHours(response.data.openingHours);
+    setHours(response.data.openingHours);
+    toast.success(`Hours saved: ${describeHours(response.data.openingHours)}.`);
+  };
 
   const formDefaults = (): BusinessProfileFormData => ({
       name: business.name,
@@ -195,7 +273,7 @@ export const BusinessProfilePage = () => {
         }
 
         const currentStoredImage = storedImages[slot];
-        if (currentStoredImage && currentStoredImage.url !== images[slot]) {
+        if (images[slot] && currentStoredImage && currentStoredImage.url !== images[slot]) {
           const response = await api.delete(`/business-profile/images/${slot}`);
           if (!response.success) {
             throw new Error(response.error?.message || `Could not update the ${slot} photo.`);
@@ -206,7 +284,7 @@ export const BusinessProfilePage = () => {
             url: images[slot],
             uploadedAt: new Date().toISOString(),
           };
-        } else if (!currentStoredImage && business.images?.[slot]?.url !== images[slot]) {
+        } else if (images[slot] && !currentStoredImage && business.images?.[slot]?.url !== images[slot]) {
           updates[slot] = {
             storageKey: 'external-url',
             url: images[slot],
@@ -278,12 +356,12 @@ export const BusinessProfilePage = () => {
 
   const handleResetImages = () => {
     setImages({
-      shop: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&auto=format&fit=crop&q=80',
-      product: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=800&auto=format&fit=crop&q=80',
-      item: 'https://images.unsplash.com/photo-1561047029-3000c68339ca?w=800&auto=format&fit=crop&q=80',
+      shop: storedImages.shop?.url || business.images?.shop?.url || '',
+      product: storedImages.product?.url || business.images?.product?.url || '',
+      item: storedImages.item?.url || business.images?.item?.url || '',
     });
     setSelectedFiles({});
-    toast.info('Photo suite reset to starter images. Save to apply.');
+    toast.info('Unsaved photo changes discarded.');
   };
 
   const handleCopyStoreLink = async () => {
@@ -445,19 +523,27 @@ export const BusinessProfilePage = () => {
 
               <div className="space-y-5">
                 {([
-                  { key: 'shop' as const, title: '1. Shop Front / Entrance', hint: 'Daylight shot of facade, name board, or counter.', ratio: '1:1 Ratio' },
+                  { key: 'shop' as const, title: '1. Shop Front / Entrance', hint: 'Your shop page cover photo for customers. A daylight shot of the facade, name board, or counter.', ratio: '1:1 Ratio' },
                   { key: 'product' as const, title: '2. Hero Dish / Best-Selling Product', hint: 'Top beverage, signature dish, or premier service.', ratio: '4:5 Ratio' },
                   { key: 'item' as const, title: '3. Ambiance / Signature Treat', hint: 'Seating area, bakery display, or packaging.', ratio: '1:1 Ratio' },
                 ]).map((slot) => (
                   <div key={slot.key} className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-slate-50 p-4 sm:flex-row sm:items-center">
                     <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-300 bg-slate-200">
-                      <img src={images[slot.key]} alt={slot.title} className="h-full w-full object-cover" />
+                      {images[slot.key] ? (
+                        <img src={images[slot.key]} alt={slot.title} className="h-full w-full object-cover" />
+                      ) : (
+                        <PhotoPlaceholder label="No photo" />
+                      )}
                       <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white">{slot.ratio}</span>
                     </div>
                     <div className="flex-1 space-y-1">
                       <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
                         <span>{slot.title}</span>
-                        <CheckCircle2 size={14} className="text-emerald-500" />
+                        {storedImages[slot.key]?.url ? (
+                          <CheckCircle2 size={14} className="text-emerald-500" />
+                        ) : (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Not saved</span>
+                        )}
                       </div>
                       <p className="text-xs text-slate-500">{slot.hint}</p>
                       <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:items-center">
@@ -503,32 +589,73 @@ export const BusinessProfilePage = () => {
               </div>
               <div className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Operating Days</label>
-                  <Input value={hours.workingDays} onChange={(e) => setHours((prev) => ({ ...prev, workingDays: e.target.value }))} className="text-sm font-medium" placeholder="e.g. Monday - Sunday" />
+                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Open Days</span>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Open days">
+                    {WEEK_ORDER.map((day) => {
+                      const selected = hours.days.includes(day);
+                      return (
+                        <button
+                          key={day}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => toggleDay(day)}
+                          className={`h-10 min-w-[3.25rem] rounded-xl border px-3 text-sm font-bold transition-colors ${
+                            selected
+                              ? 'border-brand-600 bg-brand-600 text-white'
+                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          {dayLabel(day)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Opening Time</label>
-                    <Input value={hours.openTime} onChange={(e) => setHours((prev) => ({ ...prev, openTime: e.target.value }))} className="font-mono text-sm font-medium" placeholder="10:00 AM" />
+                    <label htmlFor="shop-open-time" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Opening Time</label>
+                    <Input id="shop-open-time" type="time" value={hours.openTime} onChange={(e) => setHours((prev) => ({ ...prev, openTime: e.target.value }))} className="text-sm font-medium" />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Closing Time</label>
-                    <Input value={hours.closeTime} onChange={(e) => setHours((prev) => ({ ...prev, closeTime: e.target.value }))} className="font-mono text-sm font-medium" placeholder="11:00 PM" />
+                    <label htmlFor="shop-close-time" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Closing Time</label>
+                    <Input id="shop-close-time" type="time" value={hours.closeTime} onChange={(e) => setHours((prev) => ({ ...prev, closeTime: e.target.value }))} className="text-sm font-medium" />
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 font-bold text-white">
+                {!hoursProblem && hours.closeTime < hours.openTime && (
+                  <p className="text-xs text-slate-500">Closes after midnight, at {formatShopTime(hours.closeTime)} the next day.</p>
+                )}
+                <div
+                  className={`flex items-center gap-3 rounded-2xl border p-4 ${
+                    previewOpen ? 'border-emerald-200/80 bg-emerald-50' : 'border-slate-200 bg-slate-50'
+                  }`}
+                >
+                  <div
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold text-white ${
+                      previewOpen ? 'bg-emerald-500' : 'bg-slate-500'
+                    }`}
+                  >
                     <Clock size={16} />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-emerald-950">Currently Open for Customers</div>
-                    <div className="text-[11px] text-emerald-800">Open {hours.workingDays}, {hours.openTime} to {hours.closeTime}</div>
+                    <div className={`text-xs font-bold ${previewOpen ? 'text-emerald-950' : 'text-slate-900'}`}>
+                      {hoursProblem
+                        ? hoursProblem
+                        : previewOpen
+                          ? 'Open now for customers'
+                          : 'Closed now'}
+                    </div>
+                    {!hoursProblem && (
+                      <div className={`text-[11px] ${previewOpen ? 'text-emerald-800' : 'text-slate-600'}`}>
+                        {describeHours(hours)} (Indian time)
+                        {hoursChanged && ' · not saved yet'}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
               <div className="flex justify-end border-t border-slate-100 pt-3">
-                <Button type="button" onClick={() => toast.success(`Hours saved: ${hours.workingDays}, ${hours.openTime} - ${hours.closeTime}.`)} className="flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-700">
-                  <Save size={15} /> Save Operating Timings
+                <Button type="button" onClick={() => void handleSaveHours()} disabled={isSavingHours || !hoursChanged || Boolean(hoursProblem)} className="flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-700">
+                  <Save size={15} /> {isSavingHours ? 'Saving...' : savedHours && !hoursChanged ? 'Hours Saved' : 'Save Operating Timings'}
                 </Button>
               </div>
             </div>
@@ -548,66 +675,41 @@ export const BusinessProfilePage = () => {
             <div className="mx-auto mb-2 h-4 w-24 rounded-full bg-slate-900" />
             <div className="flex h-[520px] flex-col overflow-hidden rounded-[28px] bg-white text-slate-900 shadow-inner">
               <div className="relative h-36 bg-slate-900">
-                <img src={images.shop} alt="Shop" className="h-full w-full object-cover" />
+                {images.shop ? (
+                  <img src={images.shop} alt="Shop" className="h-full w-full object-cover" />
+                ) : (
+                  <PhotoPlaceholder />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute right-3 top-3 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">Open Now</div>
+                {previewOpen !== null && (
+                  <div className={`absolute right-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${previewOpen ? 'bg-emerald-500' : 'bg-slate-900/80'}`}>
+                    {previewOpen ? 'Open Now' : 'Closed Now'}
+                  </div>
+                )}
                 <div className="absolute bottom-3 left-3 text-white">
                   <div className="flex items-center gap-1">
                     <span className="text-sm font-bold tracking-tight">{business.name}</span>
                     <CheckCircle2 size={13} className="shrink-0 text-emerald-400" />
                   </div>
-                  <div className="text-[10px] text-slate-300">{business.category} | {hours.openTime} - {hours.closeTime}</div>
+                  <div className="text-[10px] text-slate-300">
+                    {business.category}
+                    {!hoursProblem && ` | ${formatShopTime(hours.openTime)} - ${formatShopTime(hours.closeTime)}`}
+                  </div>
                 </div>
               </div>
 
               <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-xs">
-                <div className="flex items-center justify-between rounded-xl bg-brand-600 p-3 font-bold text-white">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-wide opacity-90">Daily Visit Bonus</div>
-                    <div className="text-sm font-bold">+10 Eddy Coins</div>
-                  </div>
-                  <button type="button" onClick={() => toast.success('Demo spin: customer would win 10 Eddy Coins. Configure odds in Rewards.')} className="rounded-lg bg-slate-950 px-2.5 py-1 text-[10px] font-bold text-amber-400 hover:bg-slate-800">
-                    Spin Wheel
-                  </button>
-                </div>
-
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-slate-800">
-                    <span>Popular Specialties</span>
-                    <button type="button" onClick={() => { setPreviewMenu((v) => !v); toast.info(previewMenu ? 'Collapsed full menu preview.' : 'Expanded 6-item menu preview.'); }} className="text-[10px] text-brand-600 hover:text-brand-800">
-                      {previewMenu ? 'Hide Menu' : 'View Menu'}
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1 rounded-xl border border-slate-100 bg-slate-50 p-2">
-                      <img src={images.product} alt="Special Masala Chai" className="h-16 w-full rounded-lg object-cover" />
-                      <div className="truncate text-[11px] font-bold">Special Masala Chai</div>
-                      <div className="font-mono text-[10px] text-slate-500">Rs.40</div>
-                    </div>
-                    <div className="space-y-1 rounded-xl border border-slate-100 bg-slate-50 p-2">
-                      <img src={images.item} alt="Artisanal Samosa" className="h-16 w-full rounded-lg object-cover" />
-                      <div className="truncate text-[11px] font-bold">Artisanal Samosa</div>
-                      <div className="font-mono text-[10px] text-slate-500">Rs.30</div>
-                    </div>
-                  </div>
-                  {previewMenu && (
-                    <div className="mt-2 space-y-1 rounded-xl border border-slate-100 bg-white p-2 text-[11px]">
-                      {['Kulhad Chai - Rs.40', 'Samosa Plate (2 pc) - Rs.30', 'Bun Maska - Rs.50', 'Cold Coffee - Rs.90'].map((row) => (
-                        <div key={row} className="flex justify-between border-b border-slate-50 py-1 last:border-0"><span className="text-slate-600">{row.split(' - ')[0]}</span><span className="font-mono font-bold text-slate-900">{row.split(' - ')[1]}</span></div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-1 rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-[11px]">
-                  <div className="flex items-center gap-1.5 text-slate-700">
+                <div className="space-y-1.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-[11px] text-slate-700">
+                  <div className="flex items-center gap-1.5">
                     <MapPin size={12} className="shrink-0 text-brand-600" />
                     <span className="truncate">{business.location}</span>
                   </div>
-                  <button type="button" onClick={() => toast.info('128 verified reviews, 4.9 average. Detail view lives in Reviews.')} className="flex items-center gap-1.5 font-bold text-amber-600 hover:text-amber-700">
-                    <Star size={12} className="fill-amber-400 text-amber-400" />
-                    <span>4.9 (128 verified reviews)</span>
-                  </button>
+                  {!hoursProblem && (
+                    <div className="flex items-center gap-1.5">
+                      <Clock size={12} className="shrink-0 text-brand-600" />
+                      <span className="truncate">{describeHours(hours)}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

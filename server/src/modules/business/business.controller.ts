@@ -3,6 +3,7 @@ import { BUSINESS_SERVICE } from './business.service';
 import {
   createBusinessSchema,
   createRedeemableOfferSchema,
+  openingHoursSchema,
 } from './business.schema';
 
 const respondError = (error: unknown, res: Response, next: NextFunction) => {
@@ -44,6 +45,16 @@ export const BUSINESS_CONTROLLER = {
       return res.status(200).json({ success: true, data: business, error: null });
     } catch (error) {
       return respondError(error, res, next);
+    }
+  },
+
+  setOwnedOpeningHours: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const openingHours = openingHoursSchema.parse(req.body);
+      const business = await BUSINESS_SERVICE.setOwnedOpeningHours(openingHours, req.authToken!);
+      return res.status(200).json({ success: true, data: business, error: null });
+    } catch (error) {
+      return next(error);
     }
   },
 

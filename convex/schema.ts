@@ -55,6 +55,17 @@ export default defineSchema({
     rewardCycleNumber: v.number(),
     rewardSlots: v.array(v.number()),
     rewardSlotIndex: v.number(),
+    /**
+     * Weekly timings in Indian time; missing until the owner saves them.
+     * days: 0 = Sunday … 6 = Saturday. Times are 24-hour "HH:MM".
+     */
+    openingHours: v.optional(
+      v.object({
+        days: v.array(v.number()),
+        openTime: v.string(),
+        closeTime: v.string(),
+      }),
+    ),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
