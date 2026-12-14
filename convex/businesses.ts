@@ -116,6 +116,37 @@ export const updateOwnedBusiness = mutation({
   },
 });
 
+/** Express validates the timings; this stores them on the owner's shop. */
+export const setOwnedOpeningHours = mutation({
+  args: {
+    openingHours: v.object({
+      days: v.array(v.number()),
+      openTime: v.string(),
+      closeTime: v.string(),
+    }),
+    timestamp: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const owner = await requireUser(ctx, ['OWNER', 'ADMIN']);
+    const business = await ctx.db
+      .query('businesses')
+      .withIndex('by_owner', (q) => q.eq('ownerId', owner.id))
+      .unique();
+    if (!business) {
+      throw new Error('BUSINESS_NOT_FOUND');
+    }
+    await ctx.db.patch(business._id, {
+      openingHours: args.openingHours,
+      updatedAt: args.timestamp,
+    });
+    const updatedBusiness = await ctx.db.get(business._id);
+    if (!updatedBusiness) {
+      throw new Error('BUSINESS_UPDATE_FAILED');
+    }
+    return updatedBusiness;
+  },
+});
+
 export const disableOwnedQr = mutation({
   args: { timestamp: v.string() },
   handler: async (ctx, args) => {

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Link2, Loader2, MapPin, QrCode, Store, Users } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Link2, Loader2, MapPin, QrCode, Store, Users } from 'lucide-react';
 import { FeedFlyerCard } from '@/components/customer/FeedFlyerCard';
 import { FollowButton } from '@/components/customer/FollowButton';
 import { useAuth } from '@/hooks/useAuth';
 import { useApplyColorMode } from '@/hooks/useColorMode';
 import { MAX_DAILY_SCANS } from '@/lib/constants';
+import { describeHours } from '@/lib/openingHours';
 import { engagementService, shopUrl, type PublicShop } from '@/services/engagement.service';
 
 type LoadState =
@@ -93,7 +94,16 @@ export const ShopEnvironmentPage = () => {
         {state.status === 'ready' && (
           <>
             <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <div className="h-40 bg-brand-700 sm:h-56">
+              <div className="relative h-40 bg-brand-700 sm:h-56">
+                {state.shop.openNow !== null && (
+                  <span
+                    className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-bold text-white shadow ${
+                      state.shop.openNow ? 'bg-emerald-600' : 'bg-slate-900/80'
+                    }`}
+                  >
+                    {state.shop.openNow ? 'Open now' : 'Closed now'}
+                  </span>
+                )}
                 {state.shop.photoUrl ? (
                   <img src={state.shop.photoUrl} alt={state.shop.name} className="h-full w-full object-cover" />
                 ) : (
@@ -110,6 +120,12 @@ export const ShopEnvironmentPage = () => {
                     <MapPin size={14} className="mt-0.5 shrink-0" />
                     {state.shop.address}
                   </p>
+                  {state.shop.openingHours && (
+                    <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-500">
+                      <Clock size={14} className="mt-0.5 shrink-0" />
+                      {describeHours(state.shop.openingHours)}
+                    </p>
+                  )}
                   <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-slate-700">
                     <Users size={15} className="text-brand-600" />
                     {followerLabel(state.shop.followerCount)}

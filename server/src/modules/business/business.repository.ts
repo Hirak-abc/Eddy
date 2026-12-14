@@ -1,5 +1,6 @@
 import { makeFunctionReference } from 'convex/server';
 import { createAuthenticatedConvexClient } from '../../integrations/convex/client';
+import type { OpeningHours } from './business.hours';
 import type { Business, RedeemableOffer, ShopSummary } from './business.types';
 
 const getOwnedBusiness = makeFunctionReference<'query', Record<string, never>, Business | null>(
@@ -26,6 +27,11 @@ const updateOwnedBusiness = makeFunctionReference<
   },
   Business
 >('businesses:updateOwnedBusiness');
+const setOwnedOpeningHours = makeFunctionReference<
+  'mutation',
+  { openingHours: OpeningHours; timestamp: string },
+  Business
+>('businesses:setOwnedOpeningHours');
 const disableOwnedQr = makeFunctionReference<
   'mutation',
   { timestamp: string },
@@ -83,6 +89,11 @@ export const BUSINESS_REPOSITORY = {
   }, token: string) =>
     createAuthenticatedConvexClient(token).mutation(updateOwnedBusiness, {
       ...args,
+      timestamp: new Date().toISOString(),
+    }),
+  setOwnedOpeningHours: (openingHours: OpeningHours, token: string) =>
+    createAuthenticatedConvexClient(token).mutation(setOwnedOpeningHours, {
+      openingHours,
       timestamp: new Date().toISOString(),
     }),
   disableOwnedQr: (token: string) =>

@@ -1,3 +1,4 @@
+import type { OpeningHours } from '../lib/openingHours';
 import { api } from './api';
 
 export type FollowSource = 'QR' | 'LINK';
@@ -18,6 +19,10 @@ export interface PublicShop {
   name: string;
   category: string;
   address: string;
+  /** null until the owner saves timings. */
+  openingHours: OpeningHours | null;
+  /** Worked out by the server in Indian time; null when hours are not set. */
+  openNow: boolean | null;
   photoUrl: string | null;
   followerCount: number;
   flyers: FeedFlyer[];

@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { AppError } from '../../utils/errors';
+import type { OpeningHours } from './business.hours';
 import { BUSINESS_REPOSITORY } from './business.repository';
 
 export const BUSINESS_SERVICE = {
@@ -23,6 +25,21 @@ export const BUSINESS_SERVICE = {
 
   activateLegacyOwnedQr: (token: string) =>
     BUSINESS_REPOSITORY.activateLegacyOwnedQr(token),
+  /** Owner saves weekly timings; customers see Open/Closed from them. */
+  setOwnedOpeningHours: async (openingHours: OpeningHours, token: string) => {
+    try {
+      return await BUSINESS_REPOSITORY.setOwnedOpeningHours(openingHours, token);
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('BUSINESS_NOT_FOUND')) {
+        throw new AppError(
+          'BUSINESS_NOT_FOUND',
+          'Save your store details before setting opening hours.',
+          404,
+        );
+      }
+      throw error;
+    }
+  },
   disableOwnedQr: (token: string) => BUSINESS_REPOSITORY.disableOwnedQr(token),
   createOffer: (input: {
     name: string;

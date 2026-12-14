@@ -12,6 +12,21 @@ Clerk bearer token. Flyer endpoints require an `OWNER`; coupon claim/list/use
 endpoints require a `CUSTOMER`; coupon request-management endpoints require an
 `OWNER`.
 
+## Shop Opening Hours
+
+### Save the owner's opening hours
+
+`PUT /api/businesses/me/hours` (owner)
+
+```json
+{"days":[1,2,3,4,5,6],"openTime":"10:00","closeTime":"18:00"}
+```
+
+- `days`: 0 = Sunday … 6 = Saturday, at least one. Duplicates are removed and the list is sorted.
+- `openTime` and `closeTime`: 24-hour `HH:MM` in Indian time (Asia/Kolkata). They cannot be equal. A closing time earlier than the opening time means the shop stays open past midnight into the next day.
+- Invalid input fails with `400 VALIDATION_ERROR`. An owner without a saved shop gets `404 BUSINESS_NOT_FOUND`.
+- Returns the updated business, including `openingHours`. `GET /api/businesses/me` also returns `openingHours` once saved.
+
 ## Business Profile Images
 
 Images are stored in Convex Storage. Convex stores the storage ID, owner, slot,
@@ -388,7 +403,10 @@ posted to Instagram or Facebook yet.
 ### Read a shop's public page
 
 `GET /api/shops/{businessId}` (public, no sign-in) returns
-`{ shop: { id, name, category, address, photoUrl, followerCount, following, flyers } }`.
+`{ shop: { id, name, category, address, openingHours, openNow, photoUrl, followerCount, following, flyers } }`.
+`photoUrl` is the owner's saved `shop` slot image (the shop page cover), or `null`.
+`openingHours` is `{ days, openTime, closeTime }` or `null` before the owner saves timings.
+`openNow` is worked out by the server in Indian time; it is `null` when no hours are saved.
 `flyers` holds up to 6 recent flyers: `{ id, businessId, businessName, title, imageUrl, caption, hashtags, createdAt }`.
 `following` is always `false` here. An unknown id fails with `404 SHOP_NOT_FOUND`.
 

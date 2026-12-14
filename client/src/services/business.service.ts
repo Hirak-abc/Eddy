@@ -1,3 +1,4 @@
+import type { OpeningHours } from '../lib/openingHours';
 import { api } from './api';
 
 export interface OwnerBusiness {
@@ -9,6 +10,8 @@ export interface OwnerBusiness {
   qrToken: string;
   qrEnabled: boolean;
   verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED';
+  /** Missing until the owner saves their timings. */
+  openingHours?: OpeningHours;
   createdAt: string;
   updatedAt: string;
 }
@@ -45,6 +48,8 @@ export const businessService = {
     api.post<OwnerBusiness>('/businesses/me', input),
   update: (input: { name: string; category: string; address: string }) =>
     api.patch<OwnerBusiness>('/businesses/me', input),
+  setOpeningHours: (hours: OpeningHours) =>
+    api.put<OwnerBusiness>('/businesses/me/hours', hours),
   activateLegacyQr: () => api.post<OwnerBusiness>('/businesses/me/qr/activate-legacy'),
   disableQr: () => api.post<{ businessId: string; qrEnabled: false }>('/businesses/me/qr/disable'),
   getMyOffers: () => api.get<RedeemableOffer[]>('/businesses/me/offers'),
