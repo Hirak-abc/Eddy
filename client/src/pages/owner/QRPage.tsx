@@ -237,7 +237,7 @@ export const QRPage = () => {
                         <h3 className="mt-2 text-lg font-bold">{business.name}</h3>
                         <p className="text-xs opacity-80">{business.address}</p>
                       </div>
-                      <p className="rounded-full bg-amber-300/10 px-4 py-2 text-sm font-bold text-amber-300 ring-1 ring-amber-200/20 print:bg-transparent print:text-black print:ring-0">Scan & Spin to Win Eddy Coins</p>
+                      <p className="rounded-full bg-white px-4 py-2 text-sm font-bold text-brand-700 shadow-lg shadow-black/10 print:bg-transparent print:text-black print:shadow-none">Scan & Spin to Win Eddy Coins</p>
                       <div className="rounded-2xl bg-white p-3 shadow-xl shadow-black/20 ring-1 ring-slate-900/10">
                         <img src={qrPng} alt={`Permanent QR for ${business.name}`} className="h-56 w-56 rounded-lg" />
                       </div>
