@@ -198,7 +198,7 @@ export const WalletPage = () => {
                       {redemption.coinsCost} Coins <span className="text-slate-400">→</span> ₹{formatRupees(redemption.settlementValuePaise)}
                     </p>
                     <p className="text-xs text-slate-500">
-                      Customer ID: {redemption.customerId} · {redemption.reference} · Requested {new Date(redemption.requestedAt).toLocaleString('en-IN')}
+                      {redemption.customerName ?? 'Customer'} · {redemption.reference} · Requested {new Date(redemption.requestedAt).toLocaleString('en-IN')}
                     </p>
                   </div>
                   <div className="flex gap-2">

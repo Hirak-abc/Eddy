@@ -4,6 +4,8 @@ export interface Redemption {
   _id: string;
   reference: string;
   customerId: string;
+  /** Owner listing only: the customer's @username, when they have one. */
+  customerName?: string | null;
   businessId: string;
   ownerId: string;
   offerId?: string;

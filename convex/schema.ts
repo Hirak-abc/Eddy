@@ -7,6 +7,8 @@ export default defineSchema({
     clerkId: v.string(),
     email: v.optional(v.string()),
     displayName: v.optional(v.string()),
+    // Public handle customers pick at sign-up; stored lowercase and unique.
+    username: v.optional(v.string()),
     avatarUrl: v.optional(v.string()),
 
     role: v.union(
@@ -37,7 +39,9 @@ export default defineSchema({
 
     createdAt: v.union(v.string(), v.number()),
     updatedAt: v.union(v.string(), v.number()),
-  }).index("by_clerk_id", ["clerkId"]),
+  })
+    .index("by_clerk_id", ["clerkId"])
+    .index("by_username", ["username"]),
 
   businesses: defineTable({
     ownerId: v.string(),

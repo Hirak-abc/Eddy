@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { IDENTITY_SERVICE } from './identity.service';
 import { z } from 'zod';
+import { usernameSchema } from './identity.schema';
 
 const roleSchema = z.object({
   role: z.enum(['OWNER', 'CUSTOMER']),
@@ -42,6 +43,16 @@ export const IDENTITY_CONTROLLER = {
         req.authToken!,
       );
       res.status(200).json({ success: true, data: updatedUser, error: null });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  setUsername: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { username } = usernameSchema.parse(req.body);
+      const data = await IDENTITY_SERVICE.setUsername(username, req.authToken!);
+      res.status(200).json({ success: true, data, error: null });
     } catch (error) {
       next(error);
     }

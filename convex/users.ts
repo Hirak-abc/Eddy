@@ -134,3 +134,51 @@ export const updateUser = mutation({
     return user._id;
   },
 });
+
+const USERNAME_PATTERN = /^[a-z0-9_.]{3,20}$/;
+
+/** The signed-in user claims a unique public username (customers show it on reviews). */
+export const setUsername = mutation({
+  args: { username: v.string() },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("UNAUTHORIZED");
+    const username = args.username.trim().toLowerCase();
+    if (!USERNAME_PATTERN.test(username)) throw new Error("USERNAME_INVALID");
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .first();
+    if (!user) throw new Error("USER_NOT_FOUND");
+    if (user.username === username) return { username };
+
+    const taken = await ctx.db
+      .query("users")
+      .withIndex("by_username", (q) => q.eq("username", username))
+      .first();
+    if (taken && taken._id !== user._id) throw new Error("USERNAME_TAKEN");
+
+    await ctx.db.patch(user._id, { username, updatedAt: new Date().toISOString() });
+    return { username };
+  },
+});
+
+/** Server-only: usernames for a set of Clerk ids, for showing customers to owners. */
+export const getUsernames = query({
+  args: { clerkIds: v.array(v.string()), serverSecret: v.string() },
+  handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
+    const unique = [...new Set(args.clerkIds)].slice(0, 200);
+    const entries = await Promise.all(
+      unique.map(async (clerkId) => {
+        const user = await ctx.db
+          .query("users")
+          .withIndex("by_clerk_id", (q) => q.eq("clerkId", clerkId))
+          .first();
+        return user?.username ? ([clerkId, user.username] as const) : null;
+      }),
+    );
+    return Object.fromEntries(entries.filter((entry) => entry !== null));
+  },
+});

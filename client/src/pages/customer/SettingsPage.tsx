@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Settings, Bell, Shield, LogOut, Moon } from 'lucide-react';
+import { Settings, Bell, Shield, LogOut, Moon, AtSign } from 'lucide-react';
+import { UsernameForm } from '@/components/customer/UsernameForm';
+import { useUsername } from '@/hooks/useUsername';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Switch } from '@/components/ui/Switch';
 import { useColorMode } from '@/hooks/useColorMode';
@@ -10,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { clearAuthFlowState } from '@/lib/authRedirect';
 
 export const SettingsPage = () => {
+  const { username, setUsername } = useUsername();
   const { signOut } = useClerk();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState(true);
@@ -47,6 +50,31 @@ export const SettingsPage = () => {
       </div>
 
       <div className="grid gap-4">
+        <Card className="transition-shadow hover:shadow-md">
+          <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+              <AtSign size={22} />
+            </div>
+            <div className="flex-1 space-y-3">
+              <div>
+                <h3 className="font-bold text-slate-900">Username</h3>
+                <p className="text-xs text-slate-500">
+                  Shops see this on your reviews and coin redemptions
+                </p>
+              </div>
+              {username !== undefined && (
+                <UsernameForm
+                  key={username ?? ''}
+                  currentUsername={username ?? ''}
+                  submitLabel="Update username"
+                  onSaved={setUsername}
+                  className="max-w-sm"
+                />
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="transition-shadow hover:shadow-md">
           <CardContent className="flex items-center gap-4 p-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">

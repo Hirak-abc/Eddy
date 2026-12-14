@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { REDEMPTIONS_REPOSITORY } from './redemptions.repository';
+import { IDENTITY_SERVICE } from '../identity/identity.service';
 import { redemptionIdSchema, requestRedemptionSchema, reviewRedemptionSchema } from './redemptions.schema';
 
 const respondError = (error: unknown, res: Response, next: NextFunction) => {
@@ -79,7 +80,14 @@ export const REDEMPTIONS_CONTROLLER = {
 
   listOwner: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await REDEMPTIONS_REPOSITORY.listOwner(req.authToken!);
+      const redemptions = await REDEMPTIONS_REPOSITORY.listOwner(req.authToken!);
+      const names = await IDENTITY_SERVICE.getPublicNames(
+        redemptions.map((redemption) => redemption.customerId),
+      );
+      const data = redemptions.map((redemption) => ({
+        ...redemption,
+        customerName: names[redemption.customerId] ?? null,
+      }));
       return res.status(200).json({ success: true, data, error: null });
     } catch (error) {
       return next(error);
