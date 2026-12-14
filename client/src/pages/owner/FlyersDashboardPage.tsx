@@ -5,6 +5,7 @@ import {
   CircleAlert,
   Clock3,
   Eye,
+  EyeOff,
   LoaderCircle,
   PencilLine,
   Plus,
@@ -21,6 +22,8 @@ import {
   type Flyer,
   flyerService,
   isCaptionEditable,
+  isEddyFeedShareable,
+  isSharedToEddyFeed,
 } from "@/services/flyer.service";
 
 const filters = ["ALL", "GENERATING", "READY", "SCHEDULED", "PUBLISHED", "FAILED"] as const;
@@ -93,6 +96,22 @@ export const FlyersDashboardPage = () => {
       toast.error(response.error?.message || "Could not publish this flyer.");
     } else {
       toast.success("Flyer published to Facebook and Instagram.");
+      await refresh();
+    }
+    setBusyFlyerId(null);
+  };
+
+  const handleEddyFeedSharing = async (flyer: Flyer, shared: boolean) => {
+    setBusyFlyerId(flyer.id);
+    const response = await flyerService.setEddyFeedSharing(flyer.id, shared);
+    if (!response.success) {
+      toast.error(response.error?.message || "Could not update the Eddy feed.");
+    } else {
+      toast.success(
+        shared
+          ? "Flyer shared to your followers' Eddy feed."
+          : "Flyer removed from the Eddy feed.",
+      );
       await refresh();
     }
     setBusyFlyerId(null);
@@ -282,6 +301,39 @@ export const FlyersDashboardPage = () => {
                     {flyer.status === "PUBLISHED" ? "Published" : "Scheduled"}{" "}
                     {new Date(flyer.scheduledAt).toLocaleString("en-IN")}
                   </p>
+                )}
+
+                {isEddyFeedShareable(flyer) && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-xs text-slate-600">
+                      {isSharedToEddyFeed(flyer)
+                        ? "Visible to your followers in the Eddy feed."
+                        : "Not in the Eddy feed. Only you can see it."}
+                    </p>
+                    <Button
+                      type="button"
+                      variant={isSharedToEddyFeed(flyer) ? "outline" : "default"}
+                      disabled={busyFlyerId === flyer.id}
+                      onClick={() =>
+                        void handleEddyFeedSharing(flyer, !isSharedToEddyFeed(flyer))
+                      }
+                      className={
+                        isSharedToEddyFeed(flyer)
+                          ? "shrink-0 rounded-xl"
+                          : "shrink-0 rounded-xl bg-brand-600 text-white hover:bg-brand-700"
+                      }
+                    >
+                      {isSharedToEddyFeed(flyer) ? (
+                        <>
+                          <EyeOff size={14} className="mr-1.5" /> Remove
+                        </>
+                      ) : (
+                        <>
+                          <Eye size={14} className="mr-1.5" /> Share to Eddy
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 )}
 
                 {flyer.errorMessage && (

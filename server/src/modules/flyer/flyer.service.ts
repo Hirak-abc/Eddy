@@ -439,6 +439,49 @@ export const FLYER_SERVICE = {
     return { ...flyer, caption: input.caption, hashtags };
   },
 
+  /** Owner chooses whether customers see this flyer in the Eddy feed. */
+  setEddyFeedSharing: async (
+    ownerClerkId: string,
+    flyerId: string,
+    shared: boolean,
+  ): Promise<FlyerRecord> => {
+    const flyer = await FLYER_REPOSITORY.getById(flyerId, ownerClerkId);
+    if (!flyer) {
+      throw new AppError("FLYER_NOT_FOUND", "Flyer not found.", 404);
+    }
+    const generated =
+      flyer.status === "READY" ||
+      flyer.status === "SCHEDULED" ||
+      flyer.status === "PUBLISHED";
+    if (!generated || !flyer.imageUrl) {
+      throw new AppError(
+        "FLYER_NOT_READY",
+        "Only a generated flyer can be shared to the Eddy feed.",
+        409,
+      );
+    }
+    try {
+      await FLYER_REPOSITORY.setEddyFeedSharing({
+        id: flyer.id,
+        ownerClerkId,
+        shared,
+      });
+    } catch (error) {
+      if (errorContains(error, "FLYER_NOT_FOUND")) {
+        throw new AppError("FLYER_NOT_FOUND", "Flyer not found.", 404);
+      }
+      if (errorContains(error, "FLYER_NOT_READY")) {
+        throw new AppError(
+          "FLYER_NOT_READY",
+          "Only a generated flyer can be shared to the Eddy feed.",
+          409,
+        );
+      }
+      throw error;
+    }
+    return { ...flyer, sharedToEddyFeed: shared };
+  },
+
   publishCustomNow: async (ownerClerkId: string, flyerId: string) => {
     const flyer = await FLYER_REPOSITORY.getById(flyerId, ownerClerkId);
     if (!flyer) {

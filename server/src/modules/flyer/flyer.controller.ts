@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import {
   automaticFlyerBodySchema,
   customFlyerBodySchema,
+  eddyFeedSharingBodySchema,
   flyerIdParamsSchema,
   flyerSettingsBodySchema,
   scheduleFlyerBodySchema,
@@ -79,6 +80,17 @@ export const FLYER_CONTROLLER = {
       const { id } = flyerIdParamsSchema.parse(req.params);
       const body = updateCaptionBodySchema.parse(req.body);
       const flyer = await FLYER_SERVICE.updateCaption(req.user!.id, id, body);
+      return res.status(200).json({ success: true, data: { flyer }, error: null });
+    } catch (error) {
+      return next(error);
+    }
+  },
+
+  setEddyFeedSharing: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = flyerIdParamsSchema.parse(req.params);
+      const { shared } = eddyFeedSharingBodySchema.parse(req.body);
+      const flyer = await FLYER_SERVICE.setEddyFeedSharing(req.user!.id, id, shared);
       return res.status(200).json({ success: true, data: { flyer }, error: null });
     } catch (error) {
       return next(error);

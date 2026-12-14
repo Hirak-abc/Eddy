@@ -337,6 +337,12 @@ export default defineSchema({
     imageUrl: v.optional(v.string()),
     caption: v.optional(v.string()),
     hashtags: v.array(v.string()),
+    /**
+     * Whether customers see the flyer in the Eddy feed and shop page. New
+     * flyers start false until the owner shares them; missing on flyers made
+     * before this choice existed, which stay visible.
+     */
+    sharedToEddyFeed: v.optional(v.boolean()),
     couponCodeHash: v.optional(v.string()),
     couponDiscountPercent: v.optional(v.number()),
     /**
