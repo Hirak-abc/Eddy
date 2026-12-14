@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Coins, RefreshCcw, Sparkles, Trophy } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Coins, Flame, MapPin, RefreshCcw, Sparkles, Trophy } from 'lucide-react';
+import { FollowButton } from '@/components/customer/FollowButton';
 import { ReviewPrompt } from '@/components/customer/ReviewPrompt';
+import { ShopAvatar } from '@/components/customer/ShopAvatar';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import type { ScanVisit } from '@/services/qr.service';
 import { rewardsService, type SpinResponse } from '@/services/rewards.service';
 import { notifyWalletUpdated } from '@/services/wallet.service';
 import { toast } from 'sonner';
@@ -24,6 +27,9 @@ const wheelGradient = `conic-gradient(${REWARDS.map((reward, index) =>
 export const SpinWheelPage = () => {
   const [searchParams] = useSearchParams();
   const scanId = searchParams.get('scanId');
+  // Set by the scan; kept by the browser across a refresh, missing on a bare link.
+  const visit = (useLocation().state as { visit?: ScanVisit } | null)?.visit;
+  const streak = visit?.streak?.countedToday ? visit.streak : undefined;
   const [result, setResult] = useState<SpinResponse | null>(null);
   const [pendingResult, setPendingResult] = useState<SpinResponse | null>(null);
   const [rotation, setRotation] = useState(0);
@@ -40,7 +46,6 @@ export const SpinWheelPage = () => {
     setPendingResult(null);
     setSpinning(false);
     notifyWalletUpdated();
-    toast.success(spinResult.message);
   };
 
   useEffect(() => () => {
@@ -80,11 +85,39 @@ export const SpinWheelPage = () => {
 
   return (
     <div className="mx-auto max-w-xl space-y-8 py-6">
+      {scanId && visit && (
+        <section className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <ShopAvatar name={visit.businessName} />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-brand-600">You're checked in at</p>
+            <p className="truncate font-bold text-slate-900">{visit.businessName}</p>
+            {visit.address && (
+              <p className="flex items-center gap-1 truncate text-xs text-slate-500">
+                <MapPin size={12} className="shrink-0" /> {visit.address}
+              </p>
+            )}
+          </div>
+          <FollowButton businessId={visit.businessId} shopName={visit.businessName} source="QR" className="shrink-0 px-3 py-2 text-xs" />
+        </section>
+      )}
+
       <header className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Spin & win Eddy Coins</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          {scanId ? 'Spin to win' : 'Spin & win Eddy Coins'}
+        </h1>
         <p className="mt-2 text-sm text-slate-500">
-          Rewards are selected and recorded by Eddy. Wheel animation only displays the server result.
+          {scanId ? 'Tap the button to spin. Your coins go straight to your wallet.' : 'Every shop visit earns you a spin.'}
         </p>
+        {streak && (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 ring-1 ring-brand-100">
+            <Flame size={13} />
+            {streak.bonusCoinsCredited > 0
+              ? `${streak.currentStreak}-day streak · +${streak.bonusCoinsCredited} bonus coins added`
+              : streak.reset
+                ? 'New streak started · day 1'
+                : `Day ${streak.currentStreak} of your streak`}
+          </p>
+        )}
       </header>
 
       {!scanId ? (
