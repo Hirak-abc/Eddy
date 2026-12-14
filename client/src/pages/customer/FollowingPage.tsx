@@ -82,7 +82,7 @@ export const FollowingPage = () => {
               No flyers yet. New flyers from shops you follow will show up here.
             </p>
           ) : (
-            <div className="space-y-4">
+            <div className="mx-auto w-full max-w-[400px] space-y-4">
               {flyers.map((flyer) => (
                 <FeedFlyerCard key={flyer.id} flyer={flyer} />
               ))}

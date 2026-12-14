@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, LogOut, Settings, Coins, Flame, Store, ChevronRight, Camera, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -9,6 +9,7 @@ import { useProfilePhoto } from '@/hooks/useProfilePhoto';
 import { clearAuthFlowState } from '@/lib/authRedirect';
 import { useCustomerStreak } from '@/hooks/useCustomerStreak';
 import { useCustomerWallet } from '@/hooks/useCustomerWallet';
+import { engagementService } from '@/services/engagement.service';
 
 
 export const ProfilePage = () => {
@@ -19,10 +20,26 @@ export const ProfilePage = () => {
   const [uploading, setUploading] = useState(false);
   const { streak, isLoading: streakLoading } = useCustomerStreak();
   const { wallet, isLoading: walletLoading } = useCustomerWallet();
+  // Shops the customer follows; null while loading or if the request fails.
+  const [followedShops, setFollowedShops] = useState<number | null>(null);
+  const [shopsLoading, setShopsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    void engagementService.getFeed().then((response) => {
+      if (!active) return;
+      setFollowedShops(response.success && response.data ? response.data.shops.length : null);
+      setShopsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const stats = [
     { label: 'Day streak', value: streakLoading ? '…' : String(streak?.currentStreak ?? '—'), color: 'bg-brand-100 text-brand-600' },
     { label: 'Coins', value: walletLoading ? '…' : String(wallet?.balance ?? '—'), color: 'bg-brand-100 text-brand-600' },
-    { label: 'Shops', value: '3', color: 'bg-brand-100 text-brand-600' },
+    { label: 'Shops followed', value: shopsLoading ? '…' : String(followedShops ?? '—'), color: 'bg-brand-100 text-brand-600' },
   ];
 
   const handleSignOut = async () => {
