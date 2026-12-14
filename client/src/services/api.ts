@@ -98,9 +98,10 @@ export const api = {
       body: JSON.stringify(body),
     }),
   delete: <T>(endpoint: string) => request<T>(endpoint, { method: 'DELETE' }),
-  upload: <T>(endpoint: string, file: File) =>
+  /** Sends raw file bytes; the method must match the server route. */
+  upload: <T>(endpoint: string, file: File, method: 'PUT' | 'POST' = 'PUT') =>
     request<T>(endpoint, {
-      method: 'PUT',
+      method,
       body: file,
       headers: {
         'Content-Type': 'application/octet-stream',
