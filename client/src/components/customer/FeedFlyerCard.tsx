@@ -23,8 +23,9 @@ export const FeedFlyerCard = ({ flyer, showShop = true }: FeedFlyerCardProps) =>
         <span className="shrink-0 text-xs text-slate-400">{formatRelativeTime(flyer.createdAt)}</span>
       </Link>
     )}
-    <a href={flyer.imageUrl} target="_blank" rel="noreferrer" className="block bg-slate-100">
-      <img src={flyer.imageUrl} alt={flyer.title} loading="lazy" className="w-full object-cover" />
+    {/* Reels-shaped 9:16 frame; the whole flyer stays visible so offer codes are never cropped. */}
+    <a href={flyer.imageUrl} target="_blank" rel="noreferrer" className="block aspect-[9/16] bg-slate-950">
+      <img src={flyer.imageUrl} alt={flyer.title} loading="lazy" className="h-full w-full object-contain" />
     </a>
     <div className="space-y-1 px-4 py-3">
       <p className="text-sm font-semibold text-slate-900">{flyer.title}</p>
