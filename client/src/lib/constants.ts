@@ -14,7 +14,8 @@ export const MIN_REDEMPTION_COINS = 50;
 export const MAX_WALLET_COINS = 100;
 
 // ── QR rules ─────────────────────────────────────────
-export const MAX_DAILY_SCANS = 3;
+/** Scans each customer can make at one shop's QR per day (server-enforced). */
+export const MAX_DAILY_SCANS_PER_SHOP = 3;
 
 // ── Flyer / Coupon rules ─────────────────────────────
 export const COUPON_VALIDITY_HOURS = 96;

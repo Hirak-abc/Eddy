@@ -3,7 +3,8 @@ import { mutation, query } from './_generated/server';
 import { requireUser } from './auth';
 import { advanceStreak } from './streakRules';
 
-const MAX_DAILY_SCANS_PER_CUSTOMER = 3;
+// Each shop's QR can be scanned 3 times a day per customer; there is no cap across shops.
+const MAX_DAILY_SCANS_PER_SHOP = 3;
 const MAX_CUSTOMER_BALANCE_COINS = 100;
 const BUSINESS_TIME_ZONE = 'Asia/Kolkata';
 
@@ -53,12 +54,15 @@ export const recordScan = mutation({
 
     const scansToday = await ctx.db
       .query('qrScans')
-      .withIndex('by_customer_date', (q) =>
-        q.eq('customerId', customer.id).eq('dateString', dateString)
+      .withIndex('by_customer_business_date', (q) =>
+        q
+          .eq('customerId', customer.id)
+          .eq('businessId', business._id)
+          .eq('dateString', dateString)
       )
       .collect();
 
-    if (scansToday.length >= MAX_DAILY_SCANS_PER_CUSTOMER) {
+    if (scansToday.length >= MAX_DAILY_SCANS_PER_SHOP) {
       throw new Error('DAILY_SCAN_LIMIT_REACHED');
     }
 
@@ -137,7 +141,7 @@ export const recordScan = mutation({
       category: business.category,
       address: business.address,
       scansToday: scansToday.length + 1,
-      scansLeft: MAX_DAILY_SCANS_PER_CUSTOMER - scansToday.length - 1,
+      scansLeft: MAX_DAILY_SCANS_PER_SHOP - scansToday.length - 1,
       streak: {
         currentStreak: step.currentStreak,
         countedToday: step.counted,
@@ -162,10 +166,8 @@ export const getScansCountToday = query({
       )
       .collect();
 
-    return {
-      scansToday: scansToday.length,
-      scansLeft: Math.max(0, MAX_DAILY_SCANS_PER_CUSTOMER - scansToday.length),
-    };
+    // Total across all shops; the limit itself is per shop and checked in recordScan.
+    return { scansToday: scansToday.length };
   },
 });
 

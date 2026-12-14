@@ -11,7 +11,7 @@ import { qrService, type ScanVisit } from '@/services/qr.service';
 import { notifyWalletUpdated } from '@/services/wallet.service';
 import { notifyStreakUpdated } from '@/hooks/useCustomerStreak';
 import { getQrTokenFromQr } from '@/lib/shopQr';
-import { MAX_DAILY_SCANS } from '@/lib/constants';
+import { MAX_DAILY_SCANS_PER_SHOP } from '@/lib/constants';
 
 const STEPS = [
   { title: 'Point at the QR', detail: 'Find the Eddy standee at the billing counter.' },
@@ -24,7 +24,6 @@ export const ScanPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   // checking: a scan is being recorded (from the camera or a standee link).
   const [phase, setPhase] = useState<'idle' | 'scanning' | 'checking'>('idle');
-  const [scansLeft, setScansLeft] = useState(MAX_DAILY_SCANS);
   const videoRef = useRef<HTMLVideoElement>(null);
   const controlsRef = useRef<IScannerControls | null>(null);
   const scanPendingRef = useRef(false);
@@ -34,18 +33,7 @@ export const ScanPage = () => {
   const [cameraError, setCameraError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    void qrService.getStatus().then((res) => {
-      if (cancelled) return;
-      if (res.success && res.data) {
-        setScansLeft(res.data.scansLeft);
-      } else {
-        toast.error(res.error?.message ?? 'Could not load your scan status.');
-      }
-    });
-
     return () => {
-      cancelled = true;
       scanningEnabledRef.current = false;
       scannerSessionRef.current += 1;
       controlsRef.current?.stop();
@@ -246,18 +234,9 @@ export const ScanPage = () => {
             </div>
           )}
 
-          <div className="mt-5 flex items-center justify-between text-sm">
-            <span className="font-semibold text-slate-300">Scans left today (Max {MAX_DAILY_SCANS}/day)</span>
-            <span className={cn('font-bold tabular-nums', scansLeft > 0 ? 'text-brand-400' : 'text-rose-400')}>
-              {scansLeft}/{MAX_DAILY_SCANS}
-            </span>
-          </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full bg-brand-500 transition-all duration-500"
-              style={{ width: `${(scansLeft / MAX_DAILY_SCANS) * 100}%` }}
-            />
-          </div>
+          <p className="mt-5 text-center text-sm font-semibold text-slate-300">
+            Up to {MAX_DAILY_SCANS_PER_SHOP} scans per shop each day
+          </p>
 
           {phase === 'checking' ? (
             <Button
@@ -282,7 +261,6 @@ export const ScanPage = () => {
           ) : (
             <Button
               onClick={startCamera}
-              disabled={scansLeft <= 0}
               className="mt-5 w-full bg-brand-600 hover:bg-brand-700 py-3 text-base font-bold text-white shadow-xl transition-transform hover:scale-[1.02] disabled:opacity-70 rounded-2xl flex items-center justify-center gap-2"
             >
               <Camera size={20} />

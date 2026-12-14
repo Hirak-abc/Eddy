@@ -1,7 +1,7 @@
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
-	MAX_DAILY_SCANS,
+	MAX_DAILY_SCANS_PER_SHOP,
 	MAX_WALLET_COINS,
 	ROUTES,
 	SUBSCRIPTION_PRICE_INR,
@@ -27,7 +27,7 @@ const FAQS = [
 	},
 	{
 		q: "Can customers misuse QR scans?",
-		a: `Each customer can scan at most ${MAX_DAILY_SCANS} times a day, and every scan, coin and coupon is checked and recorded on Eddy's servers — not on the customer's phone.`,
+		a: `Each customer can scan a shop's QR at most ${MAX_DAILY_SCANS_PER_SHOP} times a day, and every scan, coin and coupon is checked and recorded on Eddy's servers — not on the customer's phone.`,
 	},
 	{
 		q: "What are streak bonuses?",

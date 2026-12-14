@@ -5,7 +5,7 @@ import { FeedFlyerCard } from '@/components/customer/FeedFlyerCard';
 import { FollowButton } from '@/components/customer/FollowButton';
 import { useAuth } from '@/hooks/useAuth';
 import { useApplyColorMode } from '@/hooks/useColorMode';
-import { MAX_DAILY_SCANS } from '@/lib/constants';
+import { MAX_DAILY_SCANS_PER_SHOP } from '@/lib/constants';
 import { describeHours } from '@/lib/openingHours';
 import { engagementService, shopUrl, type PublicShop } from '@/services/engagement.service';
 
@@ -155,7 +155,7 @@ export const ShopEnvironmentPage = () => {
                 </div>
                 <p className="flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2.5 text-xs font-medium text-brand-800">
                   <QrCode size={15} className="shrink-0" />
-                  Scan the Eddy QR at the shop to earn coins and spin. Up to {MAX_DAILY_SCANS} scans a day.
+                  Scan the Eddy QR at the shop to earn coins and spin. Up to {MAX_DAILY_SCANS_PER_SHOP} scans a day here.
                 </p>
               </div>
             </section>

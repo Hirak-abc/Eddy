@@ -24,7 +24,6 @@ export type ScanVisit = Pick<ScanResponse, 'businessId' | 'businessName' | 'cate
 
 export interface ScanStatusResponse {
   scansToday: number;
-  scansLeft: number;
 }
 
 export interface OwnerQrScanCount {

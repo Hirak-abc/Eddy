@@ -363,7 +363,7 @@ Rules, enforced only on the server:
 - A streak day is an Asia/Kolkata calendar day with at least one valid scan.
 - Only unbroken daily streaks count: missing a single day resets the streak.
 - Milestones repeat every 30 days: day 5 = +10, day 20 = +15, day 30 = +20 (then day 35, 50, 60…).
-- Each customer account can record at most 3 QR scans per Asia/Kolkata calendar day; a fourth scan fails with error code `DAILY_SCAN_LIMIT_REACHED`.
+- Each customer account can record at most 3 scans of the same shop's QR per Asia/Kolkata calendar day; a fourth scan at that shop fails with error code `DAILY_SCAN_LIMIT_REACHED`. There is no cap across different shops. In the scan response, `scansToday` and `scansLeft` count this shop only. `GET /api/qr/status` returns `{ scansToday }`, the total across all shops.
 
 ## Reviews
 

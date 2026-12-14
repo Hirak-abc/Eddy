@@ -3,7 +3,7 @@ import {
   Coins,
   Flame,
 } from 'lucide-react';
-import { MAX_DAILY_SCANS, STREAK_MILESTONES } from '@/lib/constants';
+import { MAX_DAILY_SCANS_PER_SHOP, STREAK_MILESTONES } from '@/lib/constants';
 
 const PRIZES = [
   { label: '2 Eddy Coins', probability: 50, color: 'bg-amber-500 text-white' },
@@ -52,7 +52,7 @@ export const RewardsPage = () => {
           <span className="text-xs font-bold text-brand-600 uppercase tracking-wider flex items-center gap-1">
             <Flame size={13} /> Daily Scan & Streak
           </span>
-          <div className="text-2xl font-bold text-brand-600 font-mono">{MAX_DAILY_SCANS} Scans / Day</div>
+          <div className="text-2xl font-bold text-brand-600 font-mono">{MAX_DAILY_SCANS_PER_SHOP} Scans / Day</div>
           <p className="text-[11px] text-slate-400">
             Per customer. Streak bonus: {STREAK_MILESTONES.map((m) => `day ${m.day} +${m.coins}`).join(', ')}. Missing one day resets it.
           </p>

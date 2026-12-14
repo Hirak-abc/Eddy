@@ -802,7 +802,7 @@ Milestones (repeat every 30 days):
 ```
 
 Only unbroken daily streaks count: missing a single day resets the streak.
-Each customer account can record at most 3 QR scans per day (Asia/Kolkata).
+Each customer account can record at most 3 scans of the same shop's QR per day (Asia/Kolkata); there is no cap across different shops.
 Rules live in `convex/streakRules.ts` and are applied inside `qr:recordScan`.
 
 ---
