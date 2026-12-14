@@ -1,12 +1,13 @@
 import { clerkClient } from '../../integrations/clerk/client';
-import { createAuthenticatedConvexClient } from '../../integrations/convex/client';
+import { convexClient, createAuthenticatedConvexClient } from '../../integrations/convex/client';
+import { config } from '../../config/env';
 import type { UserRole } from '../../types';
 import { makeFunctionReference } from 'convex/server';
 
 const getUserByClerkId = makeFunctionReference<
   'query',
   { clerkId: string },
-  { _id: string; role: UserRole; status?: string } | null
+  { _id: string; role: UserRole; status?: string; username?: string } | null
 >('users:getUserByClerkId');
 const createUser = makeFunctionReference<
   'mutation',
@@ -35,7 +36,29 @@ const updateUser = makeFunctionReference<
   string
 >('users:updateUser');
 
+const setUsername = makeFunctionReference<
+  'mutation',
+  { username: string },
+  { username: string }
+>('users:setUsername');
+const getUsernames = makeFunctionReference<
+  'query',
+  { clerkIds: string[]; serverSecret: string },
+  Record<string, string>
+>('users:getUsernames');
+
 export const IDENTITY_REPOSITORY = {
+  setUsername: (username: string, token: string) =>
+    createAuthenticatedConvexClient(token).mutation(setUsername, { username }),
+
+  getUsernames: async (clerkIds: string[]): Promise<Record<string, string>> => {
+    if (!convexClient || !config.EDDY_CONVEX_SECRET || clerkIds.length === 0) return {};
+    return convexClient.query(getUsernames, {
+      clerkIds,
+      serverSecret: config.EDDY_CONVEX_SECRET,
+    });
+  },
+
   findById: async (clerkId: string, token: string) => {
     const user = await createAuthenticatedConvexClient(token).query(getUserByClerkId, { clerkId });
     return user;

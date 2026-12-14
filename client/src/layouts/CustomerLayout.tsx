@@ -1,4 +1,4 @@
-import { Coins, MapPin } from "lucide-react";
+import { Coins, MapPin, UserRound } from "lucide-react";
 import { Link, Outlet } from "react-router-dom";
 import {
 	CustomerMobileNav,
@@ -8,12 +8,15 @@ import { BrandMark } from "../components/navigation/BrandMark";
 import { useApplyColorMode } from "../hooks/useColorMode";
 import { useCustomerWallet } from "../hooks/useCustomerWallet";
 import { useProfilePhoto } from "../hooks/useProfilePhoto";
+import { useUsername } from "../hooks/useUsername";
+import { ChooseUsernameScreen } from "../components/customer/ChooseUsernameScreen";
 import { ROUTES } from "../lib/constants";
 
 export const CustomerLayout = () => {
 	useApplyColorMode();
 	const { photoUrl } = useProfilePhoto();
 	const { wallet, isLoading } = useCustomerWallet();
+	const { username, setUsername } = useUsername();
 
 	return (
 		<div className="theme-customer flex min-h-screen bg-background">
@@ -56,14 +59,23 @@ export const CustomerLayout = () => {
 									className="h-full w-full object-cover"
 								/>
 							) : (
-								"A"
+								username ? (
+									username[0].toUpperCase()
+								) : (
+									<UserRound size={16} />
+								)
 							)}
 						</Link>
 					</div>
 				</header>
 
 				<main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-safe-tabbar sm:p-6 sm:pb-safe-tabbar lg:pb-8">
-					<Outlet />
+					{/* Customers pick a username before anything else, so shops never see a raw id. */}
+					{username === null ? (
+						<ChooseUsernameScreen onSaved={setUsername} />
+					) : (
+						<Outlet />
+					)}
 				</main>
 
 				<footer className="hidden border-t border-slate-200 bg-white px-6 py-4 lg:block">

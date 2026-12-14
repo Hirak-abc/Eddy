@@ -1,8 +1,7 @@
-import { MessageSquare, RefreshCw, Star } from "lucide-react";
+import { MessageSquare, Star } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
-import { cn } from "@/lib/utils";
 import { type OwnerReview, reviewService } from "@/services/review.service";
 
 const Stars = ({ rating, size = 15 }: { rating: number; size?: number }) => (
@@ -60,7 +59,7 @@ export const ReviewsPage = () => {
 
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 pb-12">
-			<header className="flex flex-wrap items-end justify-between gap-3">
+			<header>
 				<div>
 					<p className="text-xs font-bold uppercase tracking-wider text-brand-600">Reviews</p>
 					<h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -70,9 +69,6 @@ export const ReviewsPage = () => {
 						Customers can review your shop after scanning your QR standee and spinning.
 					</p>
 				</div>
-				<Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-					<RefreshCw size={14} className={cn(loading && "animate-spin")} /> Refresh
-				</Button>
 			</header>
 
 			{error ? (
@@ -136,10 +132,7 @@ export const ReviewsPage = () => {
 							<li key={review.id} className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
 								<div className="flex flex-wrap items-start justify-between gap-2">
 									<div className="min-w-0">
-										<p className="font-semibold text-slate-900">{review.customerName}</p>
-										<p className="break-all font-mono text-[11px] text-slate-500">
-											ID: {review.customerId}
-										</p>
+										<p className="truncate font-semibold text-slate-900">{review.customerName}</p>
 									</div>
 									<div className="text-right">
 										<Stars rating={review.rating} />

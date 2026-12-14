@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { AppError } from "../../utils/errors";
 import { clerkClient } from "../../integrations/clerk/client";
 import { COUPONS_REPOSITORY } from "./coupons.repository";
+import { IDENTITY_SERVICE } from "../identity/identity.service";
 
 const knownCouponErrors: Record<string, { message: string; status: number }> = {
   COUPON_CODE_INVALID: { message: "That flyer code is invalid.", status: 404 },
@@ -67,7 +68,9 @@ export const COUPONS_SERVICE = {
       );
     }
     const customer = await clerkClient.users.getUser(customerClerkId);
+    const eddyName = (await IDENTITY_SERVICE.getPublicNames([customerClerkId]))[customerClerkId];
     const customerName =
+      eddyName ||
       customer.username ||
       [customer.firstName, customer.lastName].filter(Boolean).join(" ") ||
       `Customer ${customerClerkId.slice(-6)}`;

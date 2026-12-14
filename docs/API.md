@@ -12,6 +12,25 @@ Clerk bearer token. Flyer endpoints require an `OWNER`; coupon claim/list/use
 endpoints require a `CUSTOMER`; coupon request-management endpoints require an
 `OWNER`.
 
+## Customer Usernames
+
+Every customer picks a public username before using the app. Shops see it as
+`@username` on reviews, coupon claims and coin redemption requests instead
+of a Clerk id.
+
+### Set or change the username
+
+`PUT /api/identity/me/username` (signed in) with `{ "username": "hirak_n" }`
+returns `{ username }`.
+
+- 3–20 characters: lowercase letters, numbers, dots or underscores. Input is
+  trimmed and lowercased.
+- Usernames are unique: a taken one returns `409 USERNAME_TAKEN`; an invalid
+  one returns `400 USERNAME_INVALID`.
+- `GET /api/identity/me` includes `username` once it is set.
+- `GET /api/redemptions/owner` adds `customerName` (`@username` or `null`) to
+  each redemption.
+
 ## Shop Opening Hours
 
 ### Save the owner's opening hours
@@ -382,7 +401,8 @@ leave a review?". Reviews are optional.
 - The scan must belong to the signed-in customer. The shop and owner are taken from the scan, never from the request.
 - Each scan can be reviewed once. A second review fails with `409 REVIEW_ALREADY_SUBMITTED`.
 - An unknown scan, or someone else's scan, fails with `404 REVIEW_SCAN_NOT_FOUND`.
-- The customer's display name comes from Clerk and is stored with the review.
+- The customer's name is stored with the review: their Eddy `@username` when
+  they have one, otherwise their Clerk name.
 
 ### Check whether a scan was reviewed
 
@@ -398,7 +418,8 @@ newest first (the 200 most recent). `businessName` is the shop's current name.
 
 `GET /api/reviews/owner` (owner) returns
 `{ reviews: [{ id, customerId, customerName, rating, comment, createdAt }] }`,
-newest first (the 200 most recent).
+newest first (the 200 most recent). `customerName` is the reviewer's current
+`@username` when they have one, so older reviews show it too.
 
 ## Follows, Feed and Shop Pages
 

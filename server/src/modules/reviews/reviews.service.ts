@@ -2,6 +2,7 @@ import { clerkClient } from "../../integrations/clerk/client";
 import { AppError } from "../../utils/errors";
 import { REVIEWS_REPOSITORY } from "./reviews.repository";
 import type { CreateReviewBody } from "./reviews.schema";
+import { IDENTITY_SERVICE } from "../identity/identity.service";
 
 const knownReviewErrors: Record<string, { message: string; status: number }> = {
   REVIEW_SCAN_NOT_FOUND: {
@@ -29,6 +30,8 @@ const mapReviewError = (error: unknown): never => {
 /** Display name stored with the review; falls back to a short customer id. */
 const customerDisplayName = async (customerId: string): Promise<string> => {
   const fallback = `Customer ${customerId.slice(-6)}`;
+  const username = (await IDENTITY_SERVICE.getPublicNames([customerId]))[customerId];
+  if (username) return username;
   if (!clerkClient) return fallback;
   try {
     const user = await clerkClient.users.getUser(customerId);
@@ -61,7 +64,15 @@ export const REVIEWS_SERVICE = {
   getForScan: (customerId: string, scanId: string) =>
     REVIEWS_REPOSITORY.getForScan(scanId, customerId),
 
-  listForOwner: (ownerId: string) => REVIEWS_REPOSITORY.listForOwner(ownerId),
+  /** Shows each reviewer's current username, so older reviews pick it up too. */
+  listForOwner: async (ownerId: string) => {
+    const reviews = await REVIEWS_REPOSITORY.listForOwner(ownerId);
+    const names = await IDENTITY_SERVICE.getPublicNames(reviews.map((review) => review.customerId));
+    return reviews.map((review) => ({
+      ...review,
+      customerName: names[review.customerId] ?? review.customerName,
+    }));
+  },
 
   listForCustomer: (customerId: string) => REVIEWS_REPOSITORY.listForCustomer(customerId),
 };

@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { User, LogOut, Settings, Coins, Flame, Store, ChevronRight, Camera, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk, useUser } from '@clerk/clerk-react';
+import { useUsername } from '@/hooks/useUsername';
 import { toast } from 'sonner';
 import { useProfilePhoto } from '@/hooks/useProfilePhoto';
 import { clearAuthFlowState } from '@/lib/authRedirect';
@@ -14,6 +15,11 @@ import { engagementService } from '@/services/engagement.service';
 
 export const ProfilePage = () => {
   const { signOut } = useClerk();
+  const { user } = useUser();
+  const { username } = useUsername();
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+    : null;
   const navigate = useNavigate();
   const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -100,7 +106,7 @@ export const ProfilePage = () => {
                 {photoUrl ? (
                   <img src={photoUrl} alt="Customer profile photo" className="h-full w-full object-cover" />
                 ) : (
-                  'A'
+                  (username?.[0] ?? user?.firstName?.[0] ?? '').toUpperCase() || <User size={28} />
                 )}
               </div>
               <button
@@ -123,8 +129,15 @@ export const ProfilePage = () => {
               />
             </div>
             <div className="min-w-0 flex-1 pb-1">
-              <h2 className="truncate text-xl font-bold text-slate-900">Aarav Sharma</h2>
-              <p className="text-sm text-slate-500">Customer · Member since Oct 2026</p>
+              <h2 className="truncate text-xl font-bold text-slate-900">
+                {user?.fullName || (username ? `@${username}` : 'Eddy customer')}
+              </h2>
+              {username && user?.fullName && (
+                <p className="truncate text-sm font-semibold text-brand-700">@{username}</p>
+              )}
+              <p className="text-sm text-slate-500">
+                Customer{memberSince ? ` · Member since ${memberSince}` : ''}
+              </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
