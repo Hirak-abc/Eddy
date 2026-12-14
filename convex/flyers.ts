@@ -124,6 +124,8 @@ export const createQueued = mutation({
       ...flyerInput,
       status: "QUEUED",
       hashtags: [],
+      // Owner decides after generation whether customers see it in Eddy.
+      sharedToEddyFeed: false,
       createdAt: nowIso,
       updatedAt: nowIso,
     });
@@ -217,6 +219,34 @@ export const updateCaption = mutation({
       caption: args.caption,
       hashtags: args.hashtags,
       updatedAt: now,
+    });
+  },
+});
+
+/** Owner shares a generated flyer to the Eddy feed, or takes it back out. */
+export const setEddyFeedSharing = mutation({
+  args: {
+    id: v.id("flyers"),
+    ownerClerkId: v.string(),
+    shared: v.boolean(),
+    serverSecret: v.string(),
+  },
+  handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
+    const flyer = await ctx.db.get(args.id);
+    if (!flyer || flyer.ownerClerkId !== args.ownerClerkId) {
+      throw new Error("FLYER_NOT_FOUND");
+    }
+    const generated =
+      flyer.status === "READY" ||
+      flyer.status === "SCHEDULED" ||
+      flyer.status === "PUBLISHED";
+    if (!generated || !flyer.imageUrl) {
+      throw new Error("FLYER_NOT_READY");
+    }
+    await ctx.db.patch(flyer._id, {
+      sharedToEddyFeed: args.shared,
+      updatedAt: new Date().toISOString(),
     });
   },
 });

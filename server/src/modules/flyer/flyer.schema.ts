@@ -78,6 +78,10 @@ export const updateCaptionBodySchema = z.object({
   hashtags: z.array(hashtagSchema).max(SOCIAL_MAX_HASHTAGS).default([]),
 });
 
+export const eddyFeedSharingBodySchema = z.object({
+  shared: z.boolean(),
+});
+
 export const flyerSettingsBodySchema = z.object({
   autoPublish: z.boolean(),
 });

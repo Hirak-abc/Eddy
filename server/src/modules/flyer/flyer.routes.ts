@@ -18,6 +18,7 @@ router.post(
   FLYER_CONTROLLER.uploadImage,
 );
 router.patch("/:id/caption", ...ownerOnly, FLYER_CONTROLLER.updateCaption);
+router.patch("/:id/eddy-feed", ...ownerOnly, FLYER_CONTROLLER.setEddyFeedSharing);
 router.post("/:id/schedule", ...ownerOnly, FLYER_CONTROLLER.schedule);
 router.post("/:id/publish", ...ownerOnly, FLYER_CONTROLLER.publishNow);
 

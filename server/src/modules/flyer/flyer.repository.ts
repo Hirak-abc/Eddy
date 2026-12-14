@@ -106,6 +106,11 @@ const cancelScheduledFlyer = makeFunctionReference<
   { id: string; ownerClerkId: string; serverSecret: string },
   null
 >("flyers:cancelScheduledFlyer");
+const setEddyFeedSharing = makeFunctionReference<
+  "mutation",
+  { id: string; ownerClerkId: string; shared: boolean; serverSecret: string },
+  null
+>("flyers:setEddyFeedSharing");
 const markPublished = makeFunctionReference<
   "mutation",
   { id: string; ownerClerkId: string; serverSecret: string },
@@ -270,6 +275,17 @@ export const FLYER_REPOSITORY = {
     await requireConvex().mutation(cancelScheduledFlyer, {
       id,
       ownerClerkId,
+      serverSecret: serverSecret(),
+    });
+  },
+
+  setEddyFeedSharing: async (input: {
+    id: string;
+    ownerClerkId: string;
+    shared: boolean;
+  }): Promise<void> => {
+    await requireConvex().mutation(setEddyFeedSharing, {
+      ...input,
       serverSecret: serverSecret(),
     });
   },

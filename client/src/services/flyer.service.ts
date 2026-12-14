@@ -31,6 +31,8 @@ export interface Flyer {
   imageUrl?: string;
   caption?: string;
   hashtags: string[];
+  /** false until the owner shares it; missing on older flyers (shown in Eddy). */
+  sharedToEddyFeed?: boolean;
   couponDiscountPercent?: number;
   couponOfferType?: "PERCENT" | "FREE_ITEM" | "CUSTOM";
   couponOfferText?: string;
@@ -45,6 +47,13 @@ export interface Flyer {
 /** Instagram limit for caption + hashtags; the server enforces it. */
 export const SOCIAL_CAPTION_MAX_LENGTH = 2200;
 export const SOCIAL_MAX_HASHTAGS = 30;
+
+export const isSharedToEddyFeed = (flyer: Pick<Flyer, "sharedToEddyFeed">) =>
+  flyer.sharedToEddyFeed !== false;
+
+export const isEddyFeedShareable = (flyer: Pick<Flyer, "status" | "imageUrl">) =>
+  Boolean(flyer.imageUrl) &&
+  (flyer.status === "READY" || flyer.status === "SCHEDULED" || flyer.status === "PUBLISHED");
 
 export const isCaptionEditable = (flyer: Pick<Flyer, "status">) =>
   flyer.status === "READY" || flyer.status === "SCHEDULED";
@@ -81,6 +90,10 @@ export const flyerService = {
   /** Owner edits the AI caption/hashtags before the flyer is published. */
   updateCaption: (id: string, body: { caption: string; hashtags: string[] }) =>
     api.patch<{ flyer: Flyer }>(`/flyers/${id}/caption`, body),
+
+  /** Owner decides whether customers see this flyer in the Eddy feed. */
+  setEddyFeedSharing: (id: string, shared: boolean) =>
+    api.patch<{ flyer: Flyer }>(`/flyers/${id}/eddy-feed`, { shared }),
 
   /** Owner preference: schedule new flyers 72h after generation (default on). */
   getSettings: () =>

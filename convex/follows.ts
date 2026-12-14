@@ -3,8 +3,16 @@ import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { assertServerSecret } from "./serverAuth";
 
-/** Generated flyers are published inside Eddy as soon as they are ready. */
 const VISIBLE_FLYER_STATUSES = new Set(["READY", "SCHEDULED", "PUBLISHED"]);
+
+/**
+ * Customers see a generated flyer only after the owner shares it to Eddy.
+ * Flyers made before the choice existed (no flag) stay visible.
+ */
+const isVisibleInEddy = (flyer: Doc<"flyers">) =>
+  VISIBLE_FLYER_STATUSES.has(flyer.status) &&
+  Boolean(flyer.imageUrl) &&
+  flyer.sharedToEddyFeed !== false;
 
 const getBusiness = async (ctx: QueryCtx, businessId: string) => {
   const id = ctx.db.normalizeId("businesses", businessId);
@@ -34,7 +42,7 @@ const visibleFlyers = async (ctx: QueryCtx, ownerId: string, limit: number) => {
     .order("desc")
     .take(limit * 3);
   return flyers
-    .filter((flyer) => VISIBLE_FLYER_STATUSES.has(flyer.status) && flyer.imageUrl)
+    .filter(isVisibleInEddy)
     .slice(0, limit);
 };
 

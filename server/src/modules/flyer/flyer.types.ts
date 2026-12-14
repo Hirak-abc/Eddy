@@ -36,6 +36,8 @@ export interface FlyerRecord {
   imageUrl?: string;
   caption?: string;
   hashtags: string[];
+  /** false until the owner shares it; missing on older flyers (shown in Eddy). */
+  sharedToEddyFeed?: boolean;
   couponDiscountPercent?: number;
   couponOfferType?: CouponOfferType;
   couponOfferText?: string;

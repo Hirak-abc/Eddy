@@ -201,6 +201,20 @@ Instagram professional account. Returns the social post in `data.post`.
 - Caption + blank line + hashtags must fit Instagram's 2,200 characters (`400 CAPTION_TOO_LONG`).
 - Returns `{ flyer }` with the saved caption and hashtags.
 
+### Share a flyer to the Eddy feed
+
+`PATCH /api/flyers/:id/eddy-feed` (owner)
+
+```json
+{"shared":true}
+```
+
+- Generating a flyer no longer puts it in the Eddy feed. New flyers start with `sharedToEddyFeed: false`, and customers see a flyer in their feed and on the shop page only after the owner shares it. Send `{"shared":false}` to take it out again.
+- Flyers created before this option existed have no `sharedToEddyFeed` value and stay visible.
+- This choice is separate from Facebook/Instagram publishing and scheduling.
+- Allowed once the flyer is generated (`READY`, `SCHEDULED` or `PUBLISHED`); otherwise `409 FLYER_NOT_READY`. Another owner's flyer returns `404 FLYER_NOT_FOUND`.
+- Returns `{ flyer }` with the updated `sharedToEddyFeed`.
+
 ### Schedule a ready custom flyer
 
 `POST /api/flyers/{id}/schedule`
@@ -394,6 +408,7 @@ DELETE /api/follows/{businessId}   (customer)  -> { following: false, followerCo
 
 `GET /api/feed` (customer) returns `{ shops: [{ id, name, category }], flyers: [...] }`:
 the shops they follow (by name) and up to 50 flyers from those shops, newest first.
+Only flyers the owner has shared to the Eddy feed are included.
 
 ### Read the owner's follower count
 
