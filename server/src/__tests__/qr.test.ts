@@ -62,11 +62,10 @@ describe('QR_SERVICE', () => {
   it('returns customer scan eligibility status', async () => {
     vi.mocked(QR_REPOSITORY.getScansCountToday).mockResolvedValueOnce({
       scansToday: 10,
-      scansLeft: 90,
     });
 
     const status = await QR_SERVICE.getScanStatus('session-token');
-    expect(status).toEqual({ scansToday: 10, scansLeft: 90 });
+    expect(status).toEqual({ scansToday: 10 });
   });
 
   it('returns the owner business scan count for today', async () => {

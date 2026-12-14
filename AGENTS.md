@@ -93,7 +93,7 @@ Use meaningful error codes and appropriate HTTP status codes.
 - Wallet/reward operations are server-controlled and auditable.
 - Maintain immutable transaction records for financial/reward operations.
 - Current customer wallet rules include 1 coin = ₹1, minimum redemption 50 coins, and maximum balance 100 coins.
-- QR scan limit: 3 scans per customer account per day (Asia/Kolkata calendar day); frontend may display remaining count, backend enforces it.
+- QR scan limit: 3 scans of the same shop's QR per customer account per day (Asia/Kolkata calendar day), with no cap across different shops; backend enforces it.
 - Streaks are calculated server-side and count only unbroken daily scan streaks: missing a single day resets the streak. Milestones repeat every 30 days: day 5 = +10 coins, day 20 = +15 coins, day 30 = +20 coins.
 - Flyer coupons are one-time; current documented validity is 96 hours.
 

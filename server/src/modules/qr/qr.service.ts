@@ -30,7 +30,7 @@ export const QR_SERVICE = {
       if (error instanceof Error && error.message.includes('DAILY_SCAN_LIMIT_REACHED')) {
         throw Object.assign(
           new Error(
-            `Daily scan limit reached — you can only scan up to ${QR_RULES.MAX_DAILY_SCANS_PER_CUSTOMER} times per day.`
+            `You've already scanned this shop ${QR_RULES.MAX_DAILY_SCANS_PER_SHOP} times today. Come back tomorrow.`
           ),
           {
             code: 'DAILY_SCAN_LIMIT_REACHED',

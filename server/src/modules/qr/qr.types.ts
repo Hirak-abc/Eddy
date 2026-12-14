@@ -21,8 +21,8 @@ export interface QrScanResult {
 }
 
 export interface QrStatusResult {
+  /** Scans today across all shops. The limit is per shop, so there is no total "left". */
   scansToday: number;
-  scansLeft: number;
 }
 
 export interface OwnerQrScanCount {
