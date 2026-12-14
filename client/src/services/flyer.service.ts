@@ -69,7 +69,7 @@ export const flyerService = {
   }) => api.post<{ flyer: { id: string } }>("/flyers/automatic", body),
 
   uploadImage: (file: File) =>
-    api.upload<{ image: { url: string } }>("/flyers/images", file),
+    api.upload<{ image: { url: string } }>("/flyers/images", file, "POST"),
 
   queueCustom: (body: {
     businessName: string;
