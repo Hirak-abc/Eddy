@@ -19,6 +19,9 @@ export interface ScanResponse {
   message: string;
 }
 
+/** Shop visit details handed from the scan to the Spin page (router state). */
+export type ScanVisit = Pick<ScanResponse, 'businessId' | 'businessName' | 'category' | 'address' | 'streak'>;
+
 export interface ScanStatusResponse {
   scansToday: number;
   scansLeft: number;

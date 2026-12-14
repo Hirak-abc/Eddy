@@ -1,14 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CheckCircle2, ScanLine, Camera, AlertCircle, ChevronRight } from 'lucide-react';
+import { ScanLine, Camera, AlertCircle, ChevronRight, Loader2 } from 'lucide-react';
 import type { IScannerControls } from '@zxing/browser';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
-import { FollowButton } from '@/components/customer/FollowButton';
 import { cn } from '@/lib/utils';
-import { qrService } from '@/services/qr.service';
+import { qrService, type ScanVisit } from '@/services/qr.service';
 import { notifyWalletUpdated } from '@/services/wallet.service';
 import { notifyStreakUpdated } from '@/hooks/useCustomerStreak';
 import { getQrTokenFromQr } from '@/lib/shopQr';
@@ -16,20 +15,16 @@ import { MAX_DAILY_SCANS } from '@/lib/constants';
 
 const STEPS = [
   { title: 'Point at the QR', detail: 'Find the Eddy standee at the billing counter.' },
-  { title: 'Verify the shop', detail: 'The server checks the permanent QR and your daily eligibility.' },
-  { title: 'Spin to win', detail: 'Your reward comes from the server and is credited to your wallet.' },
+  { title: 'Check in', detail: 'Eddy checks you in at the shop. You get up to 3 visits a day.' },
+  { title: 'Spin to win', detail: 'Spin the wheel and the coins go straight to your wallet.' },
 ];
 
 export const ScanPage = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [phase, setPhase] = useState<'idle' | 'scanning' | 'done'>('idle');
+  const [searchParams, setSearchParams] = useSearchParams();
+  // checking: a scan is being recorded (from the camera or a standee link).
+  const [phase, setPhase] = useState<'idle' | 'scanning' | 'checking'>('idle');
   const [scansLeft, setScansLeft] = useState(MAX_DAILY_SCANS);
-  const [scanId, setScanId] = useState<string | null>(null);
-  const [shopName, setShopName] = useState<string | null>(null);
-  const [shopId, setShopId] = useState<string | null>(null);
-  const [shopAddress, setShopAddress] = useState<string | null>(null);
-  const [shopCategory, setShopCategory] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const controlsRef = useRef<IScannerControls | null>(null);
   const scanPendingRef = useRef(false);
@@ -65,47 +60,41 @@ export const ScanPage = () => {
     setCameraActive(false);
   }, []);
 
+  /**
+   * Records the visit, then goes straight to the Spin page. replace: true drops
+   * the ?qrToken= address from history, so Back or a refresh cannot use up
+   * another of the customer's daily scans.
+   */
   const handleQrToken = useCallback(async (qrToken: string) => {
     if (scanPendingRef.current) return;
     scanPendingRef.current = true;
+    setPhase('checking');
+    setCameraError(null);
+    stopCamera();
     try {
       const response = await qrService.scanQr(qrToken);
       if (!response.success || !response.data) {
-        throw new Error(response.error?.message ?? 'Could not verify this QR scan.');
+        throw new Error(response.error?.message ?? 'Could not check you in at this shop.');
       }
-
-      setScansLeft(response.data.scansLeft);
-      setScanId(response.data.scanId);
-      setShopName(response.data.businessName);
-      setShopId(response.data.businessId);
-      setShopAddress(response.data.address);
-      setShopCategory(response.data.category);
-      setPhase('done');
-      stopCamera();
-      toast.success(response.data.message);
-      const streakUpdate = response.data.streak;
-      if (streakUpdate?.countedToday) {
-        if (streakUpdate.bonusCoinsCredited > 0) {
-          toast.success(`🔥 ${streakUpdate.currentStreak}-day streak! +${streakUpdate.bonusCoinsCredited} bonus coins added to your wallet.`);
-          notifyWalletUpdated();
-        } else {
-          toast(`🔥 Day ${streakUpdate.currentStreak} of your scan streak`, {
-            description: streakUpdate.reset ? 'Your previous streak had lapsed, so a new one has started.' : undefined,
-          });
-        }
-      }
+      const { scanId, businessId, businessName, category, address, streak } = response.data;
+      if (streak?.bonusCoinsCredited) notifyWalletUpdated();
       notifyStreakUpdated();
+      const visit: ScanVisit = { businessId, businessName, category, address, streak };
+      navigate(`/customer/spin-wheel?scanId=${encodeURIComponent(scanId)}`, {
+        replace: true,
+        state: { visit },
+      });
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Could not verify this QR scan.';
+      const message = error instanceof Error ? error.message : 'Could not check you in at this shop.';
       console.error('QR scan failed:', error);
       setCameraError(message);
-      toast.error(message);
-      stopCamera();
       setPhase('idle');
+      // Forget a failed standee link so a refresh does not retry it.
+      setSearchParams({}, { replace: true });
     } finally {
       scanPendingRef.current = false;
     }
-  }, [stopCamera]);
+  }, [navigate, setSearchParams, stopCamera]);
 
   const handleDecodedQr = async (value: string) => {
     if (scanPendingRef.current || !scanningEnabledRef.current) return;
@@ -122,11 +111,12 @@ export const ScanPage = () => {
   };
 
   const qrTokenFromUrl = searchParams.get('qrToken');
+  const hasLinkToken = Boolean(qrTokenFromUrl && /^[A-Za-z0-9_-]{32,}$/.test(qrTokenFromUrl));
   useEffect(() => {
-    if (qrTokenFromUrl && /^[A-Za-z0-9_-]{32,}$/.test(qrTokenFromUrl)) {
+    if (qrTokenFromUrl && hasLinkToken) {
       void handleQrToken(qrTokenFromUrl);
     }
-  }, [handleQrToken, qrTokenFromUrl]);
+  }, [handleQrToken, hasLinkToken, qrTokenFromUrl]);
 
   const startCamera = async () => {
     setCameraError(null);
@@ -169,16 +159,22 @@ export const ScanPage = () => {
     }
   };
 
-  const handleReset = () => {
-    setScanId(null);
-    setShopName(null);
-    setShopId(null);
-    setShopAddress(null);
-    setShopCategory(null);
-    scanPendingRef.current = false;
-    setPhase('idle');
-    setCameraError(null);
-  };
+  // Opened from a standee with the phone camera: no in-app scanner, just check in.
+  if (hasLinkToken) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center">
+        <div className="flex flex-col items-center gap-4 text-center" role="status" aria-live="polite">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg ring-4 ring-brand-100">
+            <Loader2 size={28} className="animate-spin" />
+          </span>
+          <div className="space-y-1">
+            <p className="text-lg font-bold text-slate-900">Checking you in…</p>
+            <p className="text-sm text-slate-500">Your spin will be ready in a moment.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-md space-y-6">
@@ -230,10 +226,10 @@ export const ScanPage = () => {
                   <ScanLine size={14} className="animate-pulse" />
                   Looking for QR code…
                 </span>
-              ) : phase === 'done' ? (
-                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-white shadow-lg">
-                  <CheckCircle2 size={14} />
-                  Verified QR Scan
+              ) : phase === 'checking' ? (
+                <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-1.5 text-xs font-bold text-white shadow-lg">
+                  <Loader2 size={14} className="animate-spin" />
+                  Checking you in…
                 </span>
               ) : (
                 <span className="rounded-full bg-black/60 px-4 py-1.5 text-xs font-semibold text-white/90 backdrop-blur">
@@ -263,22 +259,13 @@ export const ScanPage = () => {
             />
           </div>
 
-          {phase === 'done' ? (
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <Button
-                onClick={() => scanId && navigate(`/customer/spin-wheel?scanId=${encodeURIComponent(scanId)}`)}
-                className="inline-flex items-center justify-center rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-600 w-full"
-              >
-                Spin Now
-              </Button>
-              <Button
-                onClick={handleReset}
-                variant="outline"
-                className="border-white/15 font-bold text-white hover:bg-white/10 rounded-xl"
-              >
-                Scan another
-              </Button>
-            </div>
+          {phase === 'checking' ? (
+            <Button
+              disabled
+              className="mt-5 w-full rounded-2xl bg-brand-600 py-3 text-base font-bold text-white opacity-80"
+            >
+              <Loader2 size={18} className="mr-2 animate-spin" /> Checking you in…
+            </Button>
           ) : cameraActive ? (
             <div className="mt-5 flex justify-center">
               <Button
@@ -304,25 +291,6 @@ export const ScanPage = () => {
           )}
         </CardContent>
       </Card>
-
-      {/* Result cards */}
-      {phase === 'done' && (
-        <Card className="border-brand-200 bg-brand-50">
-          <CardContent className="space-y-1 p-4">
-            <div className="text-lg font-bold text-brand-800">{shopName}</div>
-            <div className="text-sm font-semibold text-brand-700">{shopCategory}</div>
-            <div className="text-xs text-brand-600">{shopAddress}</div>
-            <p className="pt-2 text-xs font-semibold text-brand-700">
-              Shop identity verified. Spin to receive a server-selected reward.
-            </p>
-            {shopId && shopName && (
-              <div className="pt-3">
-                <FollowButton businessId={shopId} shopName={shopName} source="QR" className="w-full" />
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
 
       {/* How it works */}
       <Card>
