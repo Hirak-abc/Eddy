@@ -36,7 +36,7 @@ export const claimCode = mutation({
       .withIndex("by_coupon_hash", (q) => q.eq("couponCodeHash", args.codeHash))
       .first();
     const offer = flyer ? offerOf(flyer) : null;
-    if (!flyer || !offer || !flyer.couponExpiresAt) {
+    if (!flyer || flyer.deletedAt || !offer || !flyer.couponExpiresAt) {
       throw new Error("COUPON_CODE_INVALID");
     }
     if (Date.parse(flyer.couponExpiresAt) <= Date.now()) {

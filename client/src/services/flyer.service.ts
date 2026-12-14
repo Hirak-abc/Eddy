@@ -91,6 +91,9 @@ export const flyerService = {
   updateCaption: (id: string, body: { caption: string; hashtags: string[] }) =>
     api.patch<{ flyer: Flyer }>(`/flyers/${id}/caption`, body),
 
+  /** Hidden at once; the server purges it from the database after 48 hours. */
+  remove: (id: string) => api.delete<{ id: string }>(`/flyers/${id}`),
+
   /** Owner decides whether customers see this flyer in the Eddy feed. */
   setEddyFeedSharing: (id: string, shared: boolean) =>
     api.patch<{ flyer: Flyer }>(`/flyers/${id}/eddy-feed`, { shared }),

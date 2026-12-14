@@ -10,6 +10,7 @@ const VISIBLE_FLYER_STATUSES = new Set(["READY", "SCHEDULED", "PUBLISHED"]);
  * Flyers made before the choice existed (no flag) stay visible.
  */
 const isVisibleInEddy = (flyer: Doc<"flyers">) =>
+  !flyer.deletedAt &&
   VISIBLE_FLYER_STATUSES.has(flyer.status) &&
   Boolean(flyer.imageUrl) &&
   flyer.sharedToEddyFeed !== false;

@@ -354,6 +354,13 @@ export default defineSchema({
      * before this choice existed, which stay visible.
      */
     sharedToEddyFeed: v.optional(v.boolean()),
+    /** Generated image file in Convex storage; missing on older flyers. */
+    imageStorageId: v.optional(v.id("_storage")),
+    /**
+     * Set when the owner deletes the flyer: it is hidden everywhere at once and
+     * purged from the database 48 hours later (see flyers:purgeDeletedFlyers).
+     */
+    deletedAt: v.optional(v.string()),
     couponCodeHash: v.optional(v.string()),
     couponDiscountPercent: v.optional(v.number()),
     /**
@@ -388,7 +395,8 @@ export default defineSchema({
     .index("by_owner_created", ["ownerClerkId", "createdAt"])
     .index("by_status_created", ["status", "createdAt"])
     .index("by_coupon_hash", ["couponCodeHash"])
-    .index("by_claimed_customer", ["couponClaimedBy"]),
+    .index("by_claimed_customer", ["couponClaimedBy"])
+    .index("by_deleted", ["deletedAt"]),
 
   /** A customer following a shop (from a QR scan or the shop's link). */
   follows: defineTable({

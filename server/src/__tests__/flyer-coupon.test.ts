@@ -96,7 +96,7 @@ describe("generating flyers with and without a coupon", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(FLYER_REPOSITORY, "getSettings").mockResolvedValue({ autoPublish: false });
-    vi.spyOn(FLYER_REPOSITORY, "uploadImage").mockResolvedValue("https://storage.test/out.jpg");
+    vi.spyOn(FLYER_REPOSITORY, "uploadImage").mockResolvedValue({ url: "https://storage.test/out.jpg", storageId: "storage-id" });
   });
 
   const mockGenerate = () =>

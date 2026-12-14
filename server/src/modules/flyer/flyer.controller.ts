@@ -97,6 +97,16 @@ export const FLYER_CONTROLLER = {
     }
   },
 
+  remove: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = flyerIdParamsSchema.parse(req.params);
+      await FLYER_SERVICE.deleteFlyer(req.user!.id, id);
+      return res.status(200).json({ success: true, data: { id }, error: null });
+    } catch (error) {
+      return next(error);
+    }
+  },
+
   schedule: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = flyerIdParamsSchema.parse(req.params);

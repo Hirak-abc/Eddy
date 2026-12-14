@@ -142,7 +142,7 @@ describe("flyer generation rules", () => {
         image: Buffer.from("image"),
       });
       vi.spyOn(FLYER_REPOSITORY, "uploadImage").mockResolvedValue(
-        "https://storage.test/generated.jpg",
+        { url: "https://storage.test/generated.jpg", storageId: "storage-id" },
       );
       const markGenerated = vi
         .spyOn(FLYER_REPOSITORY, "markGenerated")
