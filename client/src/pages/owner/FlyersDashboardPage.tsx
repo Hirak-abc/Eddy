@@ -5,7 +5,6 @@ import {
   CircleAlert,
   Clock3,
   Eye,
-  EyeOff,
   LoaderCircle,
   PencilLine,
   Plus,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { FlyerCaptionEditor } from "@/components/owner/flyers/FlyerCaptionEditor";
+import { FlyerCardMenu } from "@/components/owner/flyers/FlyerCardMenu";
 import { Button } from "@/components/ui/Button";
 import { ROUTES } from "@/lib/constants";
 import { describeTransactionOffer } from "@/services/coupon.service";
@@ -113,6 +113,19 @@ export const FlyersDashboardPage = () => {
           : "Flyer removed from the Eddy feed.",
       );
       await refresh();
+    }
+    setBusyFlyerId(null);
+  };
+
+  const handleDelete = async (flyer: Flyer) => {
+    setBusyFlyerId(flyer.id);
+    const response = await flyerService.remove(flyer.id);
+    if (!response.success) {
+      toast.error(response.error?.message || "Could not delete this flyer.");
+    } else {
+      toast.success("Flyer deleted. It will be permanently removed after 48 hours.");
+      setFlyers((current) => current.filter((item) => item.id !== flyer.id));
+      setPreviewFlyer((current) => (current?.id === flyer.id ? null : current));
     }
     setBusyFlyerId(null);
   };
@@ -237,9 +250,26 @@ export const FlyersDashboardPage = () => {
                       : "xAI is generating your flyer"}
                   </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-full bg-slate-950/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
-                  {flyer.status}
-                </span>
+                <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-slate-950/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+                    {flyer.status}
+                  </span>
+                  {isEddyFeedShareable(flyer) && isSharedToEddyFeed(flyer) && (
+                    <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-700 shadow">
+                      In Eddy feed
+                    </span>
+                  )}
+                </div>
+                {flyer.status !== "QUEUED" && flyer.status !== "GENERATING" && (
+                  <div className="absolute right-3 top-3">
+                    <FlyerCardMenu
+                      disabled={busyFlyerId === flyer.id}
+                      shared={isEddyFeedShareable(flyer) ? isSharedToEddyFeed(flyer) : undefined}
+                      onToggleShare={(shared) => void handleEddyFeedSharing(flyer, shared)}
+                      onDelete={() => void handleDelete(flyer)}
+                    />
+                  </div>
+                )}
                 {(flyer.couponOfferType || flyer.couponDiscountPercent) && (
                   <span className="absolute bottom-3 right-3 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-900 shadow">
                     {describeTransactionOffer({
@@ -301,39 +331,6 @@ export const FlyersDashboardPage = () => {
                     {flyer.status === "PUBLISHED" ? "Published" : "Scheduled"}{" "}
                     {new Date(flyer.scheduledAt).toLocaleString("en-IN")}
                   </p>
-                )}
-
-                {isEddyFeedShareable(flyer) && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <p className="text-xs text-slate-600">
-                      {isSharedToEddyFeed(flyer)
-                        ? "Visible to your followers in the Eddy feed."
-                        : "Not in the Eddy feed. Only you can see it."}
-                    </p>
-                    <Button
-                      type="button"
-                      variant={isSharedToEddyFeed(flyer) ? "outline" : "default"}
-                      disabled={busyFlyerId === flyer.id}
-                      onClick={() =>
-                        void handleEddyFeedSharing(flyer, !isSharedToEddyFeed(flyer))
-                      }
-                      className={
-                        isSharedToEddyFeed(flyer)
-                          ? "shrink-0 rounded-xl"
-                          : "shrink-0 rounded-xl bg-brand-600 text-white hover:bg-brand-700"
-                      }
-                    >
-                      {isSharedToEddyFeed(flyer) ? (
-                        <>
-                          <EyeOff size={14} className="mr-1.5" /> Remove
-                        </>
-                      ) : (
-                        <>
-                          <Eye size={14} className="mr-1.5" /> Share to Eddy
-                        </>
-                      )}
-                    </Button>
-                  </div>
                 )}
 
                 {flyer.errorMessage && (

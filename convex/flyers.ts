@@ -60,7 +60,9 @@ export const listByOwner = query({
       )
       .order("desc")
       .collect();
-    return flyers.map(({ couponCodeHash: _hash, ...flyer }) => ({
+    return flyers
+      .filter((flyer) => !flyer.deletedAt)
+      .map(({ couponCodeHash: _hash, ...flyer }) => ({
       ...flyer,
       id: flyer._id,
     }));
@@ -76,7 +78,9 @@ export const getById = query({
   handler: async (ctx, args) => {
     assertServerSecret(args.serverSecret);
     const flyer = await ctx.db.get(args.id);
-    if (!flyer || flyer.ownerClerkId !== args.ownerClerkId) return null;
+    if (!flyer || flyer.ownerClerkId !== args.ownerClerkId || flyer.deletedAt) {
+      return null;
+    }
     const { couponCodeHash: _hash, ...safe } = flyer;
     return { ...safe, id: safe._id };
   },
@@ -319,6 +323,7 @@ export const markGenerated = mutation({
     title: v.string(),
     topic: v.string(),
     imageUrl: v.string(),
+    imageStorageId: v.optional(v.id("_storage")),
     caption: v.string(),
     hashtags: v.array(v.string()),
     // Present only when the flyer carries a coupon.
@@ -345,6 +350,7 @@ export const markGenerated = mutation({
 
     await ctx.db.patch(args.id, {
       imageUrl: args.imageUrl,
+      ...(args.imageStorageId ? { imageStorageId: args.imageStorageId } : {}),
       title: args.title,
       topic: args.topic,
       caption: args.caption,
@@ -452,6 +458,17 @@ export const markPublished = mutation({
   },
 });
 
+/** How long a deleted flyer is kept before it is purged from the database. */
+const DELETED_FLYER_RETENTION_MS = 48 * 60 * 60 * 1000;
+/** Matches createQueued: one flyer per 72 hours, deleted or not. */
+const GENERATION_COOLDOWN_MS = 72 * 60 * 60 * 1000;
+
+/**
+ * Owner deletes a flyer: hidden from Flyer Studio, the Eddy feed and coupon
+ * claims at once; purged 48 hours later. A pending scheduled social post is
+ * cancelled in the same transaction. Posts already on Facebook or Instagram
+ * are not removed there.
+ */
 export const deleteFlyer = mutation({
   args: {
     id: v.id("flyers"),
@@ -461,12 +478,58 @@ export const deleteFlyer = mutation({
   handler: async (ctx, args) => {
     assertServerSecret(args.serverSecret);
     const flyer = await ctx.db.get(args.id);
-    if (!flyer || flyer.ownerClerkId !== args.ownerClerkId) {
+    if (!flyer || flyer.ownerClerkId !== args.ownerClerkId || flyer.deletedAt) {
       throw new Error("FLYER_NOT_FOUND");
     }
-    if (flyer.status !== "READY" && flyer.status !== "FAILED") {
-      throw new Error("FLYER_NOT_DELETABLE");
+    if (flyer.status === "QUEUED" || flyer.status === "GENERATING") {
+      throw new Error("FLYER_GENERATING");
     }
-    await ctx.db.delete(args.id);
+    const now = new Date();
+    const couponLive =
+      !flyer.couponExpiresAt || Date.parse(flyer.couponExpiresAt) > now.getTime();
+    if (flyer.couponClaimedBy && flyer.couponRequestStatus !== "APPROVED" && couponLive) {
+      throw new Error("FLYER_COUPON_IN_USE");
+    }
+    const nowIso = now.toISOString();
+    if (flyer.status === "SCHEDULED" && flyer.socialPostId) {
+      const post = await ctx.db.get(flyer.socialPostId as never);
+      // Mid-publish: wait until the post has gone out or failed.
+      if (post && "status" in post && post.status === "PUBLISHING") {
+        throw new Error("FLYER_PUBLISHING");
+      }
+      if (post && "status" in post && post.status === "PENDING") {
+        await ctx.db.patch(post._id, { status: "CANCELLED", updatedAt: nowIso });
+      }
+    }
+    await ctx.db.patch(flyer._id, { deletedAt: nowIso, updatedAt: nowIso });
+  },
+});
+
+/**
+ * Background job: permanently removes flyers deleted at least 48 hours ago,
+ * with their generated image. A flyer is kept until its 72-hour generation
+ * cooldown has also passed, so deleting cannot be used to skip the cooldown.
+ */
+export const purgeDeletedFlyers = mutation({
+  args: { limit: v.optional(v.number()), serverSecret: v.string() },
+  handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
+    const now = Date.now();
+    const deletedBefore = new Date(now - DELETED_FLYER_RETENTION_MS).toISOString();
+    const createdBefore = new Date(now - GENERATION_COOLDOWN_MS).toISOString();
+    const candidates = await ctx.db
+      .query("flyers")
+      .withIndex("by_deleted", (q) => q.gte("deletedAt", "").lte("deletedAt", deletedBefore))
+      .take(Math.min(Math.max(args.limit ?? 50, 1), 100));
+    let purged = 0;
+    for (const flyer of candidates) {
+      if (flyer.createdAt > createdBefore) continue;
+      if (flyer.imageStorageId) {
+        await ctx.storage.delete(flyer.imageStorageId);
+      }
+      await ctx.db.delete(flyer._id);
+      purged += 1;
+    }
+    return { purged };
   },
 });

@@ -34,7 +34,7 @@ describe("owner auto-publish setting", () => {
       image: Buffer.from("image"),
     });
     vi.spyOn(FLYER_REPOSITORY, "uploadImage").mockResolvedValue(
-      "https://storage.test/generated.jpg",
+      { url: "https://storage.test/generated.jpg", storageId: "storage-id" },
     );
   });
 

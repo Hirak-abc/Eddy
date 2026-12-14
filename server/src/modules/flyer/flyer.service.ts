@@ -206,7 +206,8 @@ export const FLYER_SERVICE = {
     if (!contentType) {
       throw new AppError("INVALID_IMAGE", "The image format is not supported.", 400);
     }
-    return { url: await FLYER_REPOSITORY.uploadImage(bytes, contentType) };
+    const { url } = await FLYER_REPOSITORY.uploadImage(bytes, contentType);
+    return { url };
   },
 
   processQueuedFlyers: async (): Promise<void> => {
@@ -242,7 +243,8 @@ export const FLYER_SERVICE = {
         sourceImageUrl: flyer.sourceImageUrl,
         couponCode,
       });
-      const imageUrl = await FLYER_REPOSITORY.uploadImage(generated.image, "image/jpeg");
+      const { url: imageUrl, storageId: imageStorageId } =
+        await FLYER_REPOSITORY.uploadImage(generated.image, "image/jpeg");
       const generatedAt = Date.now();
       // Auto-publish off: the flyer stays READY for the owner to publish or schedule.
       const scheduledAt = autoPublish
@@ -257,6 +259,7 @@ export const FLYER_SERVICE = {
           title: generated.title,
           topic: generated.topic,
           imageUrl,
+          imageStorageId,
           caption: generated.caption,
           hashtags: generated.hashtags,
           ...(couponCode
@@ -481,6 +484,49 @@ export const FLYER_SERVICE = {
     }
     return { ...flyer, sharedToEddyFeed: shared };
   },
+
+  /**
+   * Owner deletes a flyer: hidden at once, purged from the database 48 hours
+   * later. Posts already on Facebook/Instagram are not removed there.
+   */
+  deleteFlyer: async (ownerClerkId: string, flyerId: string): Promise<void> => {
+    const flyer = await FLYER_REPOSITORY.getById(flyerId, ownerClerkId);
+    if (!flyer) {
+      throw new AppError("FLYER_NOT_FOUND", "Flyer not found.", 404);
+    }
+    try {
+      await FLYER_REPOSITORY.delete(flyer.id, ownerClerkId);
+    } catch (error) {
+      if (errorContains(error, "FLYER_NOT_FOUND")) {
+        throw new AppError("FLYER_NOT_FOUND", "Flyer not found.", 404);
+      }
+      if (errorContains(error, "FLYER_GENERATING")) {
+        throw new AppError(
+          "FLYER_GENERATING",
+          "This flyer is still being generated. Delete it once it is ready.",
+          409,
+        );
+      }
+      if (errorContains(error, "FLYER_COUPON_IN_USE")) {
+        throw new AppError(
+          "FLYER_COUPON_IN_USE",
+          "A customer has claimed this flyer's coupon. You can delete it once the coupon is used or has expired.",
+          409,
+        );
+      }
+      if (errorContains(error, "FLYER_PUBLISHING")) {
+        throw new AppError(
+          "FLYER_PUBLISHING",
+          "This flyer is being posted right now. Try again in a minute.",
+          409,
+        );
+      }
+      throw error;
+    }
+  },
+
+  /** Background job: permanently removes flyers deleted 48+ hours ago. */
+  purgeDeletedFlyers: (): Promise<number> => FLYER_REPOSITORY.purgeDeleted(),
 
   publishCustomNow: async (ownerClerkId: string, flyerId: string) => {
     const flyer = await FLYER_REPOSITORY.getById(flyerId, ownerClerkId);

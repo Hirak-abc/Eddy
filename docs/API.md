@@ -215,6 +215,15 @@ Instagram professional account. Returns the social post in `data.post`.
 - Allowed once the flyer is generated (`READY`, `SCHEDULED` or `PUBLISHED`); otherwise `409 FLYER_NOT_READY`. Another owner's flyer returns `404 FLYER_NOT_FOUND`.
 - Returns `{ flyer }` with the updated `sharedToEddyFeed`.
 
+### Delete a flyer
+
+`DELETE /api/flyers/:id` (owner)
+
+- The flyer is hidden at once from Flyer Studio, the Eddy feed and the shop page, and its coupon code stops working. A pending scheduled social post is cancelled in the same transaction. Posts already on Facebook or Instagram are not removed there.
+- A background job (hourly) permanently deletes the flyer and its generated image from Convex 48 hours after deletion. A flyer is kept until its 72-hour generation cooldown has also passed, so deleting does not allow an earlier new flyer.
+- Refused with `409` while the flyer is generating (`FLYER_GENERATING`), while a customer holds an unused, unexpired coupon from it (`FLYER_COUPON_IN_USE`), or while its post is being published (`FLYER_PUBLISHING`). Another owner's flyer returns `404 FLYER_NOT_FOUND`.
+- Returns `{ id }`. Coupon ledger entries (`couponTransactions`) are kept.
+
 ### Schedule a ready custom flyer
 
 `POST /api/flyers/{id}/schedule`

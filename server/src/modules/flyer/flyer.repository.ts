@@ -49,6 +49,7 @@ const markGenerated = makeFunctionReference<
     title: string;
     topic: string;
     imageUrl: string;
+    imageStorageId?: string;
     caption: string;
     hashtags: string[];
     couponCodeHash?: string;
@@ -58,6 +59,16 @@ const markGenerated = makeFunctionReference<
   },
   string
 >("flyers:markGenerated");
+const deleteFlyer = makeFunctionReference<
+  "mutation",
+  { id: string; ownerClerkId: string; serverSecret: string },
+  null
+>("flyers:deleteFlyer");
+const purgeDeletedFlyers = makeFunctionReference<
+  "mutation",
+  { limit?: number; serverSecret: string },
+  { purged: number }
+>("flyers:purgeDeletedFlyers");
 const markFailed = makeFunctionReference<
   "mutation",
   { id: string; errorMessage: string; serverSecret: string },
@@ -200,6 +211,7 @@ export const FLYER_REPOSITORY = {
     title: string;
     topic: string;
     imageUrl: string;
+    imageStorageId?: string;
     caption: string;
     hashtags: string[];
     couponCodeHash?: string;
@@ -290,6 +302,23 @@ export const FLYER_REPOSITORY = {
     });
   },
 
+  /** Soft delete; the flyer is purged by purgeDeleted 48 hours later. */
+  delete: async (id: string, ownerClerkId: string): Promise<void> => {
+    await requireConvex().mutation(deleteFlyer, {
+      id,
+      ownerClerkId,
+      serverSecret: serverSecret(),
+    });
+  },
+
+  purgeDeleted: async (limit = 50): Promise<number> => {
+    const { purged } = await requireConvex().mutation(purgeDeletedFlyers, {
+      limit,
+      serverSecret: serverSecret(),
+    });
+    return purged;
+  },
+
   markPublished: async (id: string, ownerClerkId: string): Promise<void> => {
     await requireConvex().mutation(markPublished, {
       id,
@@ -314,7 +343,10 @@ export const FLYER_REPOSITORY = {
       serverSecret: serverSecret(),
     }),
 
-  uploadImage: async (bytes: Buffer, contentType: string): Promise<string> => {
+  uploadImage: async (
+    bytes: Buffer,
+    contentType: string,
+  ): Promise<{ url: string; storageId: string }> => {
     const client = requireConvex();
     const uploadUrl = await client.mutation(generateUploadUrl, {});
     const uploadResponse = await fetch(uploadUrl, {
@@ -331,6 +363,6 @@ export const FLYER_REPOSITORY = {
     if (!storageId) throw new Error("Convex returned an invalid storage ID.");
     const imageUrl = await client.query(getStorageUrl, { storageId });
     if (!imageUrl) throw new Error("Convex did not return a public image URL.");
-    return imageUrl;
+    return { url: imageUrl, storageId };
   },
 };
