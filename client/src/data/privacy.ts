@@ -17,7 +17,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
   },
   {
     title: '3. AI-Powered Features',
-    body: 'Eddy uses Grok / xAI services for AI-powered flyer and hashtag generation. Information needed to generate requested content may be processed by the relevant AI service. Eddy should not send unnecessary personal or sensitive information to an AI provider when it is not required for the requested feature.',
+    body: 'Eddy uses Google Gemini and Grok / xAI services for AI-powered flyer and hashtag generation. Information needed to generate requested content may be processed by the relevant AI service. Eddy should not send unnecessary personal or sensitive information to an AI provider when it is not required for the requested feature.',
   },
   {
     title: '4. Social Media Integrations',
@@ -69,7 +69,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
   },
   {
     title: '16. Third-Party Services',
-    body: 'Eddy integrates with third-party services including Clerk, xAI, Meta, Razorpay, Cloudflare, and Google Analytics. Those services may have their own privacy policies and terms. Users should review the relevant third-party policies when using integrations that involve their accounts or information.',
+    body: 'Eddy integrates with third-party services including Clerk, Google (Gemini), xAI, Meta, Razorpay, Cloudflare, and Google Analytics. Those services may have their own privacy policies and terms. Users should review the relevant third-party policies when using integrations that involve their accounts or information.',
   },
   {
     title: '17. Changes to This Privacy Policy',

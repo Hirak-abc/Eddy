@@ -14,6 +14,10 @@ export const config = {
   CLERK_PUBLISHABLE_KEY: process.env.CLERK_PUBLISHABLE_KEY,
   CONVEX_URL: process.env.CONVEX_URL,
   EDDY_CONVEX_SECRET: process.env.EDDY_CONVEX_SECRET,
+  // Gemini is the primary AI flyer provider; xAI is the fallback.
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+  GEMINI_TEXT_MODEL: process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash',
+  GEMINI_IMAGE_MODEL: process.env.GEMINI_IMAGE_MODEL || 'gemini-3-pro-image-preview',
   XAI_API_KEY: process.env.XAI_API_KEY,
   META_APP_ID: process.env.META_APP_ID,
   META_APP_SECRET: process.env.META_APP_SECRET,

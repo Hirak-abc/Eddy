@@ -2,7 +2,7 @@ import { createHash, randomInt } from "crypto";
 import sharp from "sharp";
 import { FLYER_RULES } from "../../config/constants";
 import { AppError } from "../../utils/errors";
-import { XAI_FLYER_CLIENT } from "../../integrations/xai/xai.flyer";
+import { FLYER_AI_CLIENT } from "../../integrations/ai/flyer-ai.client";
 import { BUSINESS_PROFILE_REPOSITORY } from "../business-profile/business-profile.repository";
 import { SOCIAL_SERVICE } from "../social/social.service";
 import { FLYER_REPOSITORY } from "./flyer.repository";
@@ -86,11 +86,11 @@ const mapCreateError = (error: unknown): never => {
   throw error;
 };
 
-const requireXaiConfigured = (): void => {
-  if (!XAI_FLYER_CLIENT.isConfigured()) {
+const requireAiConfigured = (): void => {
+  if (!FLYER_AI_CLIENT.isConfigured()) {
     throw new AppError(
-      "XAI_NOT_CONFIGURED",
-      "Flyer generation is unavailable until XAI_API_KEY is configured on the server.",
+      "AI_NOT_CONFIGURED",
+      "Flyer generation is unavailable until GEMINI_API_KEY or XAI_API_KEY is configured on the server.",
       503,
     );
   }
@@ -119,7 +119,7 @@ export const FLYER_SERVICE = {
       language: FlyerLanguage;
     },
   ): Promise<{ id: string }> => {
-    requireXaiConfigured();
+    requireAiConfigured();
     const images = await BUSINESS_PROFILE_REPOSITORY.listImages(ownerClerkId);
     const slots = ["shop", "product", "item"];
     const complete = slots.every((slot) =>
@@ -161,7 +161,7 @@ export const FLYER_SERVICE = {
       coupon?: FlyerCouponInput;
     },
   ): Promise<{ id: string }> => {
-    requireXaiConfigured();
+    requireAiConfigured();
     try {
       const id = await FLYER_REPOSITORY.createQueued({
         ownerClerkId,
@@ -211,7 +211,7 @@ export const FLYER_SERVICE = {
   },
 
   processQueuedFlyers: async (): Promise<void> => {
-    if (!XAI_FLYER_CLIENT.isConfigured()) return;
+    if (!FLYER_AI_CLIENT.isConfigured()) return;
     const queued = await FLYER_REPOSITORY.claimQueued();
     for (const flyer of queued) {
       try {
@@ -233,7 +233,7 @@ export const FLYER_SERVICE = {
     const { autoPublish } = await FLYER_REPOSITORY.getSettings(flyer.ownerClerkId);
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const couponCode = hasCoupon ? generateCouponCode() : undefined;
-      const generated = await XAI_FLYER_CLIENT.generate({
+      const generated = await FLYER_AI_CLIENT.generate({
         kind: flyer.kind,
         topic: flyer.topic,
         language: flyer.language,

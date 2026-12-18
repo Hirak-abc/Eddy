@@ -11,7 +11,7 @@ The project uses a **modular monolith**: frontend and backend are independently 
 - Backend: Express.js + TypeScript
 - Authentication: Clerk
 - Database: Convex
-- AI flyer/hashtag generation: Grok / xAI API
+- AI flyer/hashtag generation: Google Gemini API (primary), Grok / xAI API (fallback)
 - Social publishing/analytics: Meta Graph API
 - Payments: Razorpay
 - Image/flyer storage: Cloudflare R2
@@ -53,7 +53,7 @@ A module must not access another module's internal repository directly. Use publ
 ## External Integrations
 Use internal abstractions such as:
 ```text
-FlyerService -> XAIService -> xAI API
+FlyerService -> FLYER_AI_CLIENT -> Gemini API (fallback: xAI API)
 SocialService -> MetaService -> Meta Graph API
 PaymentService -> RazorpayService -> Razorpay
 StorageService -> R2Service -> Cloudflare R2
@@ -61,13 +61,13 @@ StorageService -> R2Service -> Cloudflare R2
 The application should be able to replace a provider without rewriting business modules.
 
 ## AI Rules
-AI functionality includes flyer and hashtag generation. The rest of the application must call an internal AI service rather than xAI directly.
+AI functionality includes flyer and hashtag generation. The rest of the application must call the internal AI service (`FLYER_AI_CLIENT`) rather than Gemini or xAI directly.
 
 ## Security
 - Clerk handles authentication; backend enforces authorization.
 - Verify resource ownership on protected operations.
 - Roles include OWNER, CUSTOMER, and ADMIN where applicable.
-- Never expose or commit `CLERK_SECRET_KEY`, `XAI_API_KEY`, Meta access tokens, Razorpay secrets, or R2 secret credentials.
+- Never expose or commit `CLERK_SECRET_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY`, Meta access tokens, Razorpay secrets, or R2 secret credentials.
 - Never trust frontend-calculated financial/reward state.
 - Coupon redemption must verify existence, business ownership, expiry, usage status, and customer eligibility atomically.
 - QR codes identify businesses but contain no sensitive credentials.
@@ -219,7 +219,7 @@ Before a significant change:
 | Authorization | Express/backend |
 | Business logic | Backend services/use cases |
 | Application state | Convex |
-| Flyer/hashtag generation | xAI |
+| Flyer/hashtag generation | Gemini (fallback: xAI) |
 | Social publishing | Meta Graph API |
 | Social metrics | Meta Graph API |
 | Subscription payment | Razorpay |

@@ -151,8 +151,9 @@ Request body:
 ```
 
 `language` is `HINDI`, `ENGLISH`, or `HINGLISH`. All three saved business image
-slots must exist. The server picks one at random, asks xAI to research a
-current India-relevant trend and generate flyer artwork/copy, then, if the
+slots must exist. The server picks one at random, asks the AI flyer service
+(Gemini first, xAI as fallback) to research a current India-relevant trend
+and generate flyer artwork/copy, then, if the
 owner's auto-publish setting is on, schedules the generated flyer for Facebook
 and Instagram 72 hours after generation.
 The request returns `202 Accepted` with the queued flyer in `data.flyer`.
@@ -206,7 +207,7 @@ Request body:
 `coupon` is optional. If it is missing or `{"enabled":false}`, the flyer has no
 coupon code. See Flyer Coupons for the offer types.
 
-`imageUrl` must be HTTPS and publicly accessible to xAI. The topic can be
+`imageUrl` must be HTTPS and publicly accessible to the AI providers and Meta. The topic can be
 typed by the owner or selected from the frontend suggestions. The server enforces a single generation per owner in any rolling 72-hour
 period across both automatic and custom flyers. Generation returns
 `202 Accepted`; the owner can track status in Flyer Studio. When auto-publish is
@@ -483,7 +484,8 @@ Only flyers the owner has shared to the Eddy feed are included.
 
 ## Server Configuration
 
-Set `XAI_API_KEY`, `CONVEX_URL`, and `EDDY_CONVEX_SECRET` in the backend
+Set `GEMINI_API_KEY` (primary AI provider; `XAI_API_KEY` is the optional
+fallback), `CONVEX_URL`, and `EDDY_CONVEX_SECRET` in the backend
 environment. Set the same `EDDY_CONVEX_SECRET` value in the Convex deployment
 environment so flyer and coupon functions accept calls from the backend. Do
 not expose these values in frontend configuration. Meta publishing additionally
