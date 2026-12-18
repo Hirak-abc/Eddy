@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BUSINESS_PROFILE_REPOSITORY } from "../modules/business-profile/business-profile.repository";
-import { XAI_FLYER_CLIENT } from "../integrations/xai/xai.flyer";
+import { FLYER_AI_CLIENT } from "../integrations/ai/flyer-ai.client";
 import { FLYER_REPOSITORY } from "../modules/flyer/flyer.repository";
 import { SOCIAL_SERVICE } from "../modules/social/social.service";
 import {
@@ -12,7 +12,7 @@ import type { FlyerRecord } from "../modules/flyer/flyer.types";
 describe("flyer generation rules", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(XAI_FLYER_CLIENT, "isConfigured").mockReturnValue(true);
+    vi.spyOn(FLYER_AI_CLIENT, "isConfigured").mockReturnValue(true);
   });
 
   it("creates an eight-character code without ambiguous characters", () => {
@@ -134,7 +134,7 @@ describe("flyer generation rules", () => {
       const generatedAt = 1_000_000;
       vi.spyOn(Date, "now").mockReturnValue(generatedAt);
       vi.spyOn(FLYER_REPOSITORY, "getSettings").mockResolvedValue({ autoPublish: true });
-      vi.spyOn(XAI_FLYER_CLIENT, "generate").mockResolvedValue({
+      vi.spyOn(FLYER_AI_CLIENT, "generate").mockResolvedValue({
         topic: "Diwali",
         title: "Festive flyer",
         caption: "Celebrate with us.",
@@ -207,8 +207,8 @@ describe("flyer generation rules", () => {
     expect(listAccounts).not.toHaveBeenCalled();
   });
 
-  it("does not queue flyer jobs when the xAI key is missing", async () => {
-    vi.spyOn(XAI_FLYER_CLIENT, "isConfigured").mockReturnValue(false);
+  it("does not queue flyer jobs when no AI provider key is configured", async () => {
+    vi.spyOn(FLYER_AI_CLIENT, "isConfigured").mockReturnValue(false);
     const createQueued = vi.spyOn(FLYER_REPOSITORY, "createQueued");
 
     await expect(
@@ -220,7 +220,7 @@ describe("flyer generation rules", () => {
         language: "HINDI",
         imageUrl: "https://storage.test/source.jpg",
       }),
-    ).rejects.toMatchObject({ code: "XAI_NOT_CONFIGURED", statusCode: 503 });
+    ).rejects.toMatchObject({ code: "AI_NOT_CONFIGURED", statusCode: 503 });
     expect(createQueued).not.toHaveBeenCalled();
   });
 });

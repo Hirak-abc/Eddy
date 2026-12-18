@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { XAI_FLYER_CLIENT } from "../integrations/xai/xai.flyer";
+import { FLYER_AI_CLIENT } from "../integrations/ai/flyer-ai.client";
 import { FLYER_REPOSITORY } from "../modules/flyer/flyer.repository";
 import { flyerSettingsBodySchema } from "../modules/flyer/flyer.schema";
 import { FLYER_SERVICE } from "../modules/flyer/flyer.service";
@@ -26,7 +26,7 @@ const queuedFlyer: FlyerRecord = {
 describe("owner auto-publish setting", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(XAI_FLYER_CLIENT, "generate").mockResolvedValue({
+    vi.spyOn(FLYER_AI_CLIENT, "generate").mockResolvedValue({
       topic: "Diwali",
       title: "Festive flyer",
       caption: "Celebrate with us.",

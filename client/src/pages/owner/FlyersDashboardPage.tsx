@@ -247,7 +247,7 @@ export const FlyersDashboardPage = () => {
                     )}
                     {flyer.status === "FAILED"
                       ? "Generation failed"
-                      : "xAI is generating your flyer"}
+                      : "AI is generating your flyer"}
                   </div>
                 )}
                 <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">

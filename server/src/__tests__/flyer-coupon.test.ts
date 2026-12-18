@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { XAI_FLYER_CLIENT } from "../integrations/xai/xai.flyer";
+import { FLYER_AI_CLIENT } from "../integrations/ai/flyer-ai.client";
 import { FLYER_REPOSITORY } from "../modules/flyer/flyer.repository";
 import { customFlyerBodySchema } from "../modules/flyer/flyer.schema";
 import { couponFieldsFor, FLYER_SERVICE } from "../modules/flyer/flyer.service";
@@ -77,7 +77,7 @@ describe("owner-chosen flyer coupon", () => {
   });
 
   it("queues the custom flyer with the owner's offer", async () => {
-    vi.spyOn(XAI_FLYER_CLIENT, "isConfigured").mockReturnValue(true);
+    vi.spyOn(FLYER_AI_CLIENT, "isConfigured").mockReturnValue(true);
     const create = vi.spyOn(FLYER_REPOSITORY, "createQueued").mockResolvedValue("flyer-id");
 
     await FLYER_SERVICE.queueCustom("owner-id", {
@@ -100,7 +100,7 @@ describe("generating flyers with and without a coupon", () => {
   });
 
   const mockGenerate = () =>
-    vi.spyOn(XAI_FLYER_CLIENT, "generate").mockResolvedValue({
+    vi.spyOn(FLYER_AI_CLIENT, "generate").mockResolvedValue({
       topic: "Diwali",
       title: "Flyer",
       caption: "Hello",

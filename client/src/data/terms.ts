@@ -39,7 +39,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
   },
   {
     title: '8. AI-Generated Content',
-    body: 'Eddy uses Grok / xAI services for AI flyer and hashtag generation. AI-generated content is provided as-is and owners should review flyers, hashtags, and offers before publishing. Eddy does not guarantee the accuracy, originality, or availability of AI-generated content, and owners remain responsible for what they publish.',
+    body: 'Eddy uses Google Gemini and Grok / xAI services for AI flyer and hashtag generation. AI-generated content is provided as-is and owners should review flyers, hashtags, and offers before publishing. Eddy does not guarantee the accuracy, originality, or availability of AI-generated content, and owners remain responsible for what they publish.',
   },
   {
     title: '9. Social Publishing and Analytics',

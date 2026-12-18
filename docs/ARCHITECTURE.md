@@ -40,7 +40,7 @@ The frontend and backend are deployed independently, while the backend contains 
 
 4. **External Services Behind Service Abstractions**
    - Clerk handles authentication.
-   - xAI handles AI generation.
+   - Gemini handles AI generation, with xAI as fallback.
    - Meta Graph API handles social publishing and analytics.
    - Razorpay handles payments.
    - Cloudflare R2 handles flyer/image storage.
@@ -104,7 +104,8 @@ flowchart TB
 
         Auth --> Clerk["Clerk"]
 
-        AI --> XAI["Grok / xAI API"]
+        AI --> GEMINI["Google Gemini API"]
+        AI -.fallback.-> XAI["Grok / xAI API"]
 
         Storage --> R2["Cloudflare R2"]
 
@@ -138,7 +139,7 @@ flowchart TB
 | Backend | Express.js + TypeScript | REST API and business logic |
 | Authentication | Clerk | Signup, login, sessions and identity |
 | Database | Convex | Application data and transactional state |
-| AI | Grok / xAI API | Flyer and hashtag generation |
+| AI | Google Gemini API (primary), Grok / xAI API (fallback) | Flyer and hashtag generation |
 | Social Publishing | Meta Graph API | Instagram/Facebook publishing |
 | Social Analytics | Meta Graph API | Reach, engagement and comments |
 | Payments | Razorpay | Business subscription payments |
@@ -205,6 +206,8 @@ eddy/
 │   │   │
 │   │   ├── integrations/
 │   │   │   ├── clerk/
+│   │   │   ├── ai/          # FLYER_AI_CLIENT: provider selection + fallback
+│   │   │   ├── gemini/
 │   │   │   ├── xai/
 │   │   │   ├── meta/
 │   │   │   ├── razorpay/
@@ -423,7 +426,7 @@ AI Service
       └── Flyer Context
       │
       ▼
-Grok / xAI API
+Google Gemini API (primary) / Grok / xAI API (fallback)
 ```
 
 The AI service exposes application-level methods such as:
@@ -433,7 +436,7 @@ generateFlyer()
 generateHashtags()
 ```
 
-The rest of the application should not directly call the xAI API.
+The rest of the application should not directly call Gemini or xAI. The flyer module uses `FLYER_AI_CLIENT` (`server/src/integrations/ai/`), which tries Gemini first (Google Search grounded trend brief + Gemini image model poster that keeps the owner's photo as the hero) and falls back to xAI when Gemini is unconfigured or fails.
 
 This allows the AI provider to be replaced later without rewriting the flyer module.
 
@@ -1292,9 +1295,9 @@ Examples:
 ```text
 FlyerService
     ↓
-XAIService
+FLYER_AI_CLIENT
     ↓
-xAI API
+Gemini API (fallback: xAI API)
 ```
 
 ```text
@@ -1470,6 +1473,7 @@ Never expose:
 
 ```text
 CLERK_SECRET_KEY
+GEMINI_API_KEY
 XAI_API_KEY
 META_ACCESS_TOKEN
 RAZORPAY_SECRET
@@ -1494,6 +1498,7 @@ CLERK_PUBLISHABLE_KEY=
 
 CONVEX_URL=
 
+GEMINI_API_KEY=
 XAI_API_KEY=
 
 META_APP_ID=
@@ -1860,8 +1865,8 @@ The initial implementation should remain a modular monolith until there is a mea
 | API routing | Express |
 | Business logic | Express services |
 | Persistent application state | Convex |
-| Flyer generation | xAI |
-| Hashtag generation | xAI |
+| Flyer generation | Gemini (fallback: xAI) |
+| Hashtag generation | Gemini (fallback: xAI) |
 | Social publishing | Meta Graph API |
 | Social metrics | Meta Graph API |
 | Subscription payment | Razorpay |
